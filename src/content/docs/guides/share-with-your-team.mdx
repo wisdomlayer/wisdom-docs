@@ -7,17 +7,12 @@ sidebar:
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
-<Aside title="New in 0.6.0, in beta">
-Install it with `npm install -g @oqura/wisdom@beta`. Until 0.6.0 is the default,
-`npm install -g @oqura/wisdom` gives you 0.5.1, which doesn't have these commands.
-</Aside>
-
 [Share a session](../share-a-session/) sends one file by hand. Team mode does it with every
 push: each commit's [record and guide](../read-a-commit/), and the sessions behind it, go to
 your own git remote as hidden refs. A teammate fetches them and reads your commit the way you
 do. Nothing goes to Wisdom.
 
-It's opt-in. A repository is in team mode while it has a committed `wisdom-team.json`;
+It's opt-in. A repository is in team mode while it has a committed `wisdom-team.yaml`;
 without one, Wisdom changes no commit message and pushes nothing.
 
 ![Maya works with Claude Code, Sam with Codex and Lee with Pi. Each pushes to the same git remote, origin, as usual. Beside the branches, under refs/wisdom/ and the repository's ID, it keeps a record for each commit and every teammate's sessions. Anyone on the team runs wisdom team fetch and reads any commit with wisdom glance --commit, and CI checks every pull request with wisdom check.](../../../assets/team-one-repo.svg)
@@ -32,10 +27,13 @@ without one, Wisdom changes no commit message and pushes nothing.
 
    ```sh title="Terminal"
    wisdom team init
-   git add wisdom-team.json
+   git add wisdom-team.yaml
    git commit -m "Turn on Wisdom team mode"
    git push
    ```
+
+   `team init` also offers to write the CI files and the [team dashboard](../team-dashboard/),
+   and does neither unless you say yes.
 
 2. ### Connect each clone
 
@@ -46,11 +44,14 @@ without one, Wisdom changes no commit message and pushes nothing.
    wisdom connect
    ```
 
-   Now that the file is there, this also installs three git hooks:
+   Now that the file is there, this also installs four git hooks:
 
    ```txt title="Output" wrap
    Team mode: Wisdom's git hooks are in /home/maya/invoice-api/.git/hooks. Turn them off with: wisdom team hooks off
    ```
+
+   If the team file names commands to run on your machine, `connect` says so. Read and allow
+   them with `wisdom team trust` (see [below](#commands-the-team-file-runs)).
 
 3. ### Commit and push as usual
 
@@ -74,23 +75,26 @@ without one, Wisdom changes no commit message and pushes nothing.
    1 teammate session updated, 0 removed by the team's deletion list, 3 commit records here.
    ```
 
-   Their sessions are read-only copies here. Open the steps a commit names with
+   The fetch brings what your own branches reach, so to review a pull request, check out its
+   branch first. Their sessions are read-only copies here. Open the steps a commit names with
    `wisdom open t2/c1 --capture <session>`, as with your own.
 
 </Steps>
 
 ## What happens on each commit
 
-- **The commit.** Wisdom adds one line to the message, `Wisdom-Record: r-…`. It follows the
-  commit through an amend, a rebase and a squash merge, so the record can be found again.
+- **The commit.** Wisdom adds one line to the message, `Wisdom-Record: r-…`, as a readable
+  backup.
 - **After it.** A background job keeps the commit's record. If the commit has agent work, a
   model writes its guide: Claude Haiku 5.5 through your own Claude Code, about $0.001 to $0.008
   a guide in Wisdom's tests. The commit doesn't wait for it.
+- **An amend or a rebase.** git's own `post-rewrite` hook tells Wisdom the old and new commit,
+  and Wisdom keeps a [link](#when-a-commit-gets-a-new-sha) between them.
 - **The push.** Your `git push` waits for any guide still being written, up to five minutes,
-  then sends the sessions and then the records. If any of this fails, Wisdom says so and your
-  push goes ahead.
+  then sends the commit links, the sessions and the records of the branches you push. If any
+  of this fails, Wisdom says so and your push goes ahead.
 
-Only commits made in team mode travel. Work you recorded before `wisdom-team.json` was
+Only commits made in team mode travel. Work you recorded before `wisdom-team.yaml` was
 committed stays on your machine.
 
 To send without a `git push`, run `wisdom team push`.
@@ -100,18 +104,58 @@ To send without a `git push`, run `wisdom team push`.
 | Sent | Never sent |
 | --- | --- |
 | The sessions a pushed commit's record names | Sessions no pushed commit names |
-| Each commit's record and guide | Your `.wisdom/` folder |
+| Each commit's record and guide, and its commit links | Your `.wisdom/` folder |
 | Your git name and email, labelled "git config", since git doesn't verify them. Set `identity` to `false` to leave them out. | Any login |
 
 Each session goes through the same export as `wisdom share`, and every possible secret is
-redacted automatically, since there's no one to ask during a push. The records are scanned the same way,
-since a guide can quote a request. Your own recording is never changed.
+redacted automatically, since there's no one to ask during a push. The records are scanned the
+same way, since a guide can quote a request. Your own recording is never changed.
 
 <Aside type="caution">
 The check finds the shapes it knows and will miss others. Anyone who can read the repository
 can fetch what's pushed. To add your own scanner, set `check` in
-[`wisdom-team.json`](../../reference/files-and-config/#wisdom-teamjson).
+[`wisdom-team.yaml`](../../reference/files-and-config/#wisdom-teamyaml).
 </Aside>
+
+## When a commit gets a new sha
+
+Records are kept by commit, and an amend, a rebase or a squash merge on GitHub gives the work a
+new sha. A **link** says "this commit came from those", so `glance --commit` and the CI check
+find the records again. Links come only from something that saw the rewrite or can prove it:
+
+| Rewrite | Linked by |
+| --- | --- |
+| An amend, a rebase, a fixup on your machine | git's own `post-rewrite` hook |
+| A squash or rebase merge on GitHub | `wisdom team relink`, in the CI job after each merge: from the pull request GitHub names, or the same change by `git patch-id` |
+| `git filter-repo` | `wisdom team relink --commit-map .git/filter-repo/commit-map` |
+
+A linked commit reads like this, followed by each record it came from:
+
+```txt title="Output" wrap
+squash merge of PR #12, from GitHub's pull request: it came from 2 commits; their records follow
+```
+
+Links travel with your pushes and come with `wisdom team fetch`. To have every plain `git fetch`
+and `git pull` bring them too, run `wisdom team sync on`.
+
+Without a link, the `Wisdom-Record:` lines in a squash commit's message still lead to its
+records. Keep them when you edit a squash message, or set GitHub's default squash message to
+"Pull request title and commit details" (Settings > General > Pull Requests).
+
+## Commands the team file runs
+
+`check` and `guides.command` in `wisdom-team.yaml` are commands Wisdom runs on every teammate's
+machine, as them. Anyone who can change the file, including a pull request you check out, can
+change them, so each person allows them once:
+
+```sh title="Terminal"
+wisdom team trust
+```
+
+It shows each command and asks. A command whose text changes is asked about again. Until you
+allow it, an untrusted `check` keeps sessions home and an untrusted `guides.command` writes no
+guide, so CI flags the commit. Only the command's text is compared, not a script it runs:
+review changes to such scripts as you would the team file.
 
 ## Turn off the model
 
@@ -123,16 +167,25 @@ Your commits then get a plain guide that Wisdom writes from the record: each pie
 what was asked in that turn. It costs nothing, but says nothing about why beyond those requests.
 `wisdom guide on` turns the model back on. It only changes your own clone.
 
-To use another writer for the whole team (Codex, an API key, a local model), set `guides` in
-[`wisdom-team.json`](../../reference/files-and-config/#wisdom-teamjson).
+Everything else about guides is the same for the whole team: the model, how long and how many
+steps it may take, and any extra words come from `guides` in
+[`wisdom-team.yaml`](../../reference/files-and-config/#wisdom-teamyaml), and a person's own
+`wisdom.yaml` can't change them. There, `guides.command` names another writer for everyone
+(Codex, an API key, a local model).
 
 ## Check pull requests in CI
 
-`wisdom check` needs no recordings, only the repository. For GitHub Actions:
+`wisdom check` needs no recordings, only the repository. With the
+[team dashboard](../team-dashboard/), `wisdom commits deploy` writes one CI file that checks
+pull requests, links merges and builds the dashboard. Without it, two jobs do the checking and
+the linking. The check, for GitHub Actions:
 
 ```yaml title=".github/workflows/wisdom.yml"
 name: wisdom
 on: pull_request
+permissions:
+  contents: read
+  checks: write          # the result as a check run on the pull request
 jobs:
   guides:
     runs-on: ubuntu-latest
@@ -141,19 +194,48 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm install -g @oqura/wisdom@beta   # @beta until 0.6.0 is the default
+      - run: npm install -g @oqura/wisdom@0.6.0
       - run: wisdom check --range origin/${{ github.base_ref }}..HEAD
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-It prints one line per commit and fails when a commit with agent work has no guide, has one
-that didn't pass Wisdom's check, or names a session that isn't on the remote. A commit made
-without Wisdom isn't counted against you.
+It fails when a commit with agent work has no guide, has one that didn't pass Wisdom's check,
+or names a session that isn't on the remote. A commit made without Wisdom isn't counted against
+you. On the pull request it shows as a check run named **Wisdom**, with one line such as
+"3 of 4 commits explained by recorded sessions · 1 needs attention", and each commit that needs
+attention, with why.
 
-**Squash merges.** GitHub gives the squashed commit a new hash, so it has no record of its own.
-Its message keeps the `Wisdom-Record:` lines of the commits inside it, and `glance --commit`
-and the check read those records instead. Keep the lines when you edit a squash message, or set
-the default squash message to "Pull request title and commit details" (Settings > General >
-Pull Requests).
+Pin the version your team uses (`wisdom --version`). Plain `@oqura/wisdom` installs npm's
+`latest`, which may not be the Wisdom your team runs.
+
+The second job links what GitHub makes at a merge. `wisdom team init` offers to write it as
+`.github/workflows/wisdom-relink.yml`:
+
+```yaml title=".github/workflows/wisdom-relink.yml"
+name: wisdom links
+on:
+  push:
+    branches: ["main"]
+permissions:
+  contents: write        # to push Wisdom's link refs (refs/wisdom/...), never a branch
+  pull-requests: read    # to ask which pull request made a commit
+jobs:
+  relink:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install -g @oqura/wisdom@0.6.0
+      - run: wisdom team relink --range "${{ github.event.before }}..${{ github.sha }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
+Without it, merges made with GitHub's buttons stay unlinked until someone runs
+`wisdom team relink --range …`, which still works later.
 
 ## Remove a session
 
@@ -164,7 +246,7 @@ wisdom team delete 3f9c2a71
 This removes it from the remote and adds it to the team's deletion list, so no clone pushes
 it back. Teammates' copies go at their next `wisdom team fetch`. Your own recording is kept.
 
-To remove old sessions as a habit, set `retentionDays` in `wisdom-team.json` and run
+To remove old sessions as a habit, set `retentionDays` in `wisdom-team.yaml` and run
 `wisdom team prune`. It keeps any session a pushed commit still names.
 
 <Aside type="caution">
@@ -175,11 +257,16 @@ that clone.
 
 ## Limits
 
-- Tested with GitHub, not yet GitLab.
-- A pull request from a fork can't send sessions: forks can't push hidden refs.
+- Tested with GitHub, not yet GitLab. `relink` asks only GitHub; elsewhere it links by
+  `git patch-id` alone.
+- A contributor from a fork can't push Wisdom's refs to the team's repository. At the merge,
+  the CI job copies them from a fork it can read.
 - The default writer needs Claude Code installed and logged in. Without it, commits with agent
   work get no guide and say why; `wisdom guide off` gives them the plain one.
+- A cherry-pick where you resolved a conflict isn't linked. The original keeps its record.
 - A session is pushed whole, about 100 KB for a typical one. Keep one session per task, so
   unrelated work doesn't travel with it.
+- A repository with only `wisdom-team.json` (from 0.6.0-beta.0) is in local mode, since that
+  file is no longer read. Convert it to `wisdom-team.yaml` with the same fields and commit it.
 
-To leave team mode, remove `wisdom-team.json` and run `wisdom team hooks off` in each clone.
+To leave team mode, remove `wisdom-team.yaml` and run `wisdom team hooks off` in each clone.

@@ -5,12 +5,7 @@ sidebar:
   order: 3
 ---
 
-import { Aside } from '@astrojs/starlight/components';
-
-<Aside title="New in 0.6.0, in beta">
-Install it with `npm install -g @oqura/wisdom@beta`. Until 0.6.0 is the default,
-`npm install -g @oqura/wisdom` gives you 0.5.1, which doesn't have these commands.
-</Aside>
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 [Read a session](../read-a-session/) starts from a session. This page goes the other way:
 start from a commit, and see which recorded step wrote each part of it.
@@ -39,6 +34,44 @@ wisdom open t2 --capture 3f9c2a71      # the request, the failing test, the fix
 
 Three commands take you from a line in your editor to what was asked, what the agent ran, and
 what failed before it got there.
+
+## In the browser
+
+```sh title="Terminal"
+wisdom commits        # prints the address, http://127.0.0.1:7436 by default
+```
+
+Commits is a page beside [Usage](../dashboard/) that starts from git rather than from a
+session: what landed on main, your other branches, each commit with how its record was found,
+its pieces, its guide and its sessions, and a session's turns down to the chat view.
+
+- **Only this machine.** Your branches, the records Wisdom keeps for your commits, and your
+  recordings. It needs neither team mode nor a remote.
+- **Live.** It checks every two seconds for new commits, branch moves and new recording, and
+  the open page updates in place as you or an agent commit, amend or rebase.
+- **Checked here, not trusted.** Each status is worked out again from your recordings: a step's
+  change must still be in its session, and a guide must pass its check. A session a record
+  names that isn't here shows as *needs attention*.
+
+<Tabs>
+	<TabItem label="Main">
+	What landed on main and how: a status for each change, and a canvas of how it got there
+	(merge, squash, direct).
+
+	![Commits on this machine for acme/invoice-api: on main, pull request #118 landed as a squash merge and #121 as a merge commit, both explained by recorded sessions; the commit that turned on team mode has no record](/wisdom-docs/screenshots/commits-main.png)
+	</TabItem>
+	<TabItem label="A commit and its session">
+	A commit from #118, the steps that made it, and that turn opened beside it: the request, the
+	edits, the test that failed and the run that passed.
+
+	![Commit 9a1b2e8, Round invoice totals once: its piece in src/totals.ts was made by steps t2/c1 and t2/c4 of session 3f9c2a7. Beside it, turn t2 is open: the request fix it and add a test, two edits, a failed test run, a passing one and the reply](/wisdom-docs/screenshots/commits-commit.png)
+	</TabItem>
+</Tabs>
+
+Shown with the invoice-api example from these docs, built by Wisdom's own Commits builder.
+
+For the whole team, the same app runs from your git remote: see
+[Team dashboard](../team-dashboard/).
 
 ## An example
 
@@ -106,6 +139,8 @@ made it, the piece lists both rather than guess.
 | `excluded from recording` | The path is excluded, such as `node_modules` or anything in `.wisdomignore`. |
 | `(changed since the commit)` | The session no longer holds that exact change. |
 | `(session not available)` | The session isn't here: deleted, or a teammate's you haven't fetched. |
+| `squash merge of PR #12, from GitHub's pull request: it came from 2 commits; their records follow` | The commit has no record of its own, but a [link](../share-with-your-team/#when-a-commit-gets-a-new-sha) to the commits it came from. Each of their records follows under `── from: <commit>`. |
+| `amended, git reported the rewrite, from <commit>` | The commit has its own record and came from another one; the line after it says how to read that one's record. |
 
 Every label is in the [vocabulary](../../reference/vocabulary/#commits).
 
@@ -135,7 +170,7 @@ that each citation exists, but not that it's right. Only commits with agent work
 | Guide | How you get it | Model |
 | --- | --- | --- |
 | Plain | Shown by `glance --commit` for any kept record with agent work. Built each time you read it, never stored. | None |
-| Model, on request | `wisdom guide <commit>` writes one now and keeps it in the commit's record. | Claude Haiku 5.5, through your Claude Code |
+| Model, on request | `wisdom guide <commit>` writes one now and keeps it in the commit's record. | Claude Haiku 5.5 through your Claude Code, or `guides.model` in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml) |
 | Model, after each commit | `wisdom guide on`. `wisdom guide off` turns it back off. | The same |
 
 The plain guide names each piece's step and quotes what was asked in that turn. It says nothing
@@ -144,7 +179,9 @@ about why beyond those requests.
 A model guide reads the commit's sessions from your previous commit on this branch up to this
 one, because the reason for a change often sits in an earlier turn. Besides a paragraph per
 piece, it has a short **Beyond the edits** section: where the agent didn't do what was asked,
-reasons given in other turns, and the tests it ran and what they reported.
+reasons given in other turns, and the tests it ran and what they reported. On a big commit
+the model can run out of room before the end of the list; a piece it left out is filled from
+the plain guide, marked `From the record, no model`, and the guide says how many.
 
 After `wisdom guide a4c91e2`, the end of `glance --commit` shows the model's guide instead of
 the plain one. An example, for the commit above:

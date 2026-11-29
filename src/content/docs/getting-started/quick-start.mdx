@@ -7,8 +7,8 @@ sidebar:
 
 import { Aside, LinkCard, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
-Record one session with your normal agent login, then read it back in the terminal, in the
-dashboard, and through your agent.
+Record one session with your normal agent login, then read it back in the terminal, in your
+browser, and through your agent.
 
 You need:
 
@@ -50,7 +50,13 @@ Do not edit any other files.
 
    Wisdom added its hook and reading skill to: .claude/settings.local.json, .codex/hooks.json, .pi/settings.json, .claude/skills/wisdom-ledger, .agents/skills/wisdom-ledger.
    They are listed in .git/info/exclude, so git ignores them and they never reach your teammates. wisdom disconnect removes them.
+   Settings: wisdom.yaml, every default shown and commented out. Git ignores it.
+   Keep .wisdom/ private: it holds your sessions, unredacted. Git ignores it, but leave it out of zips and synced folders.
    ```
+
+   `wisdom.yaml` holds your own settings for the project, such as the ports and what to leave
+   out of recordings. You don't need to touch it; see
+   [Files & config](../../reference/files-and-config/#wisdomyaml).
 
 2. ### Use your agent as usual
 
@@ -108,16 +114,17 @@ Do not edit any other files.
    This shows the turn in the order it happened: each tool call with its full input and
    output, the reply, and every file change as a diff.
 
-4. ### Open the dashboard
+4. ### Open Usage
 
    ```sh title="Terminal"
-   wisdom dashboard
+   wisdom usage
    ```
 
    It prints an address, `http://127.0.0.1:7435` by default. Open it in your browser to see
-   the session update while your agent works.
+   the session update while your agent works. Once you commit, `wisdom commits` opens the same
+   work from the git side.
 
-   ![The dashboard overview: every session across Claude Code, Codex and Pi, with tokens and the most-changed files](../../../assets/screenshots/overview.webp)
+   ![The Usage overview: every session across Claude Code, Codex and Pi, with tokens and the most-changed files](../../../assets/screenshots/overview.webp)
 
 5. ### Ask your agent about it
 

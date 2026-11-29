@@ -1,26 +1,29 @@
 ---
-title: Dashboard
+title: Usage, the session viewer
 description: The local web viewer for a project's sessions, live while your agent works.
 sidebar:
-  order: 8
+  label: Usage viewer
+  order: 9
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Use the dashboard to browse a project's sessions in your browser, live while your agent works.
-It starts with the background service and listens only on your own machine. Your agents read
-the same sessions through their skill instead.
+Usage shows a project's sessions in your browser, live while your agent works. It starts with the background service and listens only on your own machine. Your agents read the
+same sessions through their skill instead.
 
 ```sh title="Terminal"
-wisdom dashboard        # prints the address, http://127.0.0.1:7435 by default
+wisdom usage        # prints the address, http://127.0.0.1:7435 by default
 ```
+
+`wisdom dashboard`, its earlier name, does the same. For commits rather than sessions, the same
+service runs a second viewer, [Commits](../read-a-commit/#in-the-browser).
 
 <Tabs>
 	<TabItem label="Overview">
 	Every session across Claude Code, Codex and Pi, with tool usage, the most-changed files,
 	tokens, and disk space.
 
-	![Dashboard overview](../../../assets/screenshots/overview.webp)
+	![Usage overview](../../../assets/screenshots/overview.webp)
 	</TabItem>
 	<TabItem label="Chat view">
 	A session as a conversation: one box per request, with its steps folded (thinking, each tool
@@ -36,7 +39,7 @@ wisdom dashboard        # prints the address, http://127.0.0.1:7435 by default
 	</TabItem>
 </Tabs>
 
-## Also in the dashboard
+## Also in Usage
 
 | Feature | What it does |
 | --- | --- |
@@ -46,5 +49,6 @@ wisdom dashboard        # prints the address, http://127.0.0.1:7435 by default
 | Storage | Space per session, and deleting old ones. |
 | Display | Light, Dark and Night themes and a text size, remembered per browser. |
 
-The dashboard never affects recording. If it can't start, capture carries on and
-`wisdom doctor` says why. To run the service without it: `wisdom daemon start --no-dashboard`.
+Usage never affects recording. If it can't start, capture carries on and `wisdom doctor` says
+why. To run the service without Usage and Commits: `wisdom daemon start --no-dashboard`, or
+`daemon.dashboard: false` in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml).

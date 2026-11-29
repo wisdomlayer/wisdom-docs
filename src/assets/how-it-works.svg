@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 730" role="img" aria-labelledby="t d">
   <title id="t">How Wisdom works</title>
-  <desc id="d">Claude Code, Codex CLI and Pi send events through hooks or an extension to a local daemon on 127.0.0.1, which never blocks the agent and saves them in the project's .wisdom folder: SQLite, diffs and transcript copies. At each commit, Wisdom keeps a record in your repository's .git that links the commit to the steps that made it. The dashboard, the CLI (glance, open, glance --commit) and the agent skill read it. In team mode, which is opt-in, git push sends the records and their sessions to your own git remote, where teammates and CI read them. Everything is local by default.</desc>
+  <desc id="d">Claude Code, Codex CLI and Pi send events through hooks or an extension to a local daemon on 127.0.0.1, which never blocks the agent and saves them in the project's .wisdom folder: SQLite, diffs and transcript copies. At each commit, Wisdom keeps a record in your repository's .git that links the commit to the steps that made it. Usage and Commits in the browser, the CLI (glance, open, glance --commit) and the agent skill read it. In team mode, which is opt-in, git push sends the records and their sessions to your own git remote, where teammates and CI read them. Everything is local by default.</desc>
   <style>
   :root { --paper:#f6f8fb; --ink:#344d67; --soft:#6f87a1; --muted:#7a8da3; --line:#d8e1ec;
           --surface:#fcfdff; --blue:#c6d9e8; --sage:#cfdfd1; --peach:#e8d2c5; --lilac:#d9d1e8; --sand:#e7dfc2; }
@@ -131,8 +131,8 @@
     <rect x="1220" y="106" width="300" height="90" rx="16" class="card"/>
     <rect x="1246" y="131.5" width="39" height="39" rx="10" class="tile"/>
     <g fill="#9fb3c7"><rect x="1255" y="141" width="9" height="9" rx="2"/><rect x="1267" y="141" width="9" height="9" rx="2"/><rect x="1255" y="153" width="21" height="8" rx="2"/></g>
-    <text x="1303" y="146" class="name">Dashboard</text>
-    <text x="1303" y="171" class="mono">live viewer</text>
+    <text x="1303" y="146" class="name">Usage · Commits</text>
+    <text x="1303" y="171" class="mono">live viewers</text>
   </g>
   <g>
     <rect x="1220" y="221" width="300" height="90" rx="16" class="card"/>

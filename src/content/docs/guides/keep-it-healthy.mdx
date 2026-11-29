@@ -2,7 +2,7 @@
 title: Keep it healthy
 description: Check, repair, run the background service, and clean up old sessions.
 sidebar:
-  order: 9
+  order: 10
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -16,7 +16,7 @@ change Node versions, start here.
 wisdom doctor
 ```
 
-Checks the background service, the dashboard, each agent's hooks and version, Codex hook trust,
+Checks the background service, Usage, each agent's hooks and version, Codex hook trust,
 and events waiting to be recorded. It changes nothing and prints the fix for each problem.
 
 | Level | Meaning |
@@ -25,7 +25,7 @@ and events waiting to be recorded. It changes nothing and prints the fix for eac
 | `note` | Worth knowing: the service is stopped (it starts by itself), or an agent is newer than the last tested version. |
 | `problem` | Recording or reading is affected until you run the fix. |
 
-The same checks run at the top of every dashboard page.
+The same checks run at the top of every page in [Usage](../dashboard/).
 
 ## Repair
 
@@ -38,7 +38,7 @@ wisdom connect      # a connected project
 wisdom init         # a tracked project
 ```
 
-Both are safe to run again. In the dashboard, **Repair…** does the same and backs up every file
+Both are safe to run again. In Usage, **Repair…** does the same and backs up every file
 it changes first, so you can restore it. Codex asks you to approve changed hooks again in `/hooks`.
 
 ## The background service
@@ -51,12 +51,12 @@ wisdom daemon stop        # the next hook starts it again
 wisdom daemon start
 ```
 
-It listens on `127.0.0.1:7434`, and the dashboard on the next port. If another project already
-uses them, it takes the next free pair. Each project has its own service.
+It listens on `127.0.0.1:7434`, with Usage and Commits on the next two ports. If another
+project already uses them, it takes the next free three. Each project has its own service.
 
 ## Storage and delete
 
-The dashboard's overview shows how much space each session takes. **Clean up…** lists sessions
+The Usage overview shows how much space each session takes. **Clean up…** lists sessions
 not active for 30 days (change the number), and each session page has **Delete**.
 
 Nothing is deleted until you've read what goes and confirmed: the session's record, its
@@ -84,7 +84,7 @@ record says `record kept later`.
 
 | You see | What to do |
 | --- | --- |
-| `guide · none: no guide writer: Claude Code is not installed and wisdom-team.json names no guides.command` | Install and log in to Claude Code, or use `wisdom guide off` for the plain guide. |
+| `guide · none: no guide writer: Claude Code is not installed and wisdom-team.yaml names no guides.command` | Install and log in to Claude Code, or use `wisdom guide off` for the plain guide. |
 | `guide · none: the guide writer failed: …` | The writer's own error follows. `wisdom guide <commit>` tries again. |
 | `No guide written: the guide must read session …, which is no longer recorded here` | That session was deleted, so a model guide can't be written. Outside team mode, `glance --commit` still shows the plain guide. |
 

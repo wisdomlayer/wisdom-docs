@@ -108,10 +108,10 @@ home's hook; the project's copy stands aside.
 
 | Situation | What Wisdom does |
 | --- | --- |
-| The background service is down | The hook keeps the event in `.wisdom/spool/`, starts the service and shows a warning. Kept events are recorded later, marked `delivered-late`. File changes in that time aren't observed. |
+| The background service is down | The hook keeps the event in `.wisdom/spool/` and starts the service. It shows a warning only if the service refused the event, answered too slowly or couldn't be started. Kept events are recorded later, marked `delivered-late`. File changes in that time aren't observed. |
 | You resume a session | The same record continues. The time in between is marked `not-recording-between-visits`. |
 | Hooks never ran (Codex hooks not yet trusted, for example) | Once the agent's own session file has been quiet for two minutes, Wisdom reads it. Prompts show as `in (from session file)`, and the session is marked `not-recorded-live`. |
-| The session goes quiet | After 10 minutes with no event and no running tool, the record closes as `idle`. The next event continues it. |
+| The session goes quiet | After 10 minutes (`recording.idleMinutes` in `wisdom.yaml`) with no event and no running tool, the record closes as `idle`. The next event continues it. |
 | `connect` says an agent is "not connected: git tracks …" | The project commits that agent's settings file, and Wisdom won't write your machine's paths into a file your teammates share. Record that agent with `wisdom track` instead. |
 
 ## Leaving files out

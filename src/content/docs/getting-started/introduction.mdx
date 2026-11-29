@@ -11,7 +11,7 @@ import Agents from '../../../components/Agents.astro';
 
 Wisdom records your coding agent's sessions on your own machine: what you asked, what the
 agent ran, which files it changed, and what it said it did. You read
-those sessions in the terminal or a local dashboard, and your agents read them through a
+those sessions in the terminal or in Usage, a local viewer, and your agents read them through a
 skill, so the next agent starts from what actually happened.
 
 It works with:
@@ -42,13 +42,13 @@ unless something records it.
 
 ## How it works
 
-![How Wisdom works: Claude Code and Codex send events through hooks, and Pi through an extension, to a local daemon on 127.0.0.1 that never blocks the agent. It saves them in the project's .wisdom folder: SQLite, diffs and transcript copies. At each commit, Wisdom keeps a record in your repository's .git that links each change to the step that made it. The dashboard, the CLI (glance, open, glance --commit) and the agent skill read it. In team mode, which is opt-in, git push sends records and sessions to your own git remote for teammates and CI.](../../../assets/how-it-works.svg)
+![How Wisdom works: Claude Code and Codex send events through hooks, and Pi through an extension, to a local daemon on 127.0.0.1 that never blocks the agent. It saves them in the project's .wisdom folder: SQLite, diffs and transcript copies. At each commit, Wisdom keeps a record in your repository's .git that links each change to the step that made it. Usage and Commits in the browser, the CLI (glance, open, glance --commit) and the agent skill read it. In team mode, which is opt-in, git push sends records and sessions to your own git remote for teammates and CI.](../../../assets/how-it-works.svg)
 
 1. Your agent's own hooks send each event (a prompt, a tool call, its result) to a small
    background service on `127.0.0.1`.
 2. The service saves it in the project's `.wisdom/` folder, together with a byte-for-byte copy
    of the agent's transcript and a diff of every file change it observed.
-3. You read it in the dashboard or the terminal. Your agents read it through a skill Wisdom
+3. You read it in the terminal or in your browser. Your agents read it through a skill Wisdom
    gives them.
 4. When you commit, Wisdom keeps a record in your repository's `.git` that links each change
    to the step that made it. In [team mode](../../guides/share-with-your-team/), your
@@ -81,7 +81,8 @@ the hook writes the event to disk and the agent carries on. Wisdom never blocks 
 No. Everything stays in the project's `.wisdom/` folder. A recording leaves your machine only
 when you run [`wisdom share` or `wisdom export`](../../guides/share-a-session/), or push in
 [team mode](../../guides/share-with-your-team/), which you turn on per repository. All of
-them check for secrets first. See [Privacy](../../concepts/privacy/).
+them check for secrets first. A [team dashboard](../../guides/team-dashboard/), if your team
+sets one up, copies what was pushed to its Vercel project. See [Privacy](../../concepts/privacy/).
 </details>
 
 <details>

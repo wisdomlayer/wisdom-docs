@@ -21,7 +21,7 @@ all of them read the same way.
 | Tracked home variable | `CLAUDE_CONFIG_DIR` | `CODEX_HOME` | `PI_CODING_AGENT_DIR` |
 | Tracked first run | `wisdom track claude`, log in | `wisdom track codex --setup-hooks`, trust, log in | `wisdom track pi`, `/login` |
 | Thinking | When recorded, else `redacted` | Usually encrypted, `redacted` | When recorded |
-| Cost | Total per session | Not reported; the dashboard estimates it | Per message |
+| Cost | Total per session | Not reported; Usage estimates it | Per message |
 | Optional MCP `ledger` tool | Through `wisdom track` | Through `wisdom track` | Not available |
 
 `wisdom doctor` says when an agent is newer than the last tested version. A newer version
@@ -45,13 +45,15 @@ usually works, but an agent can change its transcript format.
 
 - Recorded through an extension. Inside Pi, `/wisdom-status` reports the session.
 - In a tracked home, Wisdom chooses where Pi stores sessions, so `--session-dir` is refused.
+- Pi can't take a [background handoff](../../guides/hand-off-work/#in-the-background)
+  (`--emit`), since it reads only through its shell, which could change files. It can send one.
 
 ## Commit guides
 
 [Reading a commit](../../guides/read-a-commit/) works the same for all three. The model that
 writes guides runs through Claude Code, whichever agent did the work. Without Claude Code
 installed and logged in, use the plain guide (`wisdom guide off`), or name another writer in
-[`guides.command`](../files-and-config/#wisdom-teamjson).
+[`guides.command`](../files-and-config/#wisdom-teamyaml).
 
 ## Finding the agent
 

@@ -8,10 +8,10 @@ sidebar:
 import Flow from '../../../components/Flow.astro';
 
 Wisdom has three parts: hooks inside your agent, a background service on your machine, and the
-readers (the CLI, the dashboard and your agents' skill). This page follows one event through
-them.
+readers (the CLI, Usage and Commits in your browser, and your agents' skill). This page follows
+one event through them.
 
-![How Wisdom works: Claude Code and Codex send events through hooks, and Pi through an extension, to a local daemon on 127.0.0.1 that never blocks the agent. It saves them in the project's .wisdom folder: SQLite, diffs and transcript copies. At each commit, Wisdom keeps a record in your repository's .git that links each change to the step that made it. The dashboard, the CLI (glance, open, glance --commit) and the agent skill read it. In team mode, which is opt-in, git push sends records and sessions to your own git remote for teammates and CI.](../../../assets/how-it-works.svg)
+![How Wisdom works: Claude Code and Codex send events through hooks, and Pi through an extension, to a local daemon on 127.0.0.1 that never blocks the agent. It saves them in the project's .wisdom folder: SQLite, diffs and transcript copies. At each commit, Wisdom keeps a record in your repository's .git that links each change to the step that made it. Usage and Commits in the browser, the CLI (glance, open, glance --commit) and the agent skill read it. In team mode, which is opt-in, git push sends records and sessions to your own git remote for teammates and CI.](../../../assets/how-it-works.svg)
 
 ## One event's path
 
@@ -62,8 +62,9 @@ every session that saw it is listed.
 
 When you commit, Wisdom matches each change in the commit to the recorded step that produced
 those exact file contents, and keeps the answer as a record in your repository's `.git`, under
-`refs/wisdom/records/`. It's never on a branch, and a normal push doesn't send it. See
-[Read a commit](../../guides/read-a-commit/).
+`refs/wisdom/records/`. It's never on a branch, and a normal push doesn't send it. In team mode,
+when an amend or a rebase gives the commit a new sha, git's own `post-rewrite` hook lets
+Wisdom keep a link from the new commit to the old one's record. See [Read a commit](../../guides/read-a-commit/).
 
 In [team mode](../../guides/share-with-your-team/), which you turn on per repository, your
 `git push` also sends these records and the sessions they name to your own git remote, with

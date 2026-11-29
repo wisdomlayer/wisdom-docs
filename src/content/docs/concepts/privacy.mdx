@@ -12,7 +12,7 @@ This page covers where they live and how to keep them private.
 
 ## Everything stays local
 
-Recordings live in the project's `.wisdom/` folder. The background service and the dashboard
+Recordings live in the project's `.wisdom/` folder. The background service, Usage and Commits
 listen only on `127.0.0.1`, and every request needs a token stored in `.wisdom/daemon.json`.
 By default, nothing is uploaded and no model reads your sessions. The two exceptions below,
 commit guides and team mode, are both ones you turn on.
@@ -36,14 +36,18 @@ A recording leaves your machine only when you run one of these:
 | `wisdom share` | One file for a teammate, with no logins | Yes |
 | `wisdom export` | A Markdown document | Yes |
 | `git push`, in [team mode](../../guides/share-with-your-team/) | Sessions and commit records, to your own git remote | Yes, redacted without asking |
+| `wisdom commits deploy`, in team mode | The [team dashboard](../../guides/team-dashboard/): what the remote holds, copied into your Vercel project, behind a GitHub sign-in | Already redacted at push |
 
 The check lists each value that looks like a key, token, password or email address. With
 `share` and `export` you choose to redact it, keep it, or cancel; a team-mode push redacts all
 of them, since nobody is there to answer. Redaction changes only what leaves, never your
 recording. See [Share a session](../../guides/share-a-session/).
 
-Commit records are kept in your own `.git` and a normal `git push` never sends them, outside
-team mode or in it. `git push --mirror` sends every ref, so it sends them too.
+Outside team mode, commit records stay in your own `.git`: a normal `git push` never sends
+them. `git push --mirror` sends every ref, so it sends them too.
+
+In team mode, `check` and `guides.command` in the team file are commands that run on your
+machine. They run only after you allow them with `wisdom team trust`, and again after any change.
 
 ## Commit guides
 
