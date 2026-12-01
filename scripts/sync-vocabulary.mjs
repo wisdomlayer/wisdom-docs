@@ -2,8 +2,8 @@
 // from there instead of keeping a copy here. Offline, the last pulled copy is kept.
 import fs from 'node:fs';
 
-const source = 'https://raw.githubusercontent.com/Oqura-ai/wisdom/main/docs/vocabulary.md';
-const blob = 'https://github.com/Oqura-ai/wisdom/blob/main/';
+const source = 'https://raw.githubusercontent.com/wisdomlayer/wisdom/main/docs/vocabulary.md';
+const blob = 'https://github.com/wisdomlayer/wisdom/blob/main/';
 const target = new URL('../src/content/docs/reference/vocabulary.md', import.meta.url);
 
 try {
@@ -18,7 +18,7 @@ title: Vocabulary
 description: Every word and position a glance or open answer can contain.
 sidebar:
   order: 2
-editUrl: https://github.com/Oqura-ai/wisdom/edit/main/docs/vocabulary.md
+editUrl: https://github.com/wisdomlayer/wisdom/edit/main/docs/vocabulary.md
 ---
 
 <!-- Pulled from ${source} by scripts/sync-vocabulary.mjs. Edit it there. -->

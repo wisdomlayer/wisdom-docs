@@ -3,9 +3,9 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLlmsTxt from 'starlight-llms-txt';
 
-// GitHub Pages: https://oqura-ai.github.io/wisdom-docs/
+// GitHub Pages: https://wisdomlayer.github.io/wisdom-docs/
 export default defineConfig({
-	site: 'https://oqura-ai.github.io',
+	site: 'https://wisdomlayer.github.io',
 	base: '/wisdom-docs',
 	// Astro's dev toolbar pops up over the page while previewing; the docs don't need it.
 	devToolbar: { enabled: false },
@@ -40,10 +40,10 @@ export default defineConfig({
 				{ tag: 'link', attrs: { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap' } },
 			],
 			social: [
-				{ icon: 'github', label: 'GitHub', href: 'https://github.com/Oqura-ai/wisdom' },
+				{ icon: 'github', label: 'GitHub', href: 'https://github.com/wisdomlayer/wisdom' },
 				{ icon: 'npm', label: 'npm', href: 'https://www.npmjs.com/package/@oqura/wisdom' },
 			],
-			editLink: { baseUrl: 'https://github.com/Oqura-ai/wisdom-docs/edit/main/' },
+			editLink: { baseUrl: 'https://github.com/wisdomlayer/wisdom-docs/edit/main/' },
 			lastUpdated: true,
 			expressiveCode: {
 				// Muted, near-monochrome highlighting; terminal windows only where a page asks for one.
