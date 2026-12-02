@@ -56,7 +56,7 @@ fetched/                      copies of the team's sessions, links and records (
 
 In team mode, the remote holds the same under `refs/wisdom/<repo-id>/`. `git push --mirror`
 sends every ref, these included. See [Read a commit](../../guides/read-a-commit/) and
-[Share with your team](../../guides/share-with-your-team/).
+[How team sharing works](../../team/how-sharing-works/).
 
 ## `wisdom.yaml`
 
@@ -119,7 +119,7 @@ keepReferenced: true
 | `guides.timeoutSeconds` | `150` | How long one guide may take, 30 to 300. |
 | `guides.extra` | none | The team's own words, added after the writer's rules, such as "Name the tests run." |
 | `guides.command` | Claude Code | Any other writer. It reads the prompt on stdin, prints the guide, and finds the model in `WISDOM_GUIDE_MODEL`. It gets the cited steps already opened and can't read further. Each person allows it with `wisdom team trust`. |
-| `commits` | none | Written by `wisdom commits deploy`: the [team dashboard](../../guides/team-dashboard/)'s address, its Vercel project and its sign-in app. |
+| `commits` | none | Written by `wisdom commits deploy`: the [team dashboard](../../team/team-dashboard/)'s address, its Vercel project and its sign-in app. |
 
 A repository that still has only `wisdom-team.json` (from 0.6.0-beta.0) is in local mode, since
 that file is no longer read. Convert it to `wisdom-team.yaml` with the same fields.

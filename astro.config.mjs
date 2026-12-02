@@ -9,6 +9,11 @@ export default defineConfig({
 	base: '/wisdom-docs',
 	// Astro's dev toolbar pops up over the page while previewing; the docs don't need it.
 	devToolbar: { enabled: false },
+	// The team pages' old addresses, before they had their own section. A redirect needs the base in its target.
+	redirects: {
+		'/guides/share-with-your-team': '/wisdom-docs/team/set-up/',
+		'/guides/team-dashboard': '/wisdom-docs/team/team-dashboard/',
+	},
 	integrations: [
 		starlight({
 			title: 'Wisdom',
@@ -59,6 +64,7 @@ export default defineConfig({
 			sidebar: [
 				{ label: 'Getting started', items: [{ autogenerate: { directory: 'getting-started' } }] },
 				{ label: 'Guides', items: [{ autogenerate: { directory: 'guides' } }] },
+				{ label: 'Team', items: [{ autogenerate: { directory: 'team' } }] },
 				{ label: 'Concepts', items: [{ autogenerate: { directory: 'concepts' } }] },
 				{ label: 'Reference', items: [{ autogenerate: { directory: 'reference' } }] },
 			],

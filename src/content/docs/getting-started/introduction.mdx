@@ -33,7 +33,7 @@ session back.
 - See the test that failed before the fix, and the approach the agent tried and dropped.
 - Hand unfinished work to another agent, even a different one, that reads the session first.
 - Review a teammate's pull request with the session behind each commit, in
-  [team mode](../../guides/share-with-your-team/).
+  [team mode](../../team/set-up/).
 - Find the session behind a change weeks later, [starting from its commit](../../guides/read-a-commit/),
   from the terminal or from any agent.
 
@@ -51,7 +51,7 @@ unless something records it.
 3. You read it in the terminal or in your browser. Your agents read it through a skill Wisdom
    gives them.
 4. When you commit, Wisdom keeps a record in your repository's `.git` that links each change
-   to the step that made it. In [team mode](../../guides/share-with-your-team/), your
+   to the step that made it. In [team mode](../../team/set-up/), your
    `git push` shares those records and their sessions with your team.
 
 More detail in [How it works](../../concepts/how-it-works/).
@@ -81,8 +81,8 @@ on. Wisdom never refuses anything your agent does.
 
 No. Everything stays in the project's `.wisdom/` folder. A recording leaves your machine only
 when you run [`wisdom share` or `wisdom export`](../../guides/share-a-session/), or push in
-[team mode](../../guides/share-with-your-team/), which you turn on per repository. All of
-them check for secrets first. A [team dashboard](../../guides/team-dashboard/), if your team
+[team mode](../../team/set-up/), which you turn on per repository. All of
+them check for secrets first. A [team dashboard](../../team/team-dashboard/), if your team
 sets one up, copies what was pushed to its Vercel project. See [Privacy](../../concepts/privacy/).
 </details>
 

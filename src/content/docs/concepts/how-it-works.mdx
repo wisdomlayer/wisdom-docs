@@ -68,7 +68,7 @@ those exact file contents, and keeps the answer as a record in your repository's
 when an amend or a rebase gives the commit a new sha, git's own `post-rewrite` hook lets
 Wisdom keep a link from the new commit to the old one's record. See [Read a commit](../../guides/read-a-commit/).
 
-In [team mode](../../guides/share-with-your-team/), which you turn on per repository, your
+In [team mode](../../team/set-up/), which you turn on per repository, your
 `git push` also sends these records and the sessions they name to your own git remote, with
 secrets redacted. Teammates and CI read them from there.
 
