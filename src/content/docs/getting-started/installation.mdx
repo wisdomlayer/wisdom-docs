@@ -38,9 +38,10 @@ cache folder that can disappear, and recording stops with it.
 wisdom doctor
 ```
 
-Run it inside a project. It checks the background service, each agent's hooks and version,
-and any events waiting to be recorded. It changes nothing, and prints the command that fixes
-each problem it finds.
+Run it inside a project. It checks the background service, Usage and Commits, each agent's hooks
+and version, `wisdom.yaml`, any events waiting to be recorded, and team mode when it's on. It
+changes nothing, prints the command that fixes each problem it finds, and exits with code 1 when
+there is one.
 
 ## Update
 
@@ -50,12 +51,17 @@ npm install -g @oqura/wisdom@latest
 wisdom doctor
 ```
 
-Your recorded sessions are kept across updates.
+Then run `wisdom connect` again in each connected project (`wisdom init` in a tracked one). It
+refreshes the hooks, the reading skill and, in [team mode](../../guides/share-with-your-team/), the
+git hooks. Your recorded sessions are kept across updates.
+
+Wisdom's repository moved to [wisdomlayer/wisdom](https://github.com/wisdomlayer/wisdom). The npm
+package is still `@oqura/wisdom`, so the install command is the same.
 
 <Aside type="note" title="Switched Node versions?">
 Version managers such as nvm keep global packages per Node version. If you switch, install
-Wisdom again under the new version, then run `wisdom init` in the project to point its hooks
-at the new copy.
+Wisdom again under the new version, then run `wisdom connect` in each connected project (or
+`wisdom init` in a tracked one) to point its hooks at the new copy.
 </Aside>
 
 ## Uninstall
@@ -76,7 +82,8 @@ at the new copy.
    npm uninstall -g @oqura/wisdom
    ```
 
-Your recordings stay in each project's `.wisdom/` folder until you delete it. Wisdom never
+Your recordings stay in each project's `.wisdom/` folder, and your settings in `wisdom.yaml`,
+until you delete them. In a tracked project, `.wisdom/` also holds the agents' logins. Wisdom never
 changes `~/.claude`, `~/.codex` or `~/.pi/agent`, so your agents work exactly as before.
 
 Next: [Quick start](../quick-start/).

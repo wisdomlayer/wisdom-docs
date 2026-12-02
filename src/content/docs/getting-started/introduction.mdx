@@ -71,8 +71,9 @@ For coding agents, these docs are also published as plain text:
 <details>
 <summary>Does it slow down my agent?</summary>
 
-Each hook sends one request to a service on your own machine. If the service doesn't answer,
-the hook writes the event to disk and the agent carries on. Wisdom never blocks your agent.
+Each hook sends one request to a service on your own machine and waits for its answer. If the
+service is down or takes over 10 seconds, the hook writes the event to disk and the agent carries
+on. Wisdom never refuses anything your agent does.
 </details>
 
 <details>

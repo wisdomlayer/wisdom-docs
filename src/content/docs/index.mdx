@@ -12,7 +12,7 @@ hero:
       link: /wisdom-docs/getting-started/quick-start/
       icon: right-arrow
     - text: GitHub
-      link: https://github.com/Oqura-ai/wisdom
+      link: https://github.com/wisdomlayer/wisdom
       icon: github
       variant: minimal
 ---
@@ -34,72 +34,97 @@ commit it made. Below is an example session, written to show the format.
 <Tabs syncKey="read">
 	<TabItem label="glance">
 
-```ansi frame="terminal" title="~/invoice-api" wrap
-[32m❯[39m [1mwisdom glance latest[22m
-[1msession 3f9c2a71[22m[2m-8d4e-4b1a-9c55-2e7f0b6d1a90[22m · [33mclaude-code[39m 2.1.319 · closed (idle) · version 412
-[2mresume with: wisdom resume 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90[22m
-[2mworkspace /home/maya/invoice-api[22m
-[2mstarted 2026-11-11 09:12Z · ended 2026-11-11 09:41Z[22m
-3 turns · 14 tool calls · [31m1 failed[39m · 3 changes · 0 subagents · 412,906 tokens · $1.8420 reported
+```txt frame="terminal" title="~/invoice-api" wrap
+❯ wisdom glance latest
+session 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 · claude-code 2.1.319 · closed (idle) · version 412
+resume with: wisdom resume 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90
+workspace /home/maya/invoice-api
+started 2026-11-11 09:12Z · ended 2026-11-11 09:41Z
+3 turns · 12 tool calls · 1 failed · 3 changes · 0 subagents · 412,906 tokens · $1.8420 reported
 
-[1m[36mt1  [39m[22m[2min[22m        [1mtotals are off by a cent on some invoices, find out why[22m
-    [2mout       [22mEach line item is rounded before the sum, so cents drift on long invoices.
-    [2m6 tool calls[22m[2m · [22m[2mno changes[22m
+t1  in        totals are off by a cent on some invoices, find out why
+    out       Each line item is rounded before the sum, so cents drift on long invoices.
+    6 tool calls · no changes
 
-[1m[36mt2  [39m[22m[2min[22m        [1mfix it and add a test[22m
-    [2mout       [22mTotals now round once, after the sum. A new test covers a 40-line invoice.
-    [2m7 tool calls[22m[2m · [22m[31m1 failed[39m[2m · [22m[2mchanged src/totals.ts, test/totals.test.ts[22m
+t2  in        fix it and add a test
+    out       Totals now round once, after the sum. A new test covers a 40-line invoice.
+    5 tool calls · 1 failed · changed src/totals.ts, test/totals.test.ts
 
-[1m[36mt3  [39m[22m[2min[22m        [1mcommit it[22m
-    [2mout       [22mCommitted as a4c91e2 "fix: round invoice totals once".
-    [2m1 tool call[22m[2m · [22m[2mno changes[22m
+t3  in        commit it
+    out       Committed as a4c91e2 "fix: round invoice totals once".
+    1 tool call · no changes
 
-[2mcomplete · 17 lines[22m
+complete · 17 lines
 ```
 
 	</TabItem>
 	<TabItem label="open t2">
 
-```ansi frame="terminal" title="~/invoice-api" wrap
-[32m❯[39m [1mwisdom open t2 --capture latest[22m
-[1m[36mt2 · [39m[22m[2msession 3f9c2a71 · version 412 · 168,204 tokens[22m
-[2min[22m        [1mfix it and add a test[22m
+```txt frame="terminal" title="~/invoice-api" wrap
+❯ wisdom open t2 --capture latest
+t2 · session 3f9c2a71 · version 412 · 168,204 tokens
+in        fix it and add a test
 
-[2mthinking[22m  [2mredacted · 2.1 s (it happened; its text was not recorded)[22m
-
-[1m[36mc1  [39m[22m[1mEdit[22m src/totals.ts · [32mok[39m · 12 ms · → p1
-    [2minput and output repeat p1 · open t2/c1 to read them[22m
-
-[1m[36mc2  [39m[22m[1mWrite[22m test/totals.test.ts · [32mok[39m · 9 ms · → p2
-    [2minput and output repeat p2 · open t2/c2 to read them[22m
-
-[1m[36mc3  [39m[22m[1mBash[22m · [31mfailed[39m · 1.8 s
-    [2minput[22m     {"command":"npm test -- totals"}
-    [2moutput[22m
+thinking  redacted (it happened; its text was not recorded)
+c1  Edit src/totals.ts · ok · 12 ms · → p1
+    input and output repeat p1 · open t2/c1 to read them
+c2  Write test/totals.test.ts · ok · 9 ms · → p2
+    input and output repeat p2 · open t2/c2 to read them
+c3  Bash · failed · 1.8 s
+    input     {"command":"npm test -- totals"}
+    output
+        Exit code 1
         ✖ rounds a 40-line invoice once (2.1 ms)
-          expected 1204.37, received 1204.35
+          expected 1204.37, received 1204.3656
+c4  Edit src/totals.ts · ok · 10 ms · → p3
+    input and output repeat p3 · open t2/c4 to read them
+c5  Bash · ok · 1.6 s
+    input     {"command":"npm test -- totals"}
+    output
+        {
+          "stdout": "✔ rounds a 40-line invoice once (1.9 ms)",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        }
+reply     Totals now round once, after the sum. A new test covers a 40-line invoice.
 
-[1m[36mc4  [39m[22m[1mEdit[22m src/totals.ts · [32mok[39m · 10 ms · → p3
-    [2minput and output repeat p3 · open t2/c4 to read them[22m
+p1  src/totals.ts · modify · +1 −1 · observed during c1
+    --- src/totals.ts
+    +++ src/totals.ts
+    @@ -6,5 +6,5 @@
+     // Prices are in the invoice's currency.
 
-[1m[36mc5  [39m[22m[1mBash[22m · [32mok[39m · 1.6 s
-    [2minput[22m     {"command":"npm test -- totals"}
-    [2moutput[22m
-        ✔ rounds a 40-line invoice once (1.9 ms)
-
-[2mreply[22m     Totals now round once, after the sum. A new test covers a 40-line invoice.
-
-[1m[36mp1  [39m[22msrc/totals.ts · modify · [32m+2[39m [31m−2[39m · observed during c1
-[1m    --- src/totals.ts[22m
-[1m    +++ src/totals.ts[22m
-[36m    @@ -8,6 +8,6 @@[39m
      export function invoiceTotal(lines: Line[]): number {
-[31m    -  return lines.reduce((sum, l) => sum + round(l.qty * l.price), 0);[39m
-[32m    +  const raw = lines.reduce((sum, l) => sum + l.qty * l.price, 0);[39m
-[32m    +  return round(raw);[39m
+    -  return lines.reduce((sum, l) => sum + round(l.qty * l.price), 0);
+    +  return lines.reduce((sum, l) => sum + l.qty * l.price, 0);
+     }
+p2  test/totals.test.ts · create · +8 −0 · observed during c2
+    --- /dev/null
+    +++ test/totals.test.ts
+    @@ -0,0 +1,8 @@
+    +import assert from 'node:assert/strict';
+    +import test from 'node:test';
+    +import { invoiceTotal } from '../src/totals.js';
+    +
+    +test('rounds a 40-line invoice once', () => {
+    +  const lines = Array.from({ length: 40 }, () => ({ qty: 3, price: 10.03638 }));
+    +  assert.equal(invoiceTotal(lines), 1204.37);
+    +});
+p3  src/totals.ts · modify · +2 −1 · observed during c4
+    --- src/totals.ts
+    +++ src/totals.ts
+    @@ -6,5 +6,6 @@
+     // Prices are in the invoice's currency.
+
+     export function invoiceTotal(lines: Line[]): number {
+    -  return lines.reduce((sum, l) => sum + l.qty * l.price, 0);
+    +  const raw = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
+    +  return round(raw);
      }
 
-[2mcomplete · 29 lines[22m
+complete · 61 lines
 ```
 
 	</TabItem>
@@ -115,8 +140,8 @@ the commit's own diff: git show a4c91e2b7f30
 README.md · modify · +1 −0 · not recorded
 src/totals.ts · modify · +2 −1
     @@ -9,1 +9,2 @@  t2/c1, t2/c4 in session 3f9c2a71
-test/totals.test.ts · create · +14 −0
-    @@ -0,0 +1,14 @@  t2/c2 in session 3f9c2a71
+test/totals.test.ts · create · +8 −0
+    @@ -0,0 +1,8 @@  t2/c2 in session 3f9c2a71
 
 sessions
     3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90  claude-code  t2/c1, t2/c2, t2/c4 · window t1–t3
@@ -133,13 +158,13 @@ guide · plain, built from the record now, no model · derived, not evidence · 
       No recording explains this change.
     - src/totals.ts @@ -9,1 +9,2 @@ · t2/c1, t2/c4 in session 3f9c2a71
       Made by [t2/c1 3f9c2a71] (claude-code). Asked in t2: "fix it and add a test". Made by [t2/c4 3f9c2a71] (claude-code).
-    - test/totals.test.ts @@ -0,0 +1,14 @@ · t2/c2 in session 3f9c2a71
+    - test/totals.test.ts @@ -0,0 +1,8 @@ · t2/c2 in session 3f9c2a71
       Made by [t2/c2 3f9c2a71] (claude-code). Asked in t2: "fix it and add a test".
 
 complete · 28 lines
 ```
 
-Each part of the commit points to the step that wrote it. New in 0.6.0: see
+Each part of the commit points to the step that wrote it. See
 [Read a commit](/wisdom-docs/guides/read-a-commit/).
 
 	</TabItem>

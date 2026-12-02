@@ -90,7 +90,7 @@
     <text x="752" y="330" class="mono">output</text>
     <text x="752" y="356" class="mono addr">✖ 1 test failed</text>
     <text x="752" y="382" class="mono addr">expected 1204.37</text>
-    <text x="752" y="408" class="mono addr">received 1204.35</text>
+    <text x="752" y="408" class="mono addr">received 1204.3656</text>
   </g>
 
   <!-- Straight wires from the picked row into the next card, at the row's height -->

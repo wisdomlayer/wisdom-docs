@@ -35,7 +35,8 @@ Wisdom adds its hook and reading skill to the project's own settings for each ag
 
 These paths go in `.git/info/exclude`, your clone's own ignore file, so nothing reaches git.
 Wisdom only adds its own entries and leaves the rest of each file alone. Running
-`wisdom connect` again repairs them.
+`wisdom connect` again repairs them. To leave one agent out, set it to `false` under `harnesses` in
+[`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml).
 
 Each agent has its own rule for loading project settings:
 
@@ -112,13 +113,18 @@ home's hook; the project's copy stands aside.
 | You resume a session | The same record continues. The time in between is marked `not-recording-between-visits`. |
 | Hooks never ran (Codex hooks not yet trusted, for example) | Once the agent's own session file has been quiet for two minutes, Wisdom reads it. Prompts show as `in (from session file)`, and the session is marked `not-recorded-live`. |
 | The session goes quiet | After 10 minutes (`recording.idleMinutes` in `wisdom.yaml`) with no event and no running tool, the record closes as `idle`. The next event continues it. |
+| You work in a linked git worktree | A session watches its project and any worktree it works in, and shows those changes with the worktree's name and branch. Connected Codex is the exception: it ignores project hooks there. |
 | `connect` says an agent is "not connected: git tracks …" | The project commits that agent's settings file, and Wisdom won't write your machine's paths into a file your teammates share. Record that agent with `wisdom track` instead. |
 
 ## Leaving files out
 
 To stop Wisdom diffing some files, add a `.wisdomignore` to the project: one relative path or
 folder per line, `#` for comments. There are no globs. `.git`, `node_modules`, `dist`,
-`build` and similar folders are skipped already.
+`build` and similar folders are skipped already. In `wisdom.yaml`, `recording.ignore` does the same,
+and `recording.skipFolders` skips a folder name wherever it appears.
+
+This matters most in a big project: past 10,000 files, live recording stops and the session is
+marked [`degraded`](../keep-it-healthy/#a-degraded-session).
 
 ```txt title=".wisdomignore"
 # generated

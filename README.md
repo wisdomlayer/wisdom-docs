@@ -1,7 +1,7 @@
 # Wisdom docs
 
-The documentation site for [Wisdom](https://github.com/Oqura-ai/wisdom), built with
-[Starlight](https://starlight.astro.build). Published at https://oqura-ai.github.io/wisdom-docs/.
+The documentation site for [Wisdom](https://github.com/wisdomlayer/wisdom), built with
+[Starlight](https://starlight.astro.build). Published at https://wisdomlayer.github.io/wisdom-docs/.
 
 ## Run it
 

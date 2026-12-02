@@ -40,12 +40,15 @@ It asks before each step that writes anywhere, and you can run it again to fix t
    use, so a company's dashboard needs **Vercel Pro**. Only whoever deploys needs a Vercel
    seat; everyone else signs in with GitHub.
 3. **The sign-in app.** A GitHub App you create from the terminal and install on this repository
-   only. It asks for **Metadata: read**, nothing else, and has no webhook.
+   only. It asks for **Metadata: read**, nothing else, and has no webhook. Its client ID and
+   secret, and a key for the sign-in cookies, go into the Vercel project's environment. Its private
+   key is never stored.
 4. **The CI token.** A Vercel token you create, stored as the repository secret
    `WISDOM_VERCEL_TOKEN` (through `gh secret set` or GitHub's secrets page). Wisdom never sees it.
 5. **The CI file.** `.github/workflows/wisdom.yml`, which checks pull requests, links merges and
    builds the dashboard, and a `commits:` section in `wisdom-team.yaml` with its address. Commit
-   both and push: the first build deploys the dashboard.
+   both and push: the first build deploys the dashboard. If the older `wisdom-relink.yml` is there, it
+   offers to remove it, since the new file links merges too.
 
 </Steps>
 

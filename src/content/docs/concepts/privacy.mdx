@@ -13,7 +13,9 @@ This page covers where they live and how to keep them private.
 ## Everything stays local
 
 Recordings live in the project's `.wisdom/` folder. The background service, Usage and Commits
-listen only on `127.0.0.1`, and every request needs a token stored in `.wisdom/daemon.json`.
+listen only on `127.0.0.1`. Every request to the service needs the token in
+`.wisdom/daemon.json`. Usage and Commits have no sign-in and answer only requests addressed to
+localhost, so anyone using your machine can open them.
 By default, nothing is uploaded and no model reads your sessions. The two exceptions below,
 commit guides and team mode, are both ones you turn on.
 
@@ -62,5 +64,5 @@ no model.
 
 Wisdom never edits `~/.claude`, `~/.codex` or `~/.pi/agent`. `wisdom connect` writes only to
 the project's own settings, kept out of git, and `wisdom disconnect` removes exactly that. The
-one exception is yours to choose: deleting a connected session with **Also delete the
-harness's own copy** ticked.
+one exception is yours to choose: deleting a connected session in Usage with the box
+ticked to also delete the agent's own copy.
