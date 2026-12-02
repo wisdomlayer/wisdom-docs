@@ -37,8 +37,8 @@ A recording leaves your machine only when you run one of these:
 | --- | --- | --- |
 | `wisdom share` | One file for a teammate, with no logins | Yes |
 | `wisdom export` | A Markdown document | Yes |
-| `git push`, in [team mode](../../guides/share-with-your-team/) | Sessions and commit records, to your own git remote | Yes, redacted without asking |
-| `wisdom commits deploy`, in team mode | The [team dashboard](../../guides/team-dashboard/): what the remote holds, copied into your Vercel project, behind a GitHub sign-in | Already redacted at push |
+| `git push` or `wisdom team push`, in [team mode](../../team/set-up/) | Sessions and commit records, to your own git remote | Yes, redacted without asking |
+| `wisdom commits deploy`, in team mode | The [team dashboard](../../team/team-dashboard/): what the remote holds, copied into your Vercel project by CI, behind a GitHub sign-in unless you chose `--public` | Already redacted at push |
 
 The check lists each value that looks like a key, token, password or email address. With
 `share` and `export` you choose to redact it, keep it, or cancel; a team-mode push redacts all

@@ -1,0 +1,103 @@
+---
+title: Check pull requests in CI
+description: Check that each commit with agent work is explained, and link the commits GitHub makes at a merge.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+`wisdom check` needs no recordings, only the repository. It runs in CI in one of two ways.
+
+## With the team dashboard
+
+With the [team dashboard](../team-dashboard/), `wisdom commits deploy` writes one CI file that
+checks pull requests, links merges and builds the dashboard, by calling Wisdom's reusable
+workflow:
+
+```yaml title=".github/workflows/wisdom.yml, its job"
+jobs:
+  wisdom:
+    uses: wisdomlayer/wisdom/.github/workflows/wisdom.yml@v1
+    with:
+      main: "main"
+      wisdom-version: "0.6.1"
+      commits: true
+      vercel-org-id: "team_..."
+      vercel-project-id: "prj_..."
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.WISDOM_VERCEL_TOKEN }}
+```
+
+<Aside title="Written by 0.6.0 or earlier?">
+Wisdom's repository moved. If your file says `uses: Oqura-ai/wisdom/…`, change it to
+`wisdomlayer/wisdom/…`.
+</Aside>
+
+## Without the dashboard
+
+Two jobs do the checking and the linking. The check, for GitHub Actions:
+
+```yaml title=".github/workflows/wisdom.yml"
+name: wisdom
+on: pull_request
+permissions:
+  contents: read
+  checks: write          # the result as a check run on the pull request
+jobs:
+  guides:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install -g @oqura/wisdom@0.6.1
+      - run: wisdom check --range origin/${{ github.base_ref }}..HEAD
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
+Pin the version your team uses (`wisdom --version`). Plain `@oqura/wisdom` installs npm's
+`latest`, which may not be the Wisdom your team runs.
+
+### Link merges
+
+The second job [links](../how-sharing-works/#when-a-commit-gets-a-new-sha) what GitHub makes at a
+merge. `wisdom team init` offers to write it as `.github/workflows/wisdom-relink.yml`:
+
+```yaml title=".github/workflows/wisdom-relink.yml"
+name: wisdom links
+on:
+  push:
+    branches: ["main"]
+permissions:
+  contents: write        # to push Wisdom's link refs (refs/wisdom/...), never a branch
+  pull-requests: read    # to ask which pull request made a commit
+jobs:
+  relink:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install -g @oqura/wisdom@0.6.1
+      - run: wisdom team relink --range "${{ github.event.before }}..${{ github.sha }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
+Without it, merges made with GitHub's buttons stay unlinked until someone runs
+`wisdom team relink --range …`, which still works later.
+
+## What the check reports
+
+`wisdom check` fails when a commit with agent work has no guide (unless `requireGuides` is
+`false`), has one that didn't pass Wisdom's check, or names a session that isn't on the remote. A
+commit made without Wisdom isn't counted against you, and merge commits are skipped.
+
+On the pull request it shows as a check run named **Wisdom**, with one line such as "3 of 4 commits
+explained by recorded sessions · 1 needs attention", and each commit that needs attention, with
+why. A pull request from a fork can't get a check run, so its result is on the job's own summary
+page.

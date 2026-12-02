@@ -1,0 +1,97 @@
+---
+title: Set up team mode
+description: Let teammates read the sessions behind each other's commits, through the git remote you already push to.
+sidebar:
+  order: 1
+---
+
+import { LinkCard, Steps } from '@astrojs/starlight/components';
+
+[Share a session](../../guides/share-a-session/) sends one file by hand. Team mode does it
+with every push: each commit's [record and guide](../../guides/read-a-commit/), and the sessions
+behind it, go to your own git remote as hidden refs. A teammate fetches them and reads your commit
+the way you do. Nothing goes to Wisdom.
+
+It's opt-in. A repository is in team mode while it has a committed `wisdom-team.yaml`;
+without one, Wisdom changes no commit message and pushes nothing.
+
+![Maya works with Claude Code, Sam with Codex and Lee with Pi. Each pushes to the same git remote, origin, as usual. Beside the branches, under refs/wisdom/ and the repository's ID, it keeps a record for each commit and every teammate's sessions. Anyone on the team runs wisdom team fetch and reads any commit with wisdom glance --commit, and CI checks every pull request with wisdom check.](../../../assets/team-one-repo.svg)
+
+## Set it up
+
+<Steps>
+
+1. ### Turn it on
+
+   One person adds the file and pushes it:
+
+   ```sh title="Terminal"
+   wisdom team init
+   git add wisdom-team.yaml
+   git commit -m "Turn on Wisdom team mode"
+   git push
+   ```
+
+   `team init` also offers to write the CI files and the [team dashboard](../team-dashboard/),
+   and does neither unless you say yes.
+
+2. ### Connect each clone
+
+   Everyone, you included, pulls the file and runs `connect` again (`wisdom init` in a tracked
+   project):
+
+   ```sh title="Terminal"
+   git pull
+   wisdom connect
+   ```
+
+   Now that the file is there, this also installs four git hooks:
+
+   ```txt title="Output" wrap
+   Team mode: Wisdom's git hooks are in /home/maya/invoice-api/.git/hooks. Turn them off with: wisdom team hooks off
+   ```
+
+   A hook of your own still runs first. If the repository tracks its hooks folder (Husky's `.husky/`),
+   Wisdom doesn't write there and prints the lines to add instead.
+
+   It then asks whether `git pull` should bring the team's commit links and records too
+   (`wisdom team sync`, [explained here](../how-sharing-works/#when-a-commit-gets-a-new-sha)). Either answer works:
+   `wisdom team fetch` always brings them.
+
+   If the team file names commands to run on your machine, `connect` says so. Read and allow
+   them with `wisdom team trust` (see [Manage team mode](../manage/#commands-the-team-file-runs)).
+
+3. ### Commit and push as usual
+
+   ```sh title="Terminal"
+   git push
+   ```
+
+   ```txt title="Output" wrap
+   Wisdom: 1 commit record and 1 session version(s) sent to origin.
+   ```
+
+4. ### Read a teammate's commit
+
+   ```sh title="Terminal"
+   git pull
+   wisdom team fetch
+   wisdom glance --commit a4c91e2
+   ```
+
+   ```txt title="Output" wrap
+   1 teammate session updated, 0 removed by the team's deletion list, 3 commit records here.
+   ```
+
+   The fetch brings what your own branches reach, so to review a pull request, check out its
+   branch first. Their sessions are read-only copies here. Open the steps a commit names with
+   `wisdom open t2/c1 --capture <session>`, as with your own.
+
+</Steps>
+
+## Next steps
+
+<LinkCard title="How team sharing works" description="What each commit and push does, and what is sent." href="../how-sharing-works/" />
+<LinkCard title="Check pull requests in CI" description="Flag a commit with agent work and no guide, and link merges." href="../ci/" />
+<LinkCard title="Manage team mode" description="Allow the team's commands, turn off the model, remove a session, or leave." href="../manage/" />
+<LinkCard title="Team dashboard" description="The team's commits in the browser, behind a GitHub sign-in." href="../team-dashboard/" />

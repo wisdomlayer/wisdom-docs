@@ -1,0 +1,74 @@
+---
+title: Manage team mode
+description: Allow the commands the team file runs, turn off the model, remove a session, or leave team mode.
+sidebar:
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+## Commands the team file runs
+
+`check` and `guides.command` in `wisdom-team.yaml` are commands Wisdom runs on every teammate's
+machine, as them. Anyone who can change the file, including a pull request you check out, can
+change them, so each person allows them once:
+
+```sh title="Terminal"
+wisdom team trust
+```
+
+It shows each command and asks. A command whose text changes is asked about again. Until you
+allow it, an untrusted `check` keeps sessions home and an untrusted `guides.command` writes no
+guide, so CI flags the commit. Only the command's text is compared, not a script it runs:
+review changes to such scripts as you would the team file.
+
+## Turn off the model
+
+```sh title="Terminal"
+wisdom guide off
+```
+
+Your commits then get a plain guide that Wisdom writes from the record: each piece's step and
+what was asked in that turn. It costs nothing, but says nothing about why beyond those requests.
+`wisdom guide on` turns the model back on. It only changes your own clone.
+
+Everything else about guides is the same for the whole team: the model, how long and how many
+steps it may take, and any extra words come from `guides` in
+[`wisdom-team.yaml`](../../reference/files-and-config/#wisdom-teamyaml), and a person's own
+`wisdom.yaml` can't change them. There, `guides.command` names another writer for everyone
+(Codex, an API key, a local model).
+
+## Remove a session
+
+```sh title="Terminal"
+wisdom team delete 3f9c2a71
+```
+
+This removes it from the remote and adds it to the team's deletion list, so no clone pushes
+it back. Teammates' copies go at their next `wisdom team fetch`. Your own recording is kept.
+
+To remove old sessions as a habit, set `retentionDays` in `wisdom-team.yaml` and run
+`wisdom team prune`. It keeps any session a pushed commit still names, unless `keepReferenced` is
+`false`.
+
+<Aside type="caution">
+GitHub keeps a deleted session's data until its own cleanup, so someone who knows its hash can
+still fetch it. There's no command to delete a commit record, and one already fetched stays in
+that clone.
+</Aside>
+
+## Leave team mode
+
+1. In each clone, while `wisdom-team.yaml` is still there:
+
+   ```sh title="Terminal"
+   wisdom team hooks off
+   ```
+
+   This removes Wisdom's git hooks, and the two lines `wisdom team sync on` added to `.git/config`.
+   Once the file is gone, Wisdom can't take those lines out.
+
+2. Remove `wisdom-team.yaml`, commit and push. The repository is then in local mode.
+
+Sessions and records already pushed stay on the remote. Take sessions off first with
+`wisdom team delete`, which also needs the file.
