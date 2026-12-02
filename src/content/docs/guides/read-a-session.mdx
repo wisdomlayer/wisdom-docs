@@ -44,62 +44,83 @@ call to see them.
 A turn comes back in recorded order: thinking, each call with its result, the reply, and then
 all the turn's file changes together, as diffs. An example:
 
-```ansi frame="terminal" title="~/invoice-api" wrap
-[32m❯[39m [1mwisdom open t2 --capture latest[22m
-[1m[36mt2 · [39m[22m[2msession 3f9c2a71 · version 412 · 168,204 tokens[22m
-[2min[22m        [1mfix it and add a test[22m
+```txt frame="terminal" title="~/invoice-api" wrap
+❯ wisdom open t2 --capture latest
+t2 · session 3f9c2a71 · version 412 · 168,204 tokens
+in        fix it and add a test
 
-[2mthinking[22m  [2mredacted · 2.1 s (it happened; its text was not recorded)[22m
-
-[1m[36mc1  [39m[22m[1mEdit[22m src/totals.ts · [32mok[39m · 12 ms · → p1
-    [2minput and output repeat p1 · open t2/c1 to read them[22m
-
-[1m[36mc2  [39m[22m[1mWrite[22m test/totals.test.ts · [32mok[39m · 9 ms · → p2
-    [2minput and output repeat p2 · open t2/c2 to read them[22m
-
-[1m[36mc3  [39m[22m[1mBash[22m · [31mfailed[39m · 1.8 s
-    [2minput[22m     {"command":"npm test -- totals"}
-    [2moutput[22m
+thinking  redacted (it happened; its text was not recorded)
+c1  Edit src/totals.ts · ok · 12 ms · → p1
+    input and output repeat p1 · open t2/c1 to read them
+c2  Write test/totals.test.ts · ok · 9 ms · → p2
+    input and output repeat p2 · open t2/c2 to read them
+c3  Bash · failed · 1.8 s
+    input     {"command":"npm test -- totals"}
+    output
+        Exit code 1
         ✖ rounds a 40-line invoice once (2.1 ms)
-          expected 1204.37, received 1204.35
+          expected 1204.37, received 1204.3656
+c4  Edit src/totals.ts · ok · 10 ms · → p3
+    input and output repeat p3 · open t2/c4 to read them
+c5  Bash · ok · 1.6 s
+    input     {"command":"npm test -- totals"}
+    output
+        {
+          "stdout": "✔ rounds a 40-line invoice once (1.9 ms)",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        }
+reply     Totals now round once, after the sum. A new test covers a 40-line invoice.
 
-[1m[36mc4  [39m[22m[1mEdit[22m src/totals.ts · [32mok[39m · 10 ms · → p3
-    [2minput and output repeat p3 · open t2/c4 to read them[22m
+p1  src/totals.ts · modify · +1 −1 · observed during c1
+    --- src/totals.ts
+    +++ src/totals.ts
+    @@ -6,5 +6,5 @@
+     // Prices are in the invoice's currency.
 
-[1m[36mc5  [39m[22m[1mBash[22m · [32mok[39m · 1.6 s
-    [2minput[22m     {"command":"npm test -- totals"}
-    [2moutput[22m
-        ✔ rounds a 40-line invoice once (1.9 ms)
-
-[2mreply[22m     Totals now round once, after the sum. A new test covers a 40-line invoice.
-
-[1m[36mp1  [39m[22msrc/totals.ts · modify · [32m+2[39m [31m−2[39m · observed during c1
-[1m    --- src/totals.ts[22m
-[1m    +++ src/totals.ts[22m
-[36m    @@ -8,6 +8,6 @@[39m
      export function invoiceTotal(lines: Line[]): number {
-[31m    -  return lines.reduce((sum, l) => sum + round(l.qty * l.price), 0);[39m
-[32m    +  const raw = lines.reduce((sum, l) => sum + l.qty * l.price, 0);[39m
-[32m    +  return round(raw);[39m
+    -  return lines.reduce((sum, l) => sum + round(l.qty * l.price), 0);
+    +  return lines.reduce((sum, l) => sum + l.qty * l.price, 0);
+     }
+p2  test/totals.test.ts · create · +8 −0 · observed during c2
+    --- /dev/null
+    +++ test/totals.test.ts
+    @@ -0,0 +1,8 @@
+    +import assert from 'node:assert/strict';
+    +import test from 'node:test';
+    +import { invoiceTotal } from '../src/totals.js';
+    +
+    +test('rounds a 40-line invoice once', () => {
+    +  const lines = Array.from({ length: 40 }, () => ({ qty: 3, price: 10.03638 }));
+    +  assert.equal(invoiceTotal(lines), 1204.37);
+    +});
+p3  src/totals.ts · modify · +2 −1 · observed during c4
+    --- src/totals.ts
+    +++ src/totals.ts
+    @@ -6,5 +6,6 @@
+     // Prices are in the invoice's currency.
+
+     export function invoiceTotal(lines: Line[]): number {
+    -  return lines.reduce((sum, l) => sum + l.qty * l.price, 0);
+    +  const raw = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
+    +  return round(raw);
      }
 
-[2mcomplete · 29 lines[22m
+complete · 61 lines
 ```
 
 Each piece of evidence is shown once. An edit's input *is* its diff, so the call points to
 `p1` instead of repeating it. A file the agent read is listed by size; open the call to read it.
 
-## In a terminal, or piped
+## The same text everywhere
 
-In a terminal, `glance` and `open` are coloured and fitted to its width. A long prompt or
-tool output is folded, and the fold names the command that shows it whole. No word is
-changed.
-
-Piped to a file or another program, or with `--plain`, you get the exact text your agents
-read: uncoloured and unfolded.
+The terminal prints the exact text your agents read: plain, uncoloured and unfolded. To keep a
+turn, send it to a file:
 
 ```sh title="Terminal"
-wisdom open t2 --capture latest --plain > turn.txt
+wisdom open t2 --capture latest > turn.txt
 ```
 
 ## Reading the labels
@@ -110,6 +131,7 @@ These labels say how much the record can tell you:
 | --- | --- |
 | `observed during c1` | The file changed while that call ran. Timing, not proof the call made it. |
 | `external-or-unknown` | The file changed while no tool was running: you, your editor, another process. |
+| `reported-by-harness` | The agent's own account of a change Wisdom didn't observe. |
 | `thinking  redacted` | The agent thought, but its text wasn't recorded (Claude Code omits it; Codex encrypts it). |
 | `not recorded` | A gap in the recording, with the reason. |
 | `no result recorded` | The call never reported back. Not the same as success. |

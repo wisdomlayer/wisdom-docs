@@ -24,7 +24,8 @@ wisdom open t3 --capture latest  # turn 3, whole
 The skill also teaches an agent to hand a bug or a follow-up to another session, in the
 background, with [`wisdom handoff --emit`](../hand-off-work/#in-the-background).
 
-Running `connect` or `init` again updates the skill to match your Wisdom version.
+Running `connect` or `init` again updates the skill to match your Wisdom version, and so does
+starting an agent with `wisdom track`.
 `wisdom doctor` tells you if it's missing or old.
 
 ## What to ask
@@ -62,6 +63,12 @@ too. The agent sees the change, the request behind it, and where they differ.
 <Aside title="Inside a recorded session, latest can be the agent itself">
 The newest session is often the one the agent is running in. To read an earlier one, it runs
 `wisdom glance` and names the session's ID. The skill teaches this.
+</Aside>
+
+<Aside title="Long answers through a shell">
+An agent's shell can cut output shorter than Wisdom's own 80,000 characters: Claude Code saves
+all of it to a file, and Codex takes out the middle. The skill teaches agents to notice, and to read
+the rest in pages with `--at` and `--from`.
 </Aside>
 
 ## The MCP tool (optional)

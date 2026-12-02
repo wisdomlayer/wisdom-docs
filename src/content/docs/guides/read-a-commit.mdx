@@ -88,8 +88,8 @@ the commit's own diff: git show a4c91e2b7f30
 README.md · modify · +1 −0 · not recorded
 src/totals.ts · modify · +2 −1
     @@ -9,1 +9,2 @@  t2/c1, t2/c4 in session 3f9c2a71
-test/totals.test.ts · create · +14 −0
-    @@ -0,0 +1,14 @@  t2/c2 in session 3f9c2a71
+test/totals.test.ts · create · +8 −0
+    @@ -0,0 +1,8 @@  t2/c2 in session 3f9c2a71
 
 sessions
     3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90  claude-code  t2/c1, t2/c2, t2/c4 · window t1–t3
@@ -106,7 +106,7 @@ guide · plain, built from the record now, no model · derived, not evidence · 
       No recording explains this change.
     - src/totals.ts @@ -9,1 +9,2 @@ · t2/c1, t2/c4 in session 3f9c2a71
       Made by [t2/c1 3f9c2a71] (claude-code). Asked in t2: "fix it and add a test". Made by [t2/c4 3f9c2a71] (claude-code).
-    - test/totals.test.ts @@ -0,0 +1,14 @@ · t2/c2 in session 3f9c2a71
+    - test/totals.test.ts @@ -0,0 +1,8 @@ · t2/c2 in session 3f9c2a71
       Made by [t2/c2 3f9c2a71] (claude-code). Asked in t2: "fix it and add a test".
 
 complete · 28 lines
@@ -136,8 +136,10 @@ made it, the piece lists both rather than guess.
 | `2 lines not recorded` | Part of the piece is explained, part isn't. |
 | `whole file from …` | Lines couldn't be matched (a binary file, a missing diff), so the steps that produced the file are listed. |
 | `lined up by file, not by line` | The steps explain the file, but git lines this hunk up differently, for example around repeated lines. |
+| `earlier changes not recorded` | The steps lead to the committed file, but not all the way back to the parent's. |
 | `excluded from recording` | The path is excluded, such as `node_modules` or anything in `.wisdomignore`. |
 | `(changed since the commit)` | The session no longer holds that exact change. |
+| `(reported by the harness)` | The agent's own account of the change; Wisdom didn't observe it. |
 | `(session not available)` | The session isn't here: deleted, or a teammate's you haven't fetched. |
 | `squash merge of PR #12, from GitHub's pull request: it came from 2 commits; their records follow` | The commit has no record of its own, but a [link](../share-with-your-team/#when-a-commit-gets-a-new-sha) to the commits it came from. Each of their records follows under `── from: <commit>`. |
 | `amended, git reported the rewrite, from <commit>` | The commit has its own record and came from another one; the line after it says how to read that one's record. |
@@ -153,6 +155,8 @@ arrive by pull or checkout.
 
 A commit with no record is worked out when you ask, from the recordings that are still here.
 The output then says `worked out now from the recordings`, and has no guide.
+
+After `wisdom guide on`, and in team mode, Wisdom's `post-commit` hook keeps the record instead.
 
 Records live in your own `.git`, as `refs/wisdom/records/<commit>`. They're never on a branch,
 and a normal `git push` doesn't send them.
@@ -181,7 +185,9 @@ one, because the reason for a change often sits in an earlier turn. Besides a pa
 piece, it has a short **Beyond the edits** section: where the agent didn't do what was asked,
 reasons given in other turns, and the tests it ran and what they reported. On a big commit
 the model can run out of room before the end of the list; a piece it left out is filled from
-the plain guide, marked `From the record, no model`, and the guide says how many.
+the plain guide, marked `From the record, no model`, and the guide says how many
+(`for 5 of 95 items; 90 from the record, no model`). Past 30 pieces, those made by the same steps
+share one item. A guide that doesn't pass Wisdom's check is asked for once more.
 
 After `wisdom guide a4c91e2`, the end of `glance --commit` shows the model's guide instead of
 the plain one. An example, for the commit above:
@@ -196,13 +202,13 @@ guide · written by claude-haiku-5-5 via Claude Code, reading the sessions' wind
       The README gained one line. No recording explains this change.
     - src/totals.ts @@ -9,1 +9,2 @@ · t2/c1, t2/c4 in session 3f9c2a71
       The total is summed first and rounded once [t2/c1 3f9c2a71], because rounding each line made cents drift on long invoices [t1 3f9c2a71]. A second edit followed a failing test [t2/c4 3f9c2a71].
-    - test/totals.test.ts @@ -0,0 +1,14 @@ · t2/c2 in session 3f9c2a71
+    - test/totals.test.ts @@ -0,0 +1,8 @@ · t2/c2 in session 3f9c2a71
       A new test checks a 40-line invoice [t2/c2 3f9c2a71].
 
     ## Beyond the edits
     Departed from the request: none found in the window.
     Reasons from other turns: t1 found that each line item was rounded before the sum [t1 3f9c2a71].
-    Tests run: npm test -- totals failed, expected 1204.37 and received 1204.35 [t2/c3 3f9c2a71], then passed after the second edit [t2/c5 3f9c2a71].
+    Tests run: npm test -- totals failed, expected 1204.37 and received 1204.3656 [t2/c3 3f9c2a71], then passed after the second edit [t2/c5 3f9c2a71].
 ```
 
 The citations are positions you can open, so a reviewer can check each sentence against the

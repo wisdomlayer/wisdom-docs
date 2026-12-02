@@ -8,14 +8,16 @@ sidebar:
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Usage shows a project's sessions in your browser, live while your agent works. It starts with the background service and listens only on your own machine. Your agents read the
-same sessions through their skill instead.
+Usage shows a project's sessions in your browser, live while your agent works. It starts with the
+background service and listens only on your own machine. Your agents read the same sessions
+through their skill instead.
 
 ```sh title="Terminal"
 wisdom usage        # prints the address, http://127.0.0.1:7435 by default
 ```
 
-`wisdom dashboard`, its earlier name, does the same. For commits rather than sessions, the same
+`wisdom dashboard`, its earlier name, does the same. If the service isn't running, start
+it first with `wisdom daemon start`. For commits rather than sessions, the same
 service runs a second viewer, [Commits](../read-a-commit/#in-the-browser).
 
 <Tabs>
@@ -44,6 +46,7 @@ service runs a second viewer, [Commits](../read-a-commit/#in-the-browser).
 | Feature | What it does |
 | --- | --- |
 | Tokens and cost | Usage per agent, model, session and request. Cost is what the agent reports. Codex reports none, so it's estimated at OpenAI's standard API prices and labelled as an estimate. |
+| Shared sessions | The ones you [imported](../share-a-session/#import), or fetched from your team, under **Shared with you**. |
 | Continue a session | A command to copy that resumes the session, still recording. |
 | Health | The same checks as `wisdom doctor`, at the top of every page. See [Keep it healthy](../keep-it-healthy/). |
 | Storage | Space per session, and deleting old ones. |

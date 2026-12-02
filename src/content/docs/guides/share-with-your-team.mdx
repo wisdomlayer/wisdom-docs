@@ -50,6 +50,10 @@ without one, Wisdom changes no commit message and pushes nothing.
    Team mode: Wisdom's git hooks are in /home/maya/invoice-api/.git/hooks. Turn them off with: wisdom team hooks off
    ```
 
+   It then asks whether `git pull` should bring the team's commit links and records too
+   (`wisdom team sync`, [below](#when-a-commit-gets-a-new-sha)). Either answer works:
+   `wisdom team fetch` always brings them.
+
    If the team file names commands to run on your machine, `connect` says so. Read and allow
    them with `wisdom team trust` (see [below](#commands-the-team-file-runs)).
 
@@ -92,7 +96,8 @@ without one, Wisdom changes no commit message and pushes nothing.
   and Wisdom keeps a [link](#when-a-commit-gets-a-new-sha) between them.
 - **The push.** Your `git push` waits for any guide still being written, up to five minutes,
   then sends the commit links, the sessions and the records of the branches you push. If any
-  of this fails, Wisdom says so and your push goes ahead.
+  of this fails, Wisdom says so and your push goes ahead. Links that couldn't go are
+  retried in the background, and a session your team's `check` refused is tried at each push.
 
 Only commits made in team mode travel. Work you recorded before `wisdom-team.yaml` was
 committed stays on your machine.
@@ -136,7 +141,8 @@ squash merge of PR #12, from GitHub's pull request: it came from 2 commits; thei
 ```
 
 Links travel with your pushes and come with `wisdom team fetch`. To have every plain `git fetch`
-and `git pull` bring them too, run `wisdom team sync on`.
+and `git pull` bring them too, run `wisdom team sync on`. It adds two lines to `.git/config`,
+and `wisdom team sync off` takes them out.
 
 Without a link, the `Wisdom-Record:` lines in a squash commit's message still lead to its
 records. Keep them when you edit a squash message, or set GitHub's default squash message to
@@ -177,8 +183,28 @@ steps it may take, and any extra words come from `guides` in
 
 `wisdom check` needs no recordings, only the repository. With the
 [team dashboard](../team-dashboard/), `wisdom commits deploy` writes one CI file that checks
-pull requests, links merges and builds the dashboard. Without it, two jobs do the checking and
-the linking. The check, for GitHub Actions:
+pull requests, links merges and builds the dashboard, by calling Wisdom's reusable workflow:
+
+```yaml title=".github/workflows/wisdom.yml, its job"
+jobs:
+  wisdom:
+    uses: wisdomlayer/wisdom/.github/workflows/wisdom.yml@v1
+    with:
+      main: "main"
+      wisdom-version: "0.6.1"
+      commits: true
+      vercel-org-id: "team_..."
+      vercel-project-id: "prj_..."
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.WISDOM_VERCEL_TOKEN }}
+```
+
+<Aside title="Written by 0.6.0 or earlier?">
+Wisdom's repository moved. If your file says `uses: Oqura-ai/wisdom/…`, change it to
+`wisdomlayer/wisdom/…`.
+</Aside>
+
+Without the dashboard, two jobs do the checking and the linking. The check, for GitHub Actions:
 
 ```yaml title=".github/workflows/wisdom.yml"
 name: wisdom
@@ -194,17 +220,18 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm install -g @oqura/wisdom@0.6.0
+      - run: npm install -g @oqura/wisdom@0.6.1
       - run: wisdom check --range origin/${{ github.base_ref }}..HEAD
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-It fails when a commit with agent work has no guide, has one that didn't pass Wisdom's check,
-or names a session that isn't on the remote. A commit made without Wisdom isn't counted against
+It fails when a commit with agent work has no guide (unless `requireGuides` is `false`), has one
+that didn't pass Wisdom's check, or names a session that isn't on the remote. A commit made without Wisdom isn't counted against
 you. On the pull request it shows as a check run named **Wisdom**, with one line such as
 "3 of 4 commits explained by recorded sessions · 1 needs attention", and each commit that needs
-attention, with why.
+attention, with why. A pull request from a fork can't get a check run, so its result is on the job's
+own summary page.
 
 Pin the version your team uses (`wisdom --version`). Plain `@oqura/wisdom` installs npm's
 `latest`, which may not be the Wisdom your team runs.
@@ -228,7 +255,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm install -g @oqura/wisdom@0.6.0
+      - run: npm install -g @oqura/wisdom@0.6.1
       - run: wisdom team relink --range "${{ github.event.before }}..${{ github.sha }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -263,6 +290,8 @@ that clone.
   the CI job copies them from a fork it can read.
 - The default writer needs Claude Code installed and logged in. Without it, commits with agent
   work get no guide and say why; `wisdom guide off` gives them the plain one.
+- A push looks at up to 2,000 commits of what it sends.
+- A commit of thousands of files takes minutes to record, and its model guide can run out of time.
 - A cherry-pick where you resolved a conflict isn't linked. The original keeps its record.
 - A session is pushed whole, about 100 KB for a typical one. Keep one session per task, so
   unrelated work doesn't travel with it.

@@ -14,7 +14,8 @@ all of them read the same way.
 
 |  | Claude Code | Codex | Pi |
 | --- | --- | --- | --- |
-| Last tested | 2.1.319 | 0.166.0 (0.164.0 minimum) | 1.2.0 |
+| Connected recording tested on | 2.1.319 | 0.166.0 (0.164.0 minimum) | 1.2.0 |
+| `wisdom doctor` compares with | 2.1.317 | 0.164.0 | 1.2.0 |
 | Reports through | Hooks | Hooks, once trusted | Extension |
 | Connected settings | `.claude/settings.local.json` | `.codex/hooks.json` | `.pi/settings.json` |
 | Connected: start in | The project's top folder | Any folder in the project, not a git worktree | The project's top folder |
@@ -22,10 +23,11 @@ all of them read the same way.
 | Tracked first run | `wisdom track claude`, log in | `wisdom track codex --setup-hooks`, trust, log in | `wisdom track pi`, `/login` |
 | Thinking | When recorded, else `redacted` | Usually encrypted, `redacted` | When recorded |
 | Cost | Total per session | Not reported; Usage estimates it | Per message |
+| Takes a [background handoff](../../guides/hand-off-work/#in-the-background) | Yes | Yes, once its hooks are trusted | No |
 | Optional MCP `ledger` tool | Through `wisdom track` | Through `wisdom track` | Not available |
 
-`wisdom doctor` says when an agent is newer than the last tested version. A newer version
-usually works, but an agent can change its transcript format.
+`wisdom doctor` notes any version other than the one it compares with. A newer version usually
+works, but an agent can change its transcript format.
 
 ## Claude Code
 

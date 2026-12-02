@@ -52,7 +52,10 @@ Redact all and share? [r] redact all  [c] choose one by one  [k] keep all  [x] c
 | Keep | Sends it as it is, for example a fake key a test depends on. |
 | Cancel | Writes nothing. So does any answer it doesn't understand. |
 
-In a script, pass `--redact` or `--keep-secrets`. Without either, nothing is written.
+In a script, pass `--redact` or `--keep-secrets`. Without either, nothing is written
+when the check finds something. `share.secrets` in
+[`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml) sets your own default. Wisdom also says how
+often your home folder's path, which holds your username, appears.
 
 <Aside type="caution">
 The check finds the shapes it knows and will miss others. Look through what you send.
@@ -64,7 +67,8 @@ The check finds the shapes it knows and will miss others. Look through what you 
 wisdom import 0f3c8a1e-20261106-1402.wisdom-share
 ```
 
-Or drop the file into `.wisdom/shared/`, and the service imports it within a few seconds.
+Or drop the file into `.wisdom/shared/`, and the service imports it within a few seconds. A file it
+can't import is renamed `.rejected`, with the reason in `.wisdom/daemon.log`.
 It's kept as its own read-only copy, never mixed into your recordings, and listed under
 "shared with you":
 

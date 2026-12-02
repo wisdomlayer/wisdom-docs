@@ -16,13 +16,15 @@ change Node versions, start here.
 wisdom doctor
 ```
 
-Checks the background service, Usage, each agent's hooks and version, Codex hook trust,
-and events waiting to be recorded. It changes nothing and prints the fix for each problem.
+Checks the background service, Usage and Commits, each agent's hooks, skill and version, Codex
+hook trust, events waiting to be recorded, and `wisdom.yaml`. In team mode it also checks the team
+file, its trusted commands, whether `git pull` brings commit links, and links waiting to be sent.
+It changes nothing, prints the fix for each problem, and exits with code 1 when there is one.
 
 | Level | Meaning |
 | --- | --- |
 | `ok` | Working. |
-| `note` | Worth knowing: the service is stopped (it starts by itself), or an agent is newer than the last tested version. |
+| `note` | Worth knowing: the service is stopped (it starts by itself), or an agent isn't the version Wisdom was last tested with. |
 | `problem` | Recording or reading is affected until you run the fix. |
 
 The same checks run at the top of every page in [Usage](../dashboard/).
@@ -52,7 +54,8 @@ wisdom daemon start
 ```
 
 It listens on `127.0.0.1:7434`, with Usage and Commits on the next two ports. If another
-project already uses them, it takes the next free three. Each project has its own service.
+project already uses them, it takes the next free three. Each project has its own service, and
+about 20 can run at once.
 
 ## Storage and delete
 
@@ -62,12 +65,24 @@ not active for 30 days (change the number), and each session page has **Delete**
 Nothing is deleted until you've read what goes and confirmed: the session's record, its
 evidence, and its files in the project's agent home. For a connected session, a checkbox (off
 by default) also deletes the agent's own copy in your home folder; then the agent can no longer
-resume it.
+resume it. Its own lines go from files your agent's sessions share, such as the prompt history.
+Codex's databases are never edited, so a Codex session's text can remain there.
+
+Sessions are deleted only in Usage; there's no command for it.
 
 <Aside type="caution">
 Deleting can't be undone, and Wisdom never deletes on a schedule. A session still recording
 can't be deleted until it ends.
 </Aside>
+
+## A degraded session
+
+`degraded` means recording stopped for that session because of an error, which the glance names
+under `not recorded  capture-error`. Its next event tries again.
+
+The usual cause is a project with more than 10,000 files: `Workspace exceeds 10000 files`. Skip
+the folders you don't need diffed with `recording.skipFolders` or `recording.ignore` in
+[`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml), then start a new session.
 
 ## Commit guides
 
