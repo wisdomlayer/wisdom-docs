@@ -1,0 +1,77 @@
+---
+title: Export as Markdown
+description: Turn a session into one Markdown document for a pull request, an issue or anyone without Wisdom.
+---
+
+An export is one Markdown file that anyone can read, with or without Wisdom. Use it in a pull
+request description, an issue, or your own notes.
+
+```sh title="Terminal"
+wisdom export 3f9c2a71                        # saved in .wisdom/shared-out/
+wisdom export 3f9c2a71 --out session.md       # choose the file
+wisdom export 3f9c2a71 --redact --out -       # print it, to paste or pipe
+```
+
+With `--out -` only the document goes to standard output; every message goes to standard error. So
+you can pipe it:
+
+```sh title="Terminal"
+wisdom export 3f9c2a71 --redact --out - | clip       # Windows
+wisdom export 3f9c2a71 --redact --out - | pbcopy     # macOS
+```
+
+## What's in it
+
+Everything, in recorded order: each prompt and reply in full, each tool call as a folded block with
+its whole input and output, and each turn's changes as raw `diff` blocks. Gaps appear where they
+happened. Recorded thinking is folded too, and thinking the agent didn't record is named, not hidden.
+Nothing is summarized or cut, and there's no length limit.
+
+This is how one starts:
+
+````md title="3f9c2a71.md" wrap
+# totals are off by a cent on some invoices, find out why · claude-code session 3f9c2a71
+
+claude-code 2.1.319 · 2026-12-02 16:53Z · 3 turns · 9 tool calls · 1 failed · 3 changes · 320,104 tokens
+
+Session `3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90`, read at version 38. Recorded evidence in recorded order: nothing below is summarized or reworded.
+
+## t1 · totals are off by a cent on some invoices, find out why
+
+**Prompt**
+
+> totals are off by a cent on some invoices, find out why
+
+<details><summary>t1/c1 · Bash · ok</summary>
+
+**Input**
+
+```
+{
+  "command": "rg -n \"round(\" src"
+}
+```
+````
+
+GitHub, GitLab and most editors open and close the folds. The calls keep the numbers
+`wisdom open` uses, so a reader who does have Wisdom can open `t1/c1` directly.
+
+## Before it's written
+
+The same [secret check](../share-a-session/#the-secret-check) as `wisdom share` runs first, with the
+same choices. In a script, pass `--redact` or `--keep-secrets`; without either, nothing is written
+when the check finds something. Your own recording is never changed.
+
+Your own sessions and shared ones both export. A shared one says so.
+
+:::caution
+The check finds the shapes it knows and will miss others. Look through the file before you post it.
+:::
+
+## Export or share?
+
+| You want to… | Use |
+| --- | --- |
+| Show someone what happened | `wisdom export`: Markdown, readable anywhere |
+| Let a teammate's agent read it, clone it or continue it | [`wisdom share`](../share-a-session/): one file to import |
+| Share every commit's sessions automatically | [Team mode](../../team/set-up/) |

@@ -1,6 +1,6 @@
 ---
 title: Share a session
-description: Send a session to a teammate, read one you received, or export one as Markdown.
+description: Send a session to a teammate as one file, and read one you received.
 sidebar:
   order: 6
 ---
@@ -52,6 +52,21 @@ Redact all and share? [r] redact all  [c] choose one by one  [k] keep all  [x] c
 | Keep | Sends it as it is, for example a fake key a test depends on. |
 | Cancel | Writes nothing. So does any answer it doesn't understand. |
 
+### What it looks for
+
+| Kind | Examples |
+| --- | --- |
+| Keys and tokens | Anthropic, OpenAI and Google API keys, AWS access keys, GitHub and Slack tokens, `Bearer` tokens |
+| Private keys | A whole `BEGIN … PRIVATE KEY` block |
+| Assignments | An upper-case name holding `PASSWORD`, `SECRET`, `TOKEN`, `API_KEY` and similar, with a value |
+| Personal details | Email addresses, and Claude Code's organization ID |
+
+Placeholders (`$TOKEN`, `<key>`), `example.com` addresses and no-reply senders are skipped. Files that
+aren't text can't be checked, and Wisdom says how many there were. A patch a redaction edited is named in
+the file.
+
+### Without being asked
+
 In a script, pass `--redact` or `--keep-secrets`. Without either, nothing is written
 when the check finds something. `share.secrets` in
 [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml) sets your own default. Wisdom also says how
@@ -78,16 +93,25 @@ shared with you · 1, read-only
 0f3c8a1e-…  claude-code  2026-11-06 10:00Z  3 turns  from shop-api, shared 2026-11-06 14:02Z
 ```
 
-Read it like any session. You can't resume someone else's recording, but you can
-[clone it or hand it off](../hand-off-work/) to carry the work on.
+Importing the same file again changes nothing. A glance of it says where it came from, and what the
+sender redacted:
 
-## Export as Markdown
-
-```sh title="Terminal"
-wisdom export 0f3c8a1e --out session.md
-wisdom export 0f3c8a1e --redact --out -      # print it, to paste
+```txt title="Output" wrap
+session 0f3c8a1e-… · claude-code 2.1.318 · closed · version 24
+shared copy from shop-api, shared 2026-11-06 14:02Z · read-only, as recorded on the sender's machine
+redacted by sender ×2 · patches edited by redaction: notes.txt
 ```
 
-One Markdown document for people without Wisdom: a PR description, an issue. Every prompt and
-reply is in full, each tool call is a folded block, and each turn's changes follow as `diff`
-blocks. GitHub and GitLab open and close the folds. The same secret check runs first.
+Read it like any session. You can't resume someone else's recording. To carry the work on,
+[clone it](../clone-a-session/), or start a new session that reads it:
+`wisdom handoff claude --from <full id>`. If you also recorded that session yourself, reads show your own
+recording.
+
+<Aside>
+Checksums catch a damaged file, not a deliberately edited one. Treat what you read as the sender's
+account of their recording.
+</Aside>
+
+## For people without Wisdom
+
+[Export the session as Markdown](../export-a-session/) instead.

@@ -1,0 +1,71 @@
+---
+title: Recording gaps
+description: Every reason a glance can give after "not recorded", and what it means.
+sidebar:
+  order: 5
+---
+
+Where Wisdom couldn't see something, a glance says `not recorded` and why. Three or more of one kind
+share a line with their count. A gap tells you what is missing; it never means the rest is wrong.
+
+## Nothing was recording
+
+| Gap | What it means |
+| --- | --- |
+| `not-recording-between-visits` | The session paused and was continued. File changes in between weren't observed. |
+| `delivered-late` | The service was down. Events were kept and recorded afterwards; file changes in that time weren't observed. |
+| `not-recorded-live` | Read from the agent's own session file: no hook events and no observed file changes. |
+| `capture-error` | Recording this session stopped on an error, such as more than 10,000 files. Its next event tries again. See [a degraded session](../../guides/keep-it-healthy/#a-degraded-session). |
+
+## Files
+
+| Gap | What it means |
+| --- | --- |
+| `oversize-file` | The file is over the size limit (1 MiB, or `recording.maxFileMB`). |
+| `baseline-memory-limit` | The project's kept file contents passed 64 MiB. |
+| `baseline-reestablished` | The file's earlier contents weren't available, so no diff is claimed for the past. |
+| `file-read-error` | The file couldn't be read. |
+| `symlink-excluded` | A symbolic link, which is never followed. |
+| `outside-workspace` | The path leads outside the project. |
+| `outside-watched-folder` | The agent worked in a folder that isn't watched. |
+| `watcher-error`, `watcher-unavailable` | The operating system's file watcher failed. |
+
+## Worktrees and moved projects
+
+| Gap | What it means |
+| --- | --- |
+| `worktree-entered` | Watching this worktree starts here. Earlier changes in it aren't recorded. |
+| `other-worktree` | Files changed in a worktree this session hasn't worked in. |
+| `worktree-not-watched` | The worktree couldn't be watched; the reason follows. |
+| `project-moved` | The project folder moved. Older paths name the old folder. |
+
+## Tool calls and subagents
+
+| Gap | What it means |
+| --- | --- |
+| `missing-tool-start` | A result arrived for a call whose start wasn't recorded. |
+| `unfinished-tools-at-settle` | The turn ended with calls that never reported back. |
+| `subagent-transcript-missing` | The subagent's transcript wasn't found. |
+| `malformed-subagent-record` | A line of a subagent's transcript couldn't be read. |
+| `codex-hook-coverage` | A standing note on Codex sessions: some work doesn't reach its hooks. |
+
+## The agent's transcript
+
+| Gap | What it means |
+| --- | --- |
+| `native-session-unavailable` | The agent keeps no transcript here. What the hooks reported is still recorded. |
+| `source-copy-incomplete` | Not all of the transcript could be copied. |
+| `source-rewritten` | The agent rewrote its file shorter. What was already copied is kept. |
+| `source-incompatible` | The file isn't this session's, so copying stopped. |
+| `source-line-oversize` | One line is over 32 MiB. |
+| `malformed-native-record` | One line couldn't be read. |
+
+## History from elsewhere
+
+| Gap | What it means |
+| --- | --- |
+| `history-cloned` | The first turns happened in the session this one was [cloned from](../../guides/clone-a-session/). |
+| `history-from-another-session` | The session file holds earlier prompts that belong to another session. |
+
+A change with no readable diff says `patch not recorded: binary-or-non-utf8` in its place. Other words
+a reading can hold are in the [vocabulary](../vocabulary/).

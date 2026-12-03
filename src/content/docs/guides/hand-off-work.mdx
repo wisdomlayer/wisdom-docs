@@ -1,6 +1,6 @@
 ---
 title: Hand off work
-description: Carry work on in another agent, the same session, or a copy of it.
+description: Continue in another agent, or another session, that reads the first one before it starts.
 sidebar:
   order: 5
 ---
@@ -13,9 +13,9 @@ three ways to carry the work on:
 
 | You want to… | Use | What you get |
 | --- | --- | --- |
-| Continue in **another agent** | `wisdom handoff` | A new session that reads the old one first |
-| Continue **the same session** | `wisdom resume` | The same session, still recording |
-| Continue **a copy** of a session | `wisdom clone` | A new session of the same agent, holding the old conversation |
+| Continue in **another agent**, or another session | `wisdom handoff` | A new session that reads the old one first |
+| Continue **the same session** | [`wisdom resume`](../resume-a-session/) | The same session, still recording |
+| Continue **a copy** of a session | [`wisdom clone`](../clone-a-session/) | A new session of the same agent, holding the old conversation |
 
 ## Handoff
 
@@ -56,12 +56,40 @@ wisdom handoff codex "the tests fail on CI"
 wisdom handoff 0f3c8a1e-… --from 01a1aca0-…
 ```
 
+### What the other agent is told
+
+This is the whole first prompt for `wisdom handoff codex "the tests fail on CI"`, with the session
+from the [home page](/wisdom-docs/):
+
+```txt title="First prompt" wrap
+Wisdom session 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 (claude-code) hands its work to you.
+
+From the person handing it off: the tests fail on CI
+
+Read it, and check its claims against its own evidence: run `wisdom glance 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90`, then `wisdom open <turn> --capture 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90` for the turns you need. It has 3 turns; start with t3, the newest. It changed src/totals.ts, test/totals.test.ts.
+The work is on branch main at a4c91e2, with 0 files not committed.
+
+Before changing anything, read it. Then say in a few lines what you understood and what you will do first.
+```
+
+When an agent runs the handoff from inside its own session, its words are labelled
+`From that session` instead.
+
+Good words are short: the goal, what you found (with positions such as `t3/c2`), what you ruled out,
+and what you want back. Wisdom adds the facts itself.
+
+### How the sessions are linked
+
 A glance of the session that took the work shows the link: `continues <id> (<harness>)` for a new
 one, `continued after <id> (<harness>) · at t5` for an existing one. Usage shows it from both ends.
+One handoff links one session: a `/clear` or `/new` later in the same terminal isn't a continuation.
 
 <Aside type="note">
 A session that's still running can't take outside input. Handing off into one prints the
 prompt for you to paste instead, and the command for a new session.
+
+Resuming a very long session (past `handoff.longSessionTokens`, 150,000 by default) prints a note that a
+new session starts lighter.
 </Aside>
 
 ### In the background
@@ -89,29 +117,7 @@ for a new session), and what it would do next. If that agent fails, it prints
 - Your agents can do this too: the reading skill teaches them to hand a bug or a follow-up to
   another session with `--emit`.
 
-## Resume
+## Not a handoff?
 
-```sh title="Terminal"
-wisdom resume 0f3c8a1e-77b2-4c10-9a5e-2d81c6f04b3a
-```
-
-Continues a session in its own agent and folder, still recording. It takes the **full** ID,
-so it can never land in the wrong session; `wisdom glance` prints the exact command as
-`resume with:`. The time in between is marked as a gap, because file changes then weren't
-observed.
-
-## Clone
-
-```sh title="Terminal"
-wisdom clone 0f3c8a1e
-```
-
-A clone is a **new** session of the same agent that already holds the other session's
-conversation, so the agent carries on as if it had done that work. The original is never
-changed. The source can be one of your sessions, or one a teammate
-[shared with you](../share-a-session/).
-
-- Only prompts after the clone count as its turns. The copied ones stay readable in the original.
-- The clone compares the files the session changed with your disk, and names any that differ.
-- The whole history goes to your model with the first prompt, and that usage counts.
-- Same agent only. To move to another agent, use `handoff`.
+To go on in the same session, see [Resume a session](../resume-a-session/). To go on in a copy that
+already remembers everything, see [Clone a session](../clone-a-session/).

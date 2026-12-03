@@ -24,6 +24,16 @@ Wisdom does around it.
   of this fails, Wisdom says so and your push goes ahead. Links that couldn't go are
   retried in the background, and a session your team's `check` refused is tried at each push.
 
+Four git hooks do this. None of them can stop git: if one fails, it says so and your commit or push
+goes ahead.
+
+| Hook | What it does |
+| --- | --- |
+| `prepare-commit-msg` | Adds the `Wisdom-Record:` line. An amend keeps its line; a merge gets none. |
+| `post-commit` | Starts the background job for the record and guide. |
+| `post-rewrite` | Keeps a link from each rewritten commit to the ones it came from. |
+| `pre-push` | Finishes what's missing, then sends links, sessions and records. |
+
 Only commits made in team mode travel. Work you recorded before `wisdom-team.yaml` was
 committed stays on your machine.
 
@@ -58,6 +68,10 @@ find the records again. Links come only from something that saw the rewrite or c
 | An amend, a rebase, a fixup on your machine | git's own `post-rewrite` hook |
 | A squash or rebase merge on GitHub | `wisdom team relink`, in the CI job after each merge: from the pull request GitHub names, or the same change by `git patch-id` |
 | `git filter-repo` | `wisdom team relink --commit-map .git/filter-repo/commit-map` |
+
+Links differ in how sure they are, and a reading says which basis it has. One made because git or
+GitHub reported it, or because the change is identical, is firm. One paired only by its position in a rebase
+merge says `a weaker link`. A link is never taken from a commit message or a model.
 
 A linked commit reads like this, followed by each record it came from:
 

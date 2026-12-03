@@ -70,6 +70,30 @@ its pieces, its guide and its sessions, and a session's turns down to the chat v
 
 Shown with the invoice-api example from these docs, built by Wisdom's own Commits builder.
 
+The sidebar has Main, Branches, People and Sessions. Choose a commit to see its pieces, then a step to
+open its turn beside it.
+
+### What the statuses mean
+
+| Status | When you see it |
+| --- | --- |
+| **all good** | Each piece has a recorded step, and the evidence checks out. |
+| **look closer** | A piece was changed outside any recorded step, or seen by two sessions. |
+| **needs attention** | Evidence is missing or doesn't hold up. See below. |
+| **no record** | The commit has no record or link: made without Wisdom, or a merge, which carries no work of its own. |
+
+A status always comes with its reason. **Needs attention** means one of these:
+
+| Reason | What to do |
+| --- | --- |
+| A session isn't here | It was deleted, or never pushed or fetched. In team mode, run `wisdom team fetch`. |
+| Its record isn't here | The commit names a record that is missing. Whoever made it runs `wisdom team push`. |
+| No guide, or the guide failed its check | Run `wisdom guide <commit>`. |
+| Tied by position only | A rebase merge paired two commits by their order, not by an identical change. Compare them yourself. |
+| A cited step changed | The session no longer holds that step as recorded, such as after a redaction. Read the step before relying on it. |
+
+No status judges the code. They say only how well the recording explains it.
+
 For the whole team, the same app runs from your git remote: see
 [Team dashboard](../../team/team-dashboard/).
 
@@ -151,7 +175,7 @@ Every label is in the [vocabulary](../../reference/vocabulary/#commits).
 While the background service runs, it notices each commit you make in this clone, including
 ones your agent makes with your git identity, and keeps the answer as a **record**. The link
 then outlives the sessions it points to. It doesn't keep one for merges, or for commits that
-arrive by pull or checkout.
+arrive by pull or checkout. A renamed file reads as a delete and a create.
 
 A commit with no record is worked out when you ask, from the recordings that are still here.
 The output then says `worked out now from the recordings`, and has no guide.

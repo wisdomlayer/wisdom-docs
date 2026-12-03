@@ -24,6 +24,7 @@ all of them read the same way.
 | Thinking | When recorded, else `redacted` | Usually encrypted, `redacted` | When recorded |
 | Cost | Total per session | Not reported; Usage estimates it | Per message |
 | Takes a [background handoff](../../guides/hand-off-work/#in-the-background) | Yes | Yes, once its hooks are trusted | No |
+| [Clone](../../guides/clone-a-session/) | Found and opened | Found and opened | Resumed in full, with a scripted model |
 | Optional MCP `ledger` tool | Through `wisdom track` | Through `wisdom track` | Not available |
 
 `wisdom doctor` notes any version other than the one it compares with. A newer version usually
@@ -34,6 +35,9 @@ works, but an agent can change its transcript format.
 - Its hooks are the main evidence; its transcript format is internal, so the copy backs them up.
 - A background `/fork` is recorded as its own session and can outlive its terminal.
 - A finished background command wakes the agent; that turn shows as `in (harness notice)`.
+- Entering a worktree moves the session's file; the copy follows it.
+- `/rewind` adds no marker.
+- Internal helpers (prompt suggestions, recaps) are recorded, but folded out of Usage's tree.
 
 ## Codex
 
@@ -42,11 +46,19 @@ works, but an agent can change its transcript format.
 - Its thinking is usually encrypted, and it reports tokens but not cost.
 - Calls marked `script step` are Codex's own scripting (`exec`, `wait`); the `Bash` or
   `apply_patch` calls beside them are the real actions.
+- Wisdom's hook never blocks or changes a tool, and adds nothing to the model's context. A deny from your
+  own hooks still wins.
+- Hosted tools such as web search fire no hooks. The desktop app's `node_repl` server can run commands
+  inside one call; their file changes are recorded, but each command isn't. `wisdom track codex` says so
+  when it looks enabled; `-- -c mcp_servers.node_repl.enabled=false` turns it off for that run.
+- Moving the Wisdom install or the project changes the hook, so Codex asks you to review it again.
+- Old desktop and IDE sessions aren't imported.
 
 ## Pi
 
 - Recorded through an extension. Inside Pi, `/wisdom-status` reports the session.
 - In a tracked home, Wisdom chooses where Pi stores sessions, so `--session-dir` is refused.
+- `/tree` moves within one session without a marker.
 - Pi can't take a [background handoff](../../guides/hand-off-work/#in-the-background)
   (`--emit`), since it reads only through its shell, which could change files. It can send one.
 

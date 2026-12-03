@@ -27,7 +27,26 @@ It changes nothing, prints the fix for each problem, and exits with code 1 when 
 | `note` | Worth knowing: the service is stopped (it starts by itself), or an agent isn't the version Wisdom was last tested with. |
 | `problem` | Recording or reading is affected until you run the fix. |
 
-The same checks run at the top of every page in [Usage](../dashboard/).
+A healthy project looks like this:
+
+```txt title="Output" wrap
+Wisdom 0.6.1 · Node 26.13.0
+Project /home/maya/invoice-api
+
+ok       Daemon       running at http://127.0.0.1:7434 (PID 14144), 45 sessions
+ok       Usage        http://127.0.0.1:7435
+ok       Commits      http://127.0.0.1:7436
+note     Claude Code  hooks in place in the project's settings (your own login), skill installed, version 2.1.335, last tested with 2.1.317
+note     Codex        hooks are not trusted yet (10 to review), so sessions are read from their files only
+                      fix: codex, here: trust this project, then review Wisdom's hooks in /hooks
+ok       Pi           hooks in place in the project's settings (your own login), skill installed, version 1.2.0
+ok       Spool        no events waiting
+ok       Settings     wisdom.yaml reads correctly
+
+No problems found.
+```
+
+For a symptom rather than a check, see [Troubleshooting](../../help/troubleshooting/). The same checks run at the top of every page in [Usage](../dashboard/).
 
 ## Repair
 
@@ -59,21 +78,8 @@ about 20 can run at once.
 
 ## Storage and delete
 
-The Usage overview shows how much space each session takes. **Clean up…** lists sessions
-not active for 30 days (change the number), and each session page has **Delete**.
-
-Nothing is deleted until you've read what goes and confirmed: the session's record, its
-evidence, and its files in the project's agent home. For a connected session, a checkbox (off
-by default) also deletes the agent's own copy in your home folder; then the agent can no longer
-resume it. Its own lines go from files your agent's sessions share, such as the prompt history.
-Codex's databases are never edited, so a Codex session's text can remain there.
-
-Sessions are deleted only in Usage; there's no command for it.
-
-<Aside type="caution">
-Deleting can't be undone, and Wisdom never deletes on a schedule. A session still recording
-can't be deleted until it ends.
-</Aside>
+The Usage overview shows how much space each session takes, and cleans up old ones. See
+[Delete sessions](../delete-sessions/).
 
 ## A degraded session
 
@@ -106,5 +112,6 @@ record says `record kept later`.
 ## Move or back up a project
 
 Stop the service first (`wisdom daemon stop`), then move or copy the whole folder. Recording
-carries on in the new place. For a backup, copy all of `.wisdom/`, and treat the copy like a
+carries on in the new place, and sessions recorded there get a `project-moved` gap, since their older
+records name the old folder. Codex asks you to approve the changed hook again in `/hooks`. For a backup, copy all of `.wisdom/`, and treat the copy like a
 password: it holds your sessions unredacted, and in a tracked project, your agents' logins.
