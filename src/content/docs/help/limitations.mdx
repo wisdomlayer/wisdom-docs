@@ -1,0 +1,71 @@
+---
+title: Limitations
+description: What Wisdom can't do yet, what it can't do at all, and what to do instead.
+sidebar:
+  order: 3
+---
+
+Wisdom is early. These are its limits today, with a way around each where there is one.
+
+## Recording
+
+| Limit | What it means for you |
+| --- | --- |
+| Connected recording has rules | Claude Code and Pi must start in the project's top folder; connected Codex isn't recorded in a git worktree. [`wisdom track`](../../guides/record-sessions/#track-a-home-of-its-own) covers these. |
+| Timing isn't authorship | Wisdom sees when a file changed, not who changed it. Two agents in one folder see each other's changes. |
+| Big projects | Past 10,000 files, live recording stops. Past 64 MiB of kept contents, changes become gaps. Skip folders in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml). |
+| Failed subagents aren't marked | One cut off before it stops loses its report, transcript and tokens. See [Subagents](../../concepts/forks-and-subagents/#subagents). |
+| Forks aren't linked | `/fork`, `/branch` and `/clear` make separate sessions with no link to their parent. `/rewind` isn't marked. |
+| Renames | Recorded as a delete and a create. |
+| Agents' formats can change | A new agent version can change what Wisdom reads. `wisdom doctor` notes when you're past the version it was tested with. |
+
+**Never possible:** what an agent doesn't report. Thinking a provider encrypts, tools that bypass hooks,
+and who was behind a change made by another process. These are marked where they occur, never filled in.
+
+## Reading
+
+| Limit | What it means for you |
+| --- | --- |
+| No search | You read one session at a time. Starting [from a commit](../../guides/read-a-commit/) or `git blame` is often quicker. |
+| One project at a time | Each project has its own service, Usage and Commits. There's no view across projects. |
+| Codex cost is an estimate | Codex reports tokens only. Usage prices them at OpenAI's standard rates on a set date; long prompts cost more, and on a ChatGPT plan you aren't billed per token. |
+| Long answers in an agent's shell | The shell can cut them. The skill teaches agents to read the rest. |
+
+## Carrying work on
+
+| Limit | What it means for you |
+| --- | --- |
+| A clone keeps its agent | To change agents, use a [handoff](../../guides/hand-off-work/). |
+| Clones under another login | Not confirmed yet. See [Clone a session](../../guides/clone-a-session/#limits). |
+| A background handoff only reads | The work goes on when you open it with `wisdom resume`. Pi can't take one. |
+| Delete only in Usage | There's no command for it. |
+
+## Commits and team mode
+
+| Limit | What it means for you |
+| --- | --- |
+| Records are for commits Wisdom sees | Those you make while it runs. Others are worked out when you ask. Merges get no record. |
+| Huge commits | Thousands of files take minutes to record, and a model guide can run out of time. |
+| Model guides need their sessions | Once one is deleted, `wisdom guide` can't write it. |
+| GitHub first | Team mode is tested with GitHub, not yet GitLab. The [team dashboard](../../team/team-dashboard/) is GitHub and Vercel only. |
+| Deleting from a remote | A deleted session stays fetchable by its hash until the host cleans up, and there's no command to delete a commit record. |
+
+All the team limits: [How team sharing works](../../team/how-sharing-works/#limits).
+
+## Privacy
+
+| Limit | What it means for you |
+| --- | --- |
+| Recordings aren't redacted | They hold secrets exactly as they appeared. Only what leaves your machine is redacted. Treat `.wisdom/` [like a password](../../concepts/privacy/). |
+| The secret check knows shapes | It catches common ones and misses others. Look through what you send. |
+| `git push --mirror` | It sends every ref, so commit records and guides go too. |
+
+## Running it
+
+| Limit | What it means for you |
+| --- | --- |
+| About 20 projects at once | Each running project takes three ports. |
+| No database upgrades yet | One will come with the first change to the layout. |
+| The service starts and stops in the terminal | Usage is served by it, so it can't start it. |
+
+What's planned is in the [roadmap](https://github.com/wisdomlayer/wisdom/blob/main/docs/roadmap.md).

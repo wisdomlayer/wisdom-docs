@@ -133,8 +133,13 @@ These labels say how much the record can tell you:
 | `external-or-unknown` | The file changed while no tool was running: you, your editor, another process. |
 | `reported-by-harness` | The agent's own account of a change Wisdom didn't observe. |
 | `thinking  redacted` | The agent thought, but its text wasn't recorded (Claude Code omits it; Codex encrypts it). |
-| `not recorded` | A gap in the recording, with the reason. |
+| `not recorded` | A [gap in the recording](../../reference/recording-gaps/), with the reason. |
 | `no result recorded` | The call never reported back. Not the same as success. |
+| `in (harness notice)` | The agent's own program woke it, such as a finished background command. Nobody asked this. |
+| `script step` | Codex's own scripting (`exec`, `wait`); the calls beside it are the real actions. |
+| `pending` | The call has no result yet, and the session is still recording. |
+| `in worktree bp3 (branch x)` | The path is inside that [git worktree](../../concepts/forks-and-subagents/#git-worktrees). |
+| `cloned from …`, `continues …` | The session is [a clone](../clone-a-session/), or [took a handoff](../hand-off-work/). Earlier work is in the other session. |
 | `ok` | The tool reported success. Not proof the code is right. |
 
 <Aside title="Long answers">

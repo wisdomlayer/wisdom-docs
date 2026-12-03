@@ -82,8 +82,21 @@ Wisdom again under the new version, then run `wisdom connect` in each connected 
    npm uninstall -g @oqura/wisdom
    ```
 
-Your recordings stay in each project's `.wisdom/` folder, and your settings in `wisdom.yaml`,
-until you delete them. In a tracked project, `.wisdom/` also holds the agents' logins. Wisdom never
-changes `~/.claude`, `~/.codex` or `~/.pi/agent`, so your agents work exactly as before.
+3. Decide about your recordings. They stay in each project's `.wisdom/` folder, and your settings in
+   `wisdom.yaml`, until you delete them. To delete a project's recordings, and in a
+   tracked project its agents' logins, for good:
+
+   ```sh title="Terminal"
+   rm -rf .wisdom                        # macOS, Linux
+   Remove-Item -Recurse -Force .wisdom   # Windows PowerShell
+   ```
+
+   Commit records stay in `.git`, under `refs/wisdom/`.
+
+If you uninstalled before stopping a service, it keeps running until you end it. Its process ID is in
+`.wisdom/daemon.json`.
+
+Wisdom never changes `~/.claude`, `~/.codex` or `~/.pi/agent` (except for a copy you chose to
+[delete](../../guides/delete-sessions/)), so your agents work exactly as before.
 
 Next: [Quick start](../quick-start/).

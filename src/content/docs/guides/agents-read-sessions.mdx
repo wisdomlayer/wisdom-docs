@@ -65,17 +65,36 @@ The newest session is often the one the agent is running in. To read an earlier 
 `wisdom glance` and names the session's ID. The skill teaches this.
 </Aside>
 
-<Aside title="Long answers through a shell">
+## Long answers through a shell
+
 An agent's shell can cut output shorter than Wisdom's own 80,000 characters: Claude Code saves
 all of it to a file, and Codex takes out the middle. The skill teaches agents to notice, and to read
-the rest in pages with `--at` and `--from`.
-</Aside>
+the rest in pages with `--at` and `--from`:
+
+```sh title="Terminal"
+wisdom open t3 --capture 3f9c2a71 --at 412 --from 1 | head -n 300
+wisdom open t3 --capture 3f9c2a71 --at 412 --from 301 | head -n 300
+```
+
+`complete` at the end describes Wisdom's answer, not what the agent's shell showed of it.
+
+## In a sandbox
+
+A sandbox can let an agent read through a running service but not start a stopped one (Codex's on
+Windows does this). The hooks normally start it first. If it isn't running, run `wisdom daemon start`
+yourself, outside the sandbox.
+
+## An agent Wisdom doesn't record
+
+Copy the [`wisdom-ledger` skill](https://github.com/wisdomlayer/wisdom/tree/main/skills/wisdom-ledger)
+in through that agent's own skill mechanism. It only needs a shell in the project's folder.
 
 ## The MCP tool (optional)
 
 Most agents don't need it. It's for an agent without a shell, or if you'd rather give a tool
-than a command. One read-only tool, `ledger`, returns the same text as the CLI. It can't start
-an agent or edit code. `wisdom track` already passes it to Claude Code and Codex.
+than a command. One read-only tool, `ledger`, returns the same text as the CLI. It takes
+`glance`, `open`, `capture`, `commit`, `from` and `at`. It can't start an agent or edit code. `wisdom track` already passes it to Claude Code and Codex.
+Starting it can start the background service.
 
 To add it to another agent:
 
