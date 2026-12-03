@@ -72,9 +72,9 @@ export default defineConfig({
 				] },
 				{ label: 'Carry on and share', items: [
 					'guides/resume-a-session',
-					'guides/clone-a-session',
 					'guides/hand-off-work',
 					'guides/share-a-session',
+					'guides/clone-a-session',
 					'guides/export-a-session',
 					'guides/delete-sessions',
 				] },

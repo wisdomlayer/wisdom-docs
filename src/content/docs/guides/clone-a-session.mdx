@@ -1,6 +1,6 @@
 ---
 title: Clone a session
-description: Carry a session on as a new one that already holds its conversation, yours or a teammate's.
+description: Carry a session on as a new one that already holds its conversation, one you imported or your own.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -16,7 +16,7 @@ wisdom clone 3f9c2a71
 <Flow
 	label="A recorded session is copied into a new session with its own ID; the agent opens with the whole conversation; Wisdom records from there on."
 	steps={[
-		{ title: 'A recorded session', note: 'yours, or one shared with you' },
+		{ title: 'A recorded session', note: 'imported, or your own' },
 		{ title: 'wisdom clone', note: 'copies the conversation, with a new ID' },
 		{ title: 'The agent opens', note: 'it remembers all of it' },
 		{ title: 'Recorded from here', note: 'your next prompt is its t1' },
@@ -25,9 +25,9 @@ wisdom clone 3f9c2a71
 
 ## When to use it
 
-- **Try another direction** without touching the session that works.
-- **Carry on a teammate's session.** Their agent's conversation continues on your machine, in your
-  checkout.
+- **Carry on a session shared with you.** You can't resume someone else's recording, so a clone is how you
+  continue it with the whole conversation, in your own checkout.
+- **Try another direction** in your own work, without touching the session that works.
 - **Start several attempts** from the same point. Each clone is a session of its own.
 
 If you want the agent to *read* what happened instead of remembering it, or you want a different
@@ -40,33 +40,9 @@ agent, use a [handoff](../hand-off-work/). If you want to go on in the same sess
 | **Clone** | No, a new one | Everything, as its own memory | The same |
 | [Handoff](../hand-off-work/) | A new one, or another existing one | What it reads from the record | Any |
 
-## Clone your own session
+## Clone a shared session
 
-Use the session's ID, its first 8 characters or more, or `latest`:
-
-```sh title="Terminal"
-wisdom glance                # find it
-wisdom clone 3f9c2a71
-```
-
-```txt title="Output" wrap
-Cloned claude-code session 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90, 3 turns, into new session bd19c3f3-17e2-4563-8e2d-bcccd636dae3.
-Wisdom records it from here on. The cloned turns stay readable in the original.
-Note: 1 file differs on disk from what this session remembers: src/totals.ts.
-```
-
-Then the agent opens in your terminal, with the conversation in place. If the agent can't start,
-the clone is kept and Wisdom prints the command that starts it later.
-
-<Aside type="caution" title="Read the note about files">
-A clone copies the conversation, not your files. The agent will remember edits as they were. Wisdom
-compares each file the session changed with your disk and names the ones that differ, so tell the
-agent to read those again.
-</Aside>
-
-## Clone a teammate's session
-
-Import the file they sent, or fetch it in team mode, then clone it like any other:
+After [`wisdom share`](../share-a-session/) on their machine and `wisdom import` on yours, clone it:
 
 ```sh title="Terminal"
 wisdom import 3f9c2a71-20261111-1402.wisdom-share
@@ -79,9 +55,35 @@ Wisdom records it from here on. The cloned turns stay readable in the original.
 Note: 2 files differ on disk from what this session remembers: src/totals.ts, test/totals.test.ts.
 ```
 
+Then the agent opens in your terminal, with the conversation in place. If the agent can't start,
+the clone is kept and Wisdom prints the command that starts it later.
+
+<Aside type="caution" title="Read the note about files">
+A clone copies the conversation, not your files. The agent will remember edits as they were. Wisdom
+compares each file the session changed with your disk and names the ones that differ, so tell the
+agent to read those again.
+</Aside>
+
 Folder paths are rewritten to your project in the copy. Paths inside old tool output stay as they
 were. To match their files as well, check out the commit or branch they worked on first. You still
 need the same agent installed and your own login.
+
+## Clone your own session
+
+To go on where you stopped, you usually want [resume](../resume-a-session/). Clone when you want a second
+attempt and the original left alone. There's nothing to share or import. Use the session's ID, its first
+8 characters or more, or `latest`:
+
+```sh title="Terminal"
+wisdom glance                # find it
+wisdom clone 3f9c2a71
+```
+
+```txt title="Output" wrap
+Cloned claude-code session 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90, 3 turns, into new session bd19c3f3-17e2-4563-8e2d-bcccd636dae3.
+Wisdom records it from here on. The cloned turns stay readable in the original.
+Note: 1 file differs on disk from what this session remembers: src/totals.ts.
+```
 
 ## How a clone is recorded
 
