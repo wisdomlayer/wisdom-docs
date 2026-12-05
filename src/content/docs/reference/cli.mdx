@@ -47,8 +47,8 @@ See [Read a commit](../../guides/read-a-commit/).
 
 | Command | What it does |
 | --- | --- |
-| `wisdom guide <commit>` | Have a model write that commit's guide now, and keep it in the commit's record. |
-| `wisdom guide on\|off` | Whether a model writes a guide after each of your commits. Off by default; on by default in team mode. |
+| `wisdom guide <commit>` | Write that commit's guide now, before its push, and keep it in the commit's record: plain, from the record, or by a model with `--model`. |
+| `wisdom guide model enable\|disable` | Whether a model writes the guide after each of your commits, instead of the plain one. Disabled by default, in team mode too. In local mode, enabling installs one `post-commit` hook. |
 
 ## Team mode
 
@@ -122,3 +122,5 @@ See [Team dashboard](../../team/team-dashboard/).
 | `-- ARGUMENTS` | `track`, `handoff` | `track`: pass the rest to the agent. `handoff`: add it to the first prompt (quoting the words works in every shell). |
 | `--out FILE` | `share`, `export` | Where to save. Default `.wisdom/shared-out/`. `export --out -` prints it. |
 | `--redact`, `--keep-secrets` | `share`, `export` | Redact or keep what the secret check finds, without asking. |
+| `--model` | `guide` | Have a model write the guide. |
+| `--ignore "<session>: <reason>"` | `guide` | Leave a whole session out of the guide, which says so. Repeatable. |

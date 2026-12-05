@@ -54,11 +54,11 @@ machine. They run only after you allow them with `wisdom team trust`, and again 
 ## Commit guides
 
 A model writes a [commit guide](../../guides/read-a-commit/#guides) only when you ask:
-`wisdom guide <commit>`, `wisdom guide on`, or team mode, where it's on unless you run
-`wisdom guide off`. The default writer reads the commit's sessions through your own Claude
-Code login, so that text goes to the model's provider, as in any Claude Code session. A team
-that sets its own `guides.command` sends it wherever that command does. The plain guide uses
-no model.
+`wisdom guide <commit> --model` for one commit, or `wisdom guide model enable` for each of your
+commits, in local and team mode. Otherwise guides are plain. The default writer reads the
+commit's sessions through your own Claude Code login, so that text goes to the model's
+provider, as in any Claude Code session. A team that sets its own `guides.command` sends it
+wherever that command does. The plain guide uses no model.
 
 ## Your global settings
 

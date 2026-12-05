@@ -95,8 +95,9 @@ Recording uses no model and costs nothing. Nothing is summarized. When one of yo
 a session, that reading counts toward your agent's own usage, like any other command output.
 
 The one place a model writes anything is a [commit guide](../../guides/read-a-commit/#guides),
-and only when you ask for one or turn on team mode. By default it runs through your own Claude
-Code.
+and only when you ask for one (`wisdom guide <commit> --model`) or turn model guides on
+(`wisdom guide model enable`). Otherwise a commit's guide is plain, written from its record with no
+model. A model guide runs through your own Claude Code.
 </details>
 
 <details>

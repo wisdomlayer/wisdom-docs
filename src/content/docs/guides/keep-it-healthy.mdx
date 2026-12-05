@@ -30,7 +30,7 @@ It changes nothing, prints the fix for each problem, and exits with code 1 when 
 A healthy project looks like this:
 
 ```txt title="Output" wrap
-Wisdom 0.6.1 · Node 26.13.0
+Wisdom 0.6.2 · Node 26.13.0
 Project /home/maya/invoice-api
 
 ok       Daemon       running at http://127.0.0.1:7434 (PID 14144), 45 sessions
@@ -105,7 +105,7 @@ record says `record kept later`.
 
 | You see | What to do |
 | --- | --- |
-| `guide · none: no guide writer: Claude Code is not installed and wisdom-team.yaml names no guides.command` | Install and log in to Claude Code, or use `wisdom guide off` for the plain guide. |
+| `guide · none: no guide writer: Claude Code is not installed and wisdom-team.yaml names no guides.command` | Install and log in to Claude Code, or run `wisdom guide model disable` for the plain guide. |
 | `guide · none: the guide writer failed: …` | The writer's own error follows. `wisdom guide <commit>` tries again. |
 | `No guide written: the guide must read session …, which is no longer recorded here` | That session was deleted, so a model guide can't be written. Outside team mode, `glance --commit` still shows the plain guide. |
 
