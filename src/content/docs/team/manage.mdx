@@ -1,6 +1,6 @@
 ---
 title: Manage team mode
-description: Allow the commands the team file runs, turn off the model, remove a session, or leave team mode.
+description: Allow the commands the team file runs, have a model write guides, remove a session, or leave team mode.
 sidebar:
   order: 4
 ---
@@ -22,15 +22,20 @@ allow it, an untrusted `check` keeps sessions home and an untrusted `guides.comm
 guide, so CI flags the commit. Only the command's text is compared, not a script it runs:
 review changes to such scripts as you would the team file.
 
-## Turn off the model
+## Have a model write guides
+
+By default your commits get a plain guide that Wisdom writes from the record: each piece's step
+and what was asked in that turn. It costs nothing, but says nothing about why beyond those
+requests. To have a model write them instead:
 
 ```sh title="Terminal"
-wisdom guide off
+wisdom guide model enable
 ```
 
-Your commits then get a plain guide that Wisdom writes from the record: each piece's step and
-what was asked in that turn. It costs nothing, but says nothing about why beyond those requests.
-`wisdom guide on` turns the model back on. It only changes your own clone.
+A model then reads each commit's sessions and explains it, and your `git push` waits for a guide
+still being written, up to five minutes. `wisdom guide model disable` goes back to the plain
+guide. It only changes your own clone. For one commit, before you push it:
+`wisdom guide <commit> --model`.
 
 Everything else about guides is the same for the whole team: the model, how long and how many
 steps it may take, and any extra words come from `guides` in

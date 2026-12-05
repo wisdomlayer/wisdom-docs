@@ -121,7 +121,7 @@ sessions
 
 To read a step, open its position in its session, such as {"capture":"3f9c2a71","open":"t2/c1"}.
 
-guide · plain, built from the record now, no model · derived, not evidence · not stored; a model guide on request: wisdom guide a4c91e2b7f30
+guide · plain, built from the record now, no model · derived, not evidence · not stored; a model guide on request: wisdom guide a4c91e2b7f30 --model
     ## Summary
     fix: round invoice totals once. Written by Wisdom from the commit's record, without a model: which recorded step made each piece and what was asked in that turn. It does not say why beyond those requests.
 
@@ -180,7 +180,8 @@ arrive by pull or checkout. A renamed file reads as a delete and a create.
 A commit with no record is worked out when you ask, from the recordings that are still here.
 The output then says `worked out now from the recordings`, and has no guide.
 
-After `wisdom guide on`, and in team mode, Wisdom's `post-commit` hook keeps the record instead.
+After `wisdom guide model enable`, and in team mode, Wisdom's `post-commit` hook keeps the
+record instead.
 
 Records live in your own `.git`, as `refs/wisdom/records/<commit>`. They're never on a branch,
 and a normal `git push` doesn't send them.
@@ -197,9 +198,9 @@ that each citation exists, but not that it's right. Only commits with agent work
 
 | Guide | How you get it | Model |
 | --- | --- | --- |
-| Plain | Shown by `glance --commit` for any kept record with agent work. Built each time you read it, never stored. | None |
-| Model, on request | `wisdom guide <commit>` writes one now and keeps it in the commit's record. | Claude Haiku 5.5 through your Claude Code, or `guides.model` in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml) |
-| Model, after each commit | `wisdom guide on`. `wisdom guide off` turns it back off. | The same |
+| Plain | The default. In local mode, `glance --commit` builds it from a kept record with agent work each time you read it. In team mode, or with `wisdom guide <commit>`, it's written once and kept in the commit's record. | None |
+| Model, on request | `wisdom guide <commit> --model` writes one now and keeps it in the commit's record. | Claude Haiku 5.5 through your Claude Code, or `guides.model` in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml) (in team mode, [`wisdom-team.yaml`](../../reference/files-and-config/#wisdom-teamyaml)) |
+| Model, after each commit | `wisdom guide model enable`, in local or team mode. `wisdom guide model disable` goes back to the plain guide. | The same |
 
 The plain guide names each piece's step and quotes what was asked in that turn. It says nothing
 about why beyond those requests.
@@ -213,7 +214,7 @@ the plain guide, marked `From the record, no model`, and the guide says how many
 (`for 5 of 95 items; 90 from the record, no model`). Past 30 pieces, those made by the same steps
 share one item. A guide that doesn't pass Wisdom's check is asked for once more.
 
-After `wisdom guide a4c91e2`, the end of `glance --commit` shows the model's guide instead of
+After `wisdom guide a4c91e2 --model`, the end of `glance --commit` shows the model's guide instead of
 the plain one. An example, for the commit above:
 
 ```txt title="Output" wrap
@@ -245,9 +246,10 @@ recording.
 - **Its sessions must be here.** If a session the commit names was deleted, `wisdom guide`
   says so and writes nothing.
 
-`wisdom guide on` adds one git hook, `post-commit`, in `.git/hooks`. It doesn't change your
-commit messages and never pushes anything. If your repository tracks its hooks folder (Husky's
-`.husky/`), Wisdom doesn't write there and prints the line to add instead.
+In local mode, `wisdom guide model enable` adds one git hook, `post-commit`, in `.git/hooks`.
+It doesn't change your commit messages and never pushes anything. If your repository tracks
+its hooks folder (Husky's `.husky/`), Wisdom doesn't write there and prints the line to add
+instead.
 
 <Aside title="For your agents">
 The reading skill teaches your agents `glance --commit` too. It also tells them not to run

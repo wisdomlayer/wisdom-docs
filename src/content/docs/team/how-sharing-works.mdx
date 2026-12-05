@@ -14,9 +14,11 @@ Wisdom does around it.
 
 - **The commit.** Wisdom adds one line to the message, `Wisdom-Record: r-…`, as a readable
   backup.
-- **After it.** A background job keeps the commit's record. If the commit has agent work, a
-  model writes its guide: Claude Haiku 5.5 through your own Claude Code, about $0.001 to $0.008
-  a guide in Wisdom's tests. The commit doesn't wait for it.
+- **After it.** A background job keeps the commit's record. If the commit has agent work, it
+  also gets a guide, which Wisdom writes from the record. After
+  [`wisdom guide model enable`](../manage/#have-a-model-write-guides), a model writes it
+  instead: Claude Haiku 5.5 through your own Claude Code, about $0.001 to $0.008 a guide in
+  Wisdom's tests. The commit doesn't wait for it.
 - **An amend or a rebase.** git's own `post-rewrite` hook tells Wisdom the old and new commit,
   and Wisdom keeps a [link](#when-a-commit-gets-a-new-sha) between them.
 - **The push.** Your `git push` waits for any guide still being written, up to five minutes,
@@ -93,8 +95,9 @@ records. Keep them when you edit a squash message, or set GitHub's default squas
   `git patch-id` alone.
 - A contributor from a fork can't push Wisdom's refs to the team's repository. At the merge,
   the CI job copies them from a fork it can read.
-- The default writer needs Claude Code installed and logged in. Without it, commits with agent
-  work get no guide and say why; `wisdom guide off` gives them the plain one.
+- With model guides on, the default writer needs Claude Code installed and logged in. Without it,
+  commits with agent work get no guide and say why; `wisdom guide model disable` gives them the
+  plain one.
 - A push looks at up to 2,000 commits of what it sends.
 - A commit of thousands of files takes minutes to record, and its model guide can run out of time.
 - A cherry-pick where you resolved a conflict isn't linked. The original keeps its record.

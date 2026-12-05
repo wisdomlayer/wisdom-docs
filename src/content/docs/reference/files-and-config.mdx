@@ -76,7 +76,7 @@ Git ignores it, so it stays yours.
 | `recording.maxFileMB` | `1` | A bigger file, 1 to 16, has its change recorded as a gap, without its contents. |
 | `recording.ignore` | none | Files or folders, from the project's top, never recorded, as in `.wisdomignore`. |
 | `recording.skipFolders` | none | Folder names skipped anywhere, such as `target`, `vendor` or `coverage`. |
-| `guides.on` | on in team mode, off in local | Whether a model writes your commit guides. `wisdom guide on\|off` sets it. |
+| `guides.useModel` | `false` | Whether a model writes your commit guides instead of the plain one, in local and team mode. `wisdom guide model enable\|disable` sets it. Before 0.6.2 it was `guides.on`, still read. |
 | `guides.model` | `claude-haiku-5-5` | Local mode: the model your guides are written with, through your Claude Code. |
 | `guides.timeoutSeconds` | `150` | Local mode: how long one guide may take, 30 to 300. |
 | `guides.turns` | `30` | Local mode: how many steps the writer may take reading the sessions, 5 to 60. |
