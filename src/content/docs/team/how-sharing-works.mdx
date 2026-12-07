@@ -16,7 +16,7 @@ Wisdom does around it.
   backup.
 - **After it.** A background job keeps the commit's record. If the commit has agent work, it
   also gets a guide, which Wisdom writes from the record. After
-  [`wisdom guide model enable`](../manage/#have-a-model-write-guides), a model writes it
+  [`wisdom guide model on`](../manage/#have-a-model-write-guides), a model writes it
   instead: Claude Haiku 5.5 through your own Claude Code, about $0.001 to $0.008 a guide in
   Wisdom's tests. The commit doesn't wait for it.
 - **An amend or a rebase.** git's own `post-rewrite` hook tells Wisdom the old and new commit,
@@ -26,8 +26,11 @@ Wisdom does around it.
   of this fails, Wisdom says so and your push goes ahead. Links that couldn't go are
   retried in the background, and a session your team's `check` refused is tried at each push.
 
-Four git hooks do this. None of them can stop git: if one fails, it says so and your commit or push
-goes ahead.
+Four git hooks do this. `wisdom connect` installs them, and they're always on in team mode: if
+one goes missing (the team file arrived with a `git pull`, an update changed a hook, Wisdom or Node
+moved), the next `wisdom` command you run puts it back and says so. `wisdom doctor` reports it
+without changing anything. Only `wisdom disconnect` removes them. None of them can stop git: if
+one fails, it says so and your commit or push goes ahead.
 
 | Hook | What it does |
 | --- | --- |
@@ -39,7 +42,7 @@ goes ahead.
 Only commits made in team mode travel. Work you recorded before `wisdom-team.yaml` was
 committed stays on your machine.
 
-To send without a `git push`, run `wisdom team push`.
+To send now what your next `git push` would send, run `wisdom team push`.
 
 ## What a push sends
 
@@ -83,7 +86,9 @@ squash merge of PR #12, from GitHub's pull request: it came from 2 commits; thei
 
 Links travel with your pushes and come with `wisdom team fetch`. To have every plain `git fetch`
 and `git pull` bring them too, run `wisdom team sync on`. It adds two lines to `.git/config`,
-and `wisdom team sync off` takes them out.
+and `wisdom team sync off` takes them out. `wisdom connect` asks about this in a team-mode
+repository. A plain pull brings the records, not the sessions: until `wisdom team fetch`, a
+teammate's step reads `(not fetched)`.
 
 Without a link, the `Wisdom-Record:` lines in a squash commit's message still lead to its
 records. Keep them when you edit a squash message, or set GitHub's default squash message to
@@ -96,7 +101,7 @@ records. Keep them when you edit a squash message, or set GitHub's default squas
 - A contributor from a fork can't push Wisdom's refs to the team's repository. At the merge,
   the CI job copies them from a fork it can read.
 - With model guides on, the default writer needs Claude Code installed and logged in. Without it,
-  commits with agent work get no guide and say why; `wisdom guide model disable` gives them the
+  commits with agent work get no guide and say why; `wisdom guide model off` gives them the
   plain one.
 - A push looks at up to 2,000 commits of what it sends.
 - A commit of thousands of files takes minutes to record, and its model guide can run out of time.

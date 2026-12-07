@@ -1,0 +1,97 @@
+---
+title: Search sessions
+description: Find the turns where something was done or said, across every session in the project.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+"Where did we do this?" used to take a glance per session. Search reads every session in the
+project at once, including ones shared with you, and returns the turns that hold your words,
+each with the position that opens it.
+
+```sh title="Terminal"
+wisdom glance --search "round once"
+wisdom open t2 --capture 3f9c2a71        # read the result that looks right
+```
+
+An example, for the session from the [home page](/wisdom-docs/):
+
+```txt frame="terminal" title="~/invoice-api" wrap
+❯ wisdom glance --search "round once"
+search · "round once" · 2 turns with all the words, 1 with some, best first · version 412
+To read one, open its position, such as {"capture":"3f9c2a71","open":"t2"}. A result says where the words are, not that it answers the question.
+
+t2 in 3f9c2a71  claude-code  2026-11-11 09:20Z · 5 tool calls · 1 failed · changed src/totals.ts, test/totals.test.ts
+    in        fix it and add a test
+    match     reply: Totals now round once, after the sum. A new test covers a 40-line invoice.
+
+t3 in 3f9c2a71  claude-code  2026-11-11 09:39Z · 1 tool call · no changes
+    in        commit it
+    match     reply: Committed as a4c91e2 "fix: round invoice totals once".
+
+t1 in 3f9c2a71  claude-code  2026-11-11 09:12Z · 6 tool calls · no changes
+    in        totals are off by a cent on some invoices, find out why
+    match     reply (some of the words): Each line item is rounded before the sum, so cents drift on long invoices.
+
+
+complete · 15 lines
+```
+
+Each result names its turn and session, what happened in it, your prompt, and where the words
+are: `input`, `reply`, `command` or `changed file`. A match only says where the words are. Open
+the turn to see whether it answers your question.
+
+## Search with several phrasings
+
+Search matches words, not meaning, so a question worded differently from the turn it's about can
+miss. Repeat `--search` with other ways of saying the same thing:
+
+```sh title="Terminal"
+wisdom glance --search "session naming" --search "rename session" --search "session title"
+```
+
+For each phrasing, turns that hold all its words come first, then turns with some of them, and
+the rankings are merged. Leave out the question's own words, such as "where did we". English
+word endings don't matter: `round` also finds `rounded`. Misspelled words aren't found.
+
+## Narrow it down
+
+| Option | What it keeps |
+| --- | --- |
+| `--file <path>` | Turns that changed that file, or a file in that folder. It matches whole parts of a path: `totals.ts` finds `src/totals.ts`, never `subtotals.ts`, and `src` finds everything under `src/`. It also works alone, newest first. |
+| `--since <YYYY-MM-DD>` | Turns from that day on, counted from midnight in your time zone. The answer names that moment in UTC. |
+
+```sh title="Terminal"
+wisdom glance --search "auth" --file src/auth --since 2026-11-01
+wisdom glance --file src/totals.ts       # every turn that changed it, newest first
+```
+
+## What is searched
+
+| Searched | Not searched |
+| --- | --- |
+| Your prompts, every reply, shell commands, the names of changed files | Tool output, diffs, thinking, and commands that read Wisdom |
+
+It searches this project's sessions and the ones shared with you or fetched from your team. No
+model is used. Usage has no search box yet.
+
+The index lives in the background service's memory, never on disk. The first search after the
+service starts builds it, which takes seconds on a long history; later searches read only the
+turns that changed. Like any reading, a search names the version it read, so `--at` and `--from`
+page through a long answer without it changing under you.
+
+## Labels you may see
+
+| Label | What it means |
+| --- | --- |
+| `(some of the words)` | The turn holds only some of that phrasing's words. |
+| `not finished at this version` | The session's last turn, still running. It goes last, since the turn asking the question holds its words too. |
+| `not searched: session …, which could not be read: …` | That session is left out, and why. The others are searched. |
+| `searched in part: t3 in session …` | Part of that turn couldn't be read, so it may be missing from the answer. The next search reads it again. |
+| `No turn matches.` | Try other words, fewer words, or a file name. |
+
+<Aside title="For your agents">
+The reading skill teaches your agents to search before they glance session by session: to turn a
+question into two to four short phrasings, send them together, and open the best results before
+answering. Ask in plain words, such as *Where did we decide how sessions are named?*
+</Aside>

@@ -5,7 +5,7 @@ description: Remove a recorded session for good, free up space, and what stays b
 
 import { Aside } from '@astrojs/starlight/components';
 
-You delete sessions in [Usage](../dashboard/); there's no command for it. Wisdom never deletes
+You delete sessions one by one in [Usage](../dashboard/); there's no command for that. Wisdom never deletes
 anything on a schedule.
 
 ## Delete one
@@ -55,5 +55,6 @@ button; a teammate's fetched session goes when the team deletes it and you run `
 
 ## Delete everything
 
-To remove all of a project's recordings, and in a tracked project its agents' logins, stop the service
-and delete the folder. See [Uninstall](../../getting-started/installation/#uninstall).
+To remove all of a project's recordings for good, run `wisdom disconnect --delete` in it, at your
+own terminal. It stops recording there, asks first, and deletes `.wisdom/` and `wisdom.yaml`. An
+agent or a script can't delete this way: with no one to answer, the recordings are kept. To remove Wisdom from every project, see [Uninstall](../../getting-started/installation/#uninstall).

@@ -20,7 +20,7 @@ record.
 ## Install
 
 ```sh title="Terminal"
-npm install -g @oqura/wisdom
+npm install -g @wisdomlayer/wisdom
 wisdom --version
 ```
 
@@ -31,6 +31,16 @@ use `npm.cmd` and `wisdom.cmd` in their place.
 Each project's hooks store the path to the installed copy of Wisdom. An `npx` copy lives in a
 cache folder that can disappear, and recording stops with it.
 </Aside>
+
+## See where a project stands
+
+Run `wisdom` on its own in a project. It shows which agents are connected, whether recording is
+running, team mode when it's on, and what to run next. It changes nothing.
+
+![wisdom, run on its own in invoice-api: the WISDOM banner, "Your agents can forget. Wisdom remembers. v0.7.0", This project: connected · claude, codex, pi. Recording: running · 45 sessions. Next: wisdom glance (your sessions, newest first), wisdom view usage (the live page in your browser), wisdom handoff codex (carry this work on in another agent).](../../../assets/wisdom-welcome.svg)
+
+In a terminal narrower than 52 columns, the banner becomes a one-line `◆ wisdom`. Colour appears
+only at a terminal; piped, or read by an agent, the same text is plain. `NO_COLOR=1` turns it off.
 
 ## Check a project
 
@@ -47,56 +57,103 @@ there is one.
 
 ```sh title="Terminal"
 wisdom daemon stop                    # in each project
-npm install -g @oqura/wisdom@latest
+npm install -g @wisdomlayer/wisdom@latest
 wisdom doctor
 ```
 
-Then run `wisdom connect` again in each connected project (`wisdom init` in a tracked one). It
-refreshes the hooks, the reading skill and, in [team mode](../../team/set-up/), the
-git hooks. Your recorded sessions are kept across updates.
-
-Wisdom's repository moved to [wisdomlayer/wisdom](https://github.com/wisdomlayer/wisdom). The npm
-package is still `@oqura/wisdom`, so the install command is the same.
+Then run `wisdom connect` again in each project. It refreshes the hooks, the reading skill and,
+in [team mode](../../team/set-up/), the git hooks. Your recorded sessions are kept across
+updates.
 
 <Aside type="note" title="Switched Node versions?">
 Version managers such as nvm keep global packages per Node version. If you switch, install
-Wisdom again under the new version, then run `wisdom connect` in each connected project (or
-`wisdom init` in a tracked one) to point its hooks at the new copy.
+Wisdom again under the new version, then run `wisdom connect` in each project to point its hooks
+at the new copy.
 </Aside>
+
+### Upgrading from `@oqura/wisdom`
+
+Until 0.6.2, Wisdom was published as `@oqura/wisdom`; from 0.7.0 it's `@wisdomlayer/wisdom`.
+Both install the command `wisdom`, so remove the old package first:
+
+```sh title="Terminal"
+wisdom daemon stop                    # in each project
+npm uninstall -g @oqura/wisdom
+npm install -g @wisdomlayer/wisdom
+wisdom connect                        # in each project
+```
+
+`wisdom connect` points each project's hooks at the new copy. Nothing is lost in between: an
+event a hook can't deliver waits in `.wisdom/spool/` and is recorded once Wisdom runs again.
+`wisdom doctor` names any hook still pointing at the old copy.
+
+0.7.0 also made setup simpler, and some commands are gone or renamed. Each old name now fails
+with a message that names the new one:
+
+| Before 0.7.0 | From 0.7.0 |
+| --- | --- |
+| `wisdom init`, `wisdom team init` | `wisdom connect`, which also asks about team mode |
+| `wisdom track claude` (or `codex`, `pi`) | Start `claude`, `codex` or `pi` as usual after `wisdom connect` |
+| `wisdom resume <id>` | The agent's own resume: `claude --resume <id>`, `codex resume <id>`, `pi --session <id>` |
+| `wisdom usage`, `wisdom dashboard` | `wisdom view usage` |
+| `wisdom commits` | `wisdom view commits` |
+| `wisdom handoff … --emit` | `wisdom ask` |
+| `wisdom handoff --from` | `--source` |
+| `wisdom guide model enable` / `disable` | `wisdom guide model on` / `off` |
+| `wisdom check --range` | `wisdom team check --range` |
+| `wisdom team hooks on` / `off` | Gone: team mode's git hooks are always on, and `wisdom disconnect` removes them |
+
+Sessions recorded with `wisdom track`, in the agent's own home inside `.wisdom/`, stay readable.
+`wisdom handoff` and `wisdom clone` still continue them. `wisdom doctor` notes an agent set up
+only that way; `wisdom connect` records it with your own login from then on.
 
 ## Uninstall
 
-1. In each connected project, remove Wisdom's hooks and stop the service:
+Run this **before** you remove the package:
 
-   ```sh title="Terminal"
-   wisdom disconnect
-   wisdom daemon stop
-   ```
+```sh title="Terminal"
+wisdom uninstall
+npm uninstall -g @wisdomlayer/wisdom
+```
 
-   If you turned on model guides or team mode, also remove Wisdom's git hooks:
-   `wisdom guide model disable` or `wisdom team hooks off`. `disconnect` leaves them in place.
+`wisdom uninstall` goes through every project on this machine where Wisdom has a data folder. In
+each one it stops the background service and disconnects, as `wisdom disconnect` does: Wisdom's
+hooks and reading skill come out of the project's agent settings, and its git hooks and the two
+`wisdom team sync` lines in `.git/config` come out too.
 
-2. Remove the package:
+Then it asks once whether to delete the recordings as well. **Keep** is the recommended answer,
+and the one it takes when nobody is at a terminal. Delete removes each project's `.wisdom/`
+folder and `wisdom.yaml` for good, including any session you haven't pushed to a team. Kept
+projects stay on its list, so running `wisdom uninstall` again later can still delete them.
 
-   ```sh title="Terminal"
-   npm uninstall -g @oqura/wisdom
-   ```
+For one project only:
 
-3. Decide about your recordings. They stay in each project's `.wisdom/` folder, and your settings in
-   `wisdom.yaml`, until you delete them. To delete a project's recordings, and in a
-   tracked project its agents' logins, for good:
+```sh title="Terminal"
+wisdom disconnect            # stop recording here; recordings are kept
+wisdom disconnect --delete   # and delete this project's recordings, after a yes
+```
 
-   ```sh title="Terminal"
-   rm -rf .wisdom                        # macOS, Linux
-   Remove-Item -Recurse -Force .wisdom   # Windows PowerShell
-   ```
+<Aside type="caution" title="Removed the package first?">
+Wisdom's hooks name the installed copy, and npm runs no clean-up when a global package goes. So
+every connected project still names it: Claude Code shows a hook error on each event, Codex's
+hooks get no answer, Pi can't load the extension, and in a team repository each commit and push
+prints a git hook error, though git still works. Install Wisdom again and run `wisdom uninstall`.
+A service still running keeps going until you end it; its process ID is in `.wisdom/daemon.json`.
+</Aside>
 
-   Commit records stay in `.git`, under `refs/wisdom/`.
+### What stays
 
-If you uninstalled before stopping a service, it keeps running until you end it. Its process ID is in
-`.wisdom/daemon.json`.
-
-Wisdom never changes `~/.claude`, `~/.codex` or `~/.pi/agent` (except for a copy you chose to
-[delete](../../guides/delete-sessions/)), so your agents work exactly as before.
+- **Your agents' own session files** in `~/.claude`, `~/.codex` and `~/.pi/agent`. They're your
+  agents', and their own resume uses them. Wisdom never changes anything else there, except a copy
+  you chose to [delete](../../guides/delete-sessions/).
+- **Commit records** in `.git`, under `refs/wisdom/`.
+- **Your team's remote.** Sessions and records you pushed belong to the team: remove them first with
+  [`wisdom team delete` or `prune`](../../team/manage/#remove-a-session). A committed
+  `wisdom-team.yaml` keeps the repository in team mode for everyone else.
+- **Two blocks in `.git/info/exclude`**, which keep `.wisdom/` and `wisdom.yaml` out of git. They
+  hide files that are gone; delete them if you like.
+- **`~/.wisdom-projects.json`**, the list `wisdom uninstall` reads, while it still names a project
+  whose recordings you kept. It's Wisdom's only file outside your projects; delete it once you no
+  longer need it.
 
 Next: [Quick start](../quick-start/).

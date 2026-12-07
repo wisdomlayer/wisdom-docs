@@ -29,11 +29,11 @@ and what was asked in that turn. It costs nothing, but says nothing about why be
 requests. To have a model write them instead:
 
 ```sh title="Terminal"
-wisdom guide model enable
+wisdom guide model on
 ```
 
 A model then reads each commit's sessions and explains it, and your `git push` waits for a guide
-still being written, up to five minutes. `wisdom guide model disable` goes back to the plain
+still being written, up to five minutes. `wisdom guide model off` goes back to the plain
 guide. It only changes your own clone. For one commit, before you push it:
 `wisdom guide <commit> --model`.
 
@@ -64,16 +64,24 @@ that clone.
 
 ## Leave team mode
 
+In a team-mode repository, Wisdom's git hooks are always on: using Wisdom there means your pushed
+commits carry their sessions. To stop sending yours, run `wisdom disconnect` in your clone. It
+removes the git hooks and the two lines `wisdom team sync on` added to `.git/config`, and it stops
+recording there too. Nothing puts the hooks back until you run `wisdom connect` again.
+
+To take the whole repository out of team mode:
+
 1. In each clone, while `wisdom-team.yaml` is still there:
 
    ```sh title="Terminal"
-   wisdom team hooks off
+   wisdom disconnect
    ```
 
-   This removes Wisdom's git hooks, and the two lines `wisdom team sync on` added to `.git/config`.
-   Once the file is gone, Wisdom can't take those lines out.
+   Once the file is gone, Wisdom can't take the `.git/config` lines out.
 
 2. Remove `wisdom-team.yaml`, commit and push. The repository is then in local mode.
+
+3. To record again, locally, run `wisdom connect` in each clone.
 
 Sessions and records already pushed stay on the remote. Take sessions off first with
 `wisdom team delete`, which also needs the file.

@@ -12,26 +12,29 @@ session, so Codex can read what Claude Code did, and the other way round.
 
 ## The skill
 
-`wisdom connect` and `wisdom init` give each agent a skill that teaches it to run these in its
-shell:
+`wisdom connect` gives each agent a skill, in the project's `.claude/skills/` and
+`.agents/skills/`, that teaches it to run these in its shell:
 
 ```sh title="Terminal"
 wisdom glance                    # recorded sessions, newest first
+wisdom glance --search "words"   # turns across sessions that hold these words
 wisdom glance latest             # one session: its shape and every turn
 wisdom open t3 --capture latest  # turn 3, whole
 ```
 
-The skill also teaches an agent to hand a bug or a follow-up to another session, in the
-background, with [`wisdom handoff --emit`](../hand-off-work/#in-the-background).
+For a "where did we…?" question, the skill has the agent [search](../search-sessions/) with two
+to four phrasings instead of glancing session by session. It also teaches an agent to hand a bug
+or a follow-up to another session, in the background, with
+[`wisdom ask`](../hand-off-work/#ask-a-session).
 
-Running `connect` or `init` again updates the skill to match your Wisdom version, and so does
-starting an agent with `wisdom track`.
+Running `wisdom connect` again updates the skill to match your Wisdom version.
 `wisdom doctor` tells you if it's missing or old.
 
 ## What to ask
 
 Ask in plain words. The agent finds the session and the turn on its own.
 
+- *Where did we decide how invoice totals are rounded?*
 - *Which session changed `src/totals.ts`, and was that on purpose?*
 - *Read the last Wisdom session. Did the tests pass before it said they did?*
 - *What did the Claude Code session try before it settled on this fix?*
@@ -93,7 +96,10 @@ in through that agent's own skill mechanism. It only needs a shell in the projec
 
 Most agents don't need it. It's for an agent without a shell, or if you'd rather give a tool
 than a command. One read-only tool, `ledger`, returns the same text as the CLI. It takes
-`glance`, `open`, `capture`, `commit`, `from` and `at`. It can't start an agent or edit code. `wisdom track` already passes it to Claude Code and Codex.
+`glance`, `open`, `capture`, `commit`, `search`, `file`, `since`, `from` and `at`. It can't start an
+agent or edit code. Wisdom adds it to no session itself: a tool given to one run would be gone when
+you resume the session with the agent's own command. Add it as below, and every session of that
+agent has it, resumed ones too.
 Starting it can start the background service.
 
 To add it to another agent:

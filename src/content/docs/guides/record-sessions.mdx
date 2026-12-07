@@ -1,31 +1,26 @@
 ---
 title: Record sessions
-description: Two ways to record Claude Code, Codex and Pi, and what happens when things go wrong.
+description: How Wisdom records Claude Code, Codex and Pi with your own login, and what happens when things go wrong.
 sidebar:
   order: 1
 ---
 
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
-Wisdom records an agent through the agent's own hooks. There are two ways to put them in
-place. Most people only need the first.
-
-|  | **Connect** | **Track** |
-| --- | --- | --- |
-| Start your agent with | `claude`, `codex`, `pi`, as usual | `wisdom track claude` (or `codex`, `pi`) |
-| Login | Your normal one | One per project, kept in `.wisdom/` |
-| Hooks live in | The project's own agent settings, kept out of git | The agent's home inside `.wisdom/` |
-| Records | Agents started in the project's top folder | Every process using that home, from any folder |
-| Best for | Everyday work | Subfolders, Codex in a git worktree, keeping everything in one place |
-
-## Connect: your normal login
+Wisdom records an agent through the agent's own hooks. One command puts them in place:
 
 ```sh title="Terminal"
 cd your-project
 wisdom connect
 ```
 
-Wisdom adds its hook and reading skill to the project's own settings for each agent:
+Then you start `claude`, `codex` or `pi` in the project as you always do, with your normal
+login, and each session is recorded. So is a session you resume with the agent's own command.
+
+## What `connect` sets up
+
+Wisdom records every agent installed on your machine. It adds its hook and reading skill to the
+project's own settings for each one:
 
 | Agent | Settings | Skill |
 | --- | --- | --- |
@@ -34,16 +29,30 @@ Wisdom adds its hook and reading skill to the project's own settings for each ag
 | Pi | `.pi/settings.json` | `.agents/skills/` |
 
 These paths go in `.git/info/exclude`, your clone's own ignore file, so nothing reaches git.
-Wisdom only adds its own entries and leaves the rest of each file alone. Running
-`wisdom connect` again repairs them. To leave one agent out, set it to `false` under `harnesses` in
-[`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml).
+Wisdom only adds its own entries and leaves the rest of each file alone. Your global
+`~/.claude`, `~/.codex` and `~/.pi/agent` are never touched, so your own settings, plugins and
+MCP servers all still apply.
 
-Each agent has its own rule for loading project settings:
+In a git repository with a remote, `connect` also asks whether the repository shares sessions
+with a team. "No, just me" is recommended, and Enter takes it. See
+[Set up team mode](../../team/set-up/) for the other answer. With no one at a terminal (a script,
+CI, an agent's shell), it asks nothing and leaves team mode as it is.
+
+Run `wisdom connect` again at any time. It repairs the hooks, refreshes the skill, picks up an
+agent you installed since, and asks again, with your earlier answers as the defaults.
+
+To leave one agent out, set it to `false` under `harnesses` in
+[`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml) and run `wisdom connect` again. It
+takes out that agent's earlier connection.
+
+## Each agent's rule
+
+Each agent loads project settings in its own way:
 
 <Tabs syncKey="agent">
 	<TabItem label="Claude Code">
 	Start `claude` in the project's **top folder**. Started in a subfolder, it doesn't load the
-	project's settings, and that session isn't recorded.
+	project's settings, so that session isn't recorded live.
 	</TabItem>
 	<TabItem label="Codex">
 	Trust the project when Codex asks, then approve Wisdom's hooks once in `/hooks`. Codex
@@ -55,54 +64,35 @@ Each agent has its own rule for loading project settings:
 	</TabItem>
 </Tabs>
 
-To stop recording, run `wisdom disconnect`. It removes exactly what `connect` added. Your
-recordings are kept.
+## Resume, as you always do
 
-## Track: a home of its own
+The agent's own resume loads the project's settings like a new session, so the same record goes
+on:
+
+| Agent | Resume |
+| --- | --- |
+| Claude Code | `claude --resume <id>`, or `claude --continue` |
+| Codex | `codex resume <id>`, or `codex resume --last` |
+| Pi | `pi --session <id>`, or `pi --resume` |
+
+`wisdom glance` prints the exact command for each session. See
+[Resume a session](../resume-a-session/).
+
+## Stop recording
 
 ```sh title="Terminal"
-wisdom init
+wisdom disconnect
 ```
 
-`init` creates `.wisdom/` and gives each agent a home inside it, with Wisdom's hooks already
-in place. Any process that uses that home is recorded, however it was started: a resume, a
-background `/fork`, a worktree. Then start an agent with `track`. Each one asks you to log in
-once per project.
+It removes exactly what `connect` added, and in a team-mode repository Wisdom's git hooks too.
+Your recordings are kept. To remove Wisdom from every project before uninstalling it, see
+[Uninstall](../../getting-started/installation/#uninstall).
 
-<Tabs syncKey="agent">
-	<TabItem label="Claude Code">
-
-	```sh title="Terminal"
-	wisdom track claude
-	wisdom track claude -- --continue      # options after -- go to claude
-	```
-
-	</TabItem>
-	<TabItem label="Codex">
-
-	Codex runs a hook only after you review it. Do that once:
-
-	```sh title="Terminal"
-	wisdom track codex --setup-hooks       # open /hooks, trust Wisdom's hooks, quit
-	wisdom track codex
-	```
-
-	</TabItem>
-	<TabItem label="Pi">
-
-	```sh title="Terminal"
-	wisdom track pi                        # run /login once inside Pi
-	```
-
-	</TabItem>
-</Tabs>
-
-Your global `~/.claude`, `~/.codex` and `~/.pi/agent` are never touched. Settings, plugins
-and MCP servers there don't apply inside a tracked home.
-
-<Aside title="Both in one project">
-You can connect and track the same project. A tracked session is recorded once, by its own
-home's hook; the project's copy stands aside.
+<Aside title="Recorded with wisdom track before 0.7.0?">
+Earlier versions could give each agent a home of its own inside `.wisdom/`, with a separate
+login, started by `wisdom track`. That's gone, with `wisdom init` and `wisdom resume`. Sessions
+recorded there stay readable, and `wisdom handoff <session>` and `wisdom clone` still continue
+them. `wisdom connect` records the agent with your own login from now on.
 </Aside>
 
 ## When something goes wrong
@@ -111,10 +101,10 @@ home's hook; the project's copy stands aside.
 | --- | --- |
 | The background service is down | The hook keeps the event in `.wisdom/spool/` and starts the service. It shows a warning only if the service refused the event, answered too slowly or couldn't be started. Kept events are recorded later, marked `delivered-late`. File changes in that time aren't observed. |
 | You resume a session | The same record continues. The time in between is marked `not-recording-between-visits`. |
-| Hooks never ran (Codex hooks not yet trusted, for example) | Once the agent's own session file has been quiet for two minutes, Wisdom reads it. Prompts show as `in (from session file)`, and the session is marked `not-recorded-live`. |
+| Hooks never ran (Codex hooks not yet trusted, a session started in a subfolder) | Once the agent's own session file has been quiet for two minutes, Wisdom reads it. Prompts show as `in (from session file)`, and the session is marked `not-recorded-live`. |
 | The session goes quiet | After 10 minutes (`recording.idleMinutes` in `wisdom.yaml`) with no event and no running tool, the record closes as `idle`. The next event continues it. |
 | You work in a linked git worktree | A session watches its project and any worktree it works in, and shows those changes with the worktree's name and branch. Connected Codex is the exception: it ignores project hooks there. |
-| `connect` says an agent is "not connected: git tracks …" | The project commits that agent's settings file, and Wisdom won't write your machine's paths into a file your teammates share. Record that agent with `wisdom track` instead. |
+| `connect` says an agent is "not recorded: git tracks …" | The project commits that agent's settings file, and Wisdom won't write your machine's paths into a file your teammates get. Untrack it (`git rm --cached <file>`) and run `wisdom connect` again. |
 
 ## Leaving files out
 

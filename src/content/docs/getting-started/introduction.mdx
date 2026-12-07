@@ -19,7 +19,7 @@ It works with:
 <Agents />
 
 ```sh title="Terminal"
-npm install -g @oqura/wisdom    # Node.js 24 or newer
+npm install -g @wisdomlayer/wisdom    # Node.js 24 or newer
 cd your-project
 wisdom connect                  # then start your agent here as usual
 ```
@@ -32,12 +32,12 @@ session back.
 - Review an agent's work against the request behind it, not only against its final reply.
 - See the test that failed before the fix, and the approach the agent tried and dropped.
 - Hand unfinished work to another agent, even a different one, that reads the session first.
-- Go on in [the same session](../../guides/resume-a-session/), or in [a copy of it](../../guides/clone-a-session/), yours
-  or a teammate's.
+- Go on in [the same session](../../guides/resume-a-session/), with the agent's own resume, or in
+  [a copy of it](../../guides/clone-a-session/), yours or a teammate's.
 - Review a teammate's pull request with the session behind each commit, in
   [team mode](../../team/set-up/).
-- Find the session behind a change weeks later, [starting from its commit](../../guides/read-a-commit/),
-  from the terminal or from any agent.
+- Find where something was done weeks later, by [searching every session](../../guides/search-sessions/)
+  or [starting from its commit](../../guides/read-a-commit/), from the terminal or from any agent.
 
 A diff shows what changed. The session shows why, and it's gone once the terminal closes
 unless something records it.
@@ -91,12 +91,12 @@ sets one up, copies what was pushed to its Vercel project. See [Privacy](../../c
 <details>
 <summary>Does it use a model, or cost tokens?</summary>
 
-Recording uses no model and costs nothing. Nothing is summarized. When one of your agents reads
+Recording and search use no model and cost nothing. Nothing is summarized. When one of your agents reads
 a session, that reading counts toward your agent's own usage, like any other command output.
 
 The one place a model writes anything is a [commit guide](../../guides/read-a-commit/#guides),
 and only when you ask for one (`wisdom guide <commit> --model`) or turn model guides on
-(`wisdom guide model enable`). Otherwise a commit's guide is plain, written from its record with no
+(`wisdom guide model on`). Otherwise a commit's guide is plain, written from its record with no
 model. A model guide runs through your own Claude Code.
 </details>
 
@@ -112,4 +112,6 @@ See [Record sessions](../../guides/record-sessions/) for the one rule each agent
 
 No. Wisdom never edits `~/.claude`, `~/.codex` or `~/.pi/agent`. It writes only to the
 project's own settings, keeps them out of git, and `wisdom disconnect` removes exactly that.
+Its one file outside your projects is `~/.wisdom-projects.json`, the list
+[`wisdom uninstall`](../installation/#uninstall) reads.
 </details>

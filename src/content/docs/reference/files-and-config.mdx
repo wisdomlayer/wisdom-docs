@@ -1,6 +1,6 @@
 ---
 title: Files & config
-description: The .wisdom/ folder, Wisdom's git refs, wisdom.yaml, wisdom-team.yaml, .wisdomignore, environment variables and ports.
+description: The .wisdom/ folder, Wisdom's git refs, wisdom.yaml, wisdom-team.yaml, .wisdomignore, the projects list, environment variables and ports.
 sidebar:
   order: 4
 ---
@@ -11,9 +11,10 @@ them.
 ## The `.wisdom/` folder
 
 ```txt title=".wisdom/"
-wisdom.json                   marks the project
+wisdom.json                   marks the project; written by wisdom connect
 daemon.json, daemon.lock      the running service: port, process ID, token
 connected.json                the agents wisdom connect connected, and since when
+disconnected.json             left by wisdom disconnect: no command puts the git hooks back
 daemon.log, dashboard.log
 ledger.sqlite                 every record (SQLite is the source of truth)
 spool/<agent>/<session>/      events kept while the service was down
@@ -24,6 +25,7 @@ shared/                       sessions imported from teammates, read-only
 shared-out/                   files written by share and export
 commits.json, commits.log     where Commits listens, and what its builds said
 commits/data/                 Commits' latest build of this machine, rebuilt live
+commits/shared/               Commits' copies of the teammates' sessions team fetch brought
 handoffs/<id>.txt, <id>.log   a background handoff's reply and log
 recorder.json                 a random ID that names your sessions in team mode
 trusted-commands.json         the team commands you allowed with wisdom team trust
@@ -31,7 +33,7 @@ links-outbox.json             commit links still to be sent, while a retry is du
 jobs/                         a commit's record and guide job, while it runs
 jobs.log                      one line per commit job: guide writer, seconds, cost
 team-imports.json             teammates' sessions fetched by wisdom team fetch
-harnesses/<agent>/home/       a tracked agent's home: settings, login, sessions
+harnesses/<agent>/home/       before 0.7.0 only: wisdom track's separate home and login
 harnesses/<agent>/<session-id>/
   native-session.jsonl        the agent's transcript, byte for byte
   subagents/agent-<id>.jsonl  Claude Code subagent transcripts
@@ -60,23 +62,22 @@ sends every ref, these included. See [Read a commit](../../guides/read-a-commit/
 
 ## `wisdom.yaml`
 
-Your own settings for the project. `wisdom init` and `wisdom connect` write it at the project's
+Your own settings for the project. `wisdom connect` writes it at the project's
 top with every default shown and commented out; remove the `#` in front of a line to change it.
 Git ignores it, so it stays yours.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `harnesses.claude`, `.codex`, `.pi` | `true` | `false`: `init` and `connect` no longer set that agent up. |
+| `harnesses.claude`, `.codex`, `.pi` | `true` | `false`: `connect` doesn't record that agent, though it's installed, and takes out its earlier connection. `connect` records every installed agent unless this says otherwise. |
 | `paths.claude`, `.codex`, `.pi` | the installed one | Another installation, as `--claude-bin`, `--codex-bin` and `--pi-entry` do. |
 | `skill` | `true` | `false`: the reading skill is taken out, and no command puts it back. |
-| `mcp` | `true` | `false`: tracked Claude Code and Codex sessions start without the `ledger` tool. |
 | `daemon.port` | `7434` | The first port the service tries. |
 | `daemon.dashboard` | `true` | `false` starts the service without Usage and Commits. |
 | `recording.idleMinutes` | `10` | A session with no event this long, 1 to 1440, and no tool running, is closed. |
 | `recording.maxFileMB` | `1` | A bigger file, 1 to 16, has its change recorded as a gap, without its contents. |
 | `recording.ignore` | none | Files or folders, from the project's top, never recorded, as in `.wisdomignore`. |
 | `recording.skipFolders` | none | Folder names skipped anywhere, such as `target`, `vendor` or `coverage`. |
-| `guides.useModel` | `false` | Whether a model writes your commit guides instead of the plain one, in local and team mode. `wisdom guide model enable\|disable` sets it. Before 0.6.2 it was `guides.on`, still read. |
+| `guides.useModel` | `false` | Whether a model writes your commit guides instead of the plain one, in local and team mode. `wisdom guide model on\|off` sets it. Before 0.6.2 it was `guides.on`, still read. |
 | `guides.model` | `claude-haiku-5-5` | Local mode: the model your guides are written with, through your Claude Code. |
 | `guides.timeoutSeconds` | `150` | Local mode: how long one guide may take, 30 to 300. |
 | `guides.turns` | `30` | Local mode: how many steps the writer may take reading the sessions, 5 to 60. |
@@ -91,10 +92,15 @@ value or broken YAML makes every setting its default until it's fixed, so record
 each command and `wisdom doctor` say why. In team mode, `wisdom-team.yaml` decides how guides
 are written, and the four local-mode `guides` lines here are ignored.
 
+Before 0.7.0 there was also `mcp`, which gave sessions Wisdom started the `ledger` tool. It's now
+read and ignored, and `wisdom doctor` notes it: to give an agent the tool, add
+[`wisdom mcp`](../../guides/agents-read-sessions/#the-mcp-tool-optional) to it yourself.
+
 ## `wisdom-team.yaml`
 
 A committed `wisdom-team.yaml` at the top of the repository turns on team mode.
-`wisdom team init` writes it, with the optional fields commented out:
+`wisdom connect` writes it when you [turn team mode on](../../team/set-up/), with the optional
+fields commented out:
 
 ```yaml title="wisdom-team.yaml"
 version: 1
@@ -107,10 +113,10 @@ keepReferenced: true
 
 | Field | Default | What it does |
 | --- | --- | --- |
-| `repoId` | made by `team init` | Names this repository's refs on the remote, so one remote can hold several repositories' sessions. |
+| `repoId` | made when team mode starts | Names this repository's refs on the remote, so one remote can hold several repositories' sessions. |
 | `remote` | `origin` | Where sessions and records go. `--remote NAME` overrides it for one command. |
 | `identity` | `true` | Each pushed session carries the recorder's git name and email, labelled "git config". |
-| `requireGuides` | `true` | `wisdom check` fails a commit with agent work and no guide. A guide that didn't pass Wisdom's check fails either way. |
+| `requireGuides` | `true` | `wisdom team check` fails a commit with agent work and no guide. A guide that didn't pass Wisdom's check fails either way. |
 | `retentionDays` | none | `wisdom team prune` removes pushed sessions older than this. |
 | `keepReferenced` | `true` | `prune` keeps sessions a pushed commit record still names. |
 | `check` | none | Your own command, run on each session file before it's pushed, with the file's path last. It may change the file; a non-zero exit keeps that session home, and it's tried again at the next push. Each person allows it with `wisdom team trust`. |
@@ -137,12 +143,22 @@ fixtures/large-dump.json
 Always skipped: `.git`, `.wisdom`, `node_modules`, `dist`, `build`, `.next`, `.venv`,
 `__pycache__`, `.npm-cache`, and symlinks.
 
+## The projects list
+
+`~/.wisdom-projects.json` lists every project on this machine with a Wisdom data folder, so
+[`wisdom uninstall`](../../getting-started/installation/#uninstall) can find them all. It's Wisdom's
+only file outside your projects. `wisdom connect` and any command run in a project add it
+(`wisdom doctor` doesn't), a project whose data folder is gone is dropped, and deleting a project's
+recordings takes it off. Nothing reads it to record or to read a session.
+
 ## Environment variables
 
 | Variable | What it does |
 | --- | --- |
 | `WISDOM_DATA_DIR` | Use this data folder, the same as `--data`. |
-| `WISDOM_SESSION` | The session `wisdom handoff` reads by default. Wisdom sets it in a Claude Code session's own shell. |
+| `WISDOM_SESSION` | The session `wisdom handoff` and `wisdom ask` read by default. Wisdom sets it in a Claude Code session's own shell. |
+| `WISDOM_HOME` | Keep the projects list in this folder, as `projects.json`, instead of `~/.wisdom-projects.json`. |
+| `NO_COLOR`, `FORCE_COLOR` | Turn colour off or on in `wisdom`, `wisdom --help` and `wisdom doctor`. `glance` and `open` are never coloured. |
 
 ## Ports
 
@@ -153,7 +169,7 @@ Always skipped: `.git`, `.wisdom`, `node_modules`, `dist`, `build`, `.next`, `.v
 | `127.0.0.1:7436` | Commits |
 
 When another project's service holds them, Wisdom takes the next free three (7437 to 7439, and
-so on), and `wisdom usage` and `wisdom commits` say where. `daemon.port` in `wisdom.yaml` moves
+so on), and `wisdom view` says where. `daemon.port` in `wisdom.yaml` moves
 the first one, and `wisdom daemon start --port N` asks for one port exactly. All of them listen
 only on your own machine.
 
@@ -167,3 +183,4 @@ only on your own machine.
 | Files watched in a project | 10,000; past that, live recording [stops](../../guides/keep-it-healthy/#a-degraded-session) |
 | File contents kept for diffs | 64 MiB in total; past that, a change is a gap |
 | Idle time before a session closes | 10 minutes, or `recording.idleMinutes` |
+| Phrasings in one search | 8, of up to 200 characters each |

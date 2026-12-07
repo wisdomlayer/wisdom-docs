@@ -1,47 +1,48 @@
 ---
 title: Resume a session
-description: Continue a recorded session in its own agent and folder, and keep recording it.
+description: Continue a recorded session with the agent's own resume, and keep recording it.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
 Resume picks a session up where it stopped: the same agent, the same session ID, the same
-record.
+record. In a connected project there's nothing extra to do. You resume the agent's own way, in
+the project's folder, and Wisdom's hooks continue the record.
 
 ```sh title="Terminal"
-wisdom resume 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90
+claude --resume 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90
 ```
 
-Wisdom knows which agent the session belongs to and which folder it ran in, so you can run this
-from anywhere in the project. `wisdom glance` prints the exact command as `resume with:`, and a
-session's page in Usage has a command to copy that works from any terminal.
+| Agent | Resume a session | Resume the last one |
+| --- | --- | --- |
+| Claude Code | `claude --resume <id>` | `claude --continue` |
+| Codex | `codex resume <id>` | `codex resume --last` |
+| Pi | `pi --session <id>` | `pi --resume` (pick one) |
 
-Resume takes the **full** session ID, never a prefix or `latest`, so it can't land in the wrong
-session.
+Start it in the project's top folder, as for a new session. Every glance of a session prints the
+exact command and the folder:
+
+```txt title="Output" wrap
+session 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 · claude-code 2.1.319 · closed (idle) · version 412
+resume with: claude --resume 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 (in /home/maya/invoice-api)
+```
+
+A session's page in [Usage](../dashboard/) has the same command to copy, with the `cd` into its
+folder, so it works from any terminal.
 
 ## What happens to the record
 
 - **The turns go on.** If the session stopped at t3, your next prompt is t4.
 - **The time in between is a gap.** Nothing was watching your files then, so the glance says
   `not recorded  not-recording-between-visits`.
-- **It stays in its home.** A connected session resumes with your normal login; a tracked one
-  resumes in its home inside `.wisdom/`.
 
-You don't have to use `wisdom resume`. If you resume the agent's own way (`claude --continue`,
-for example, in a connected project's top folder), Wisdom's hooks see the same session ID and
-continue the same record.
-
-## Options
-
-| Option | What it does |
-| --- | --- |
-| `--trust-all-hooks` | Codex only: skip the hook review for **every** hook in that run. Only in repositories you trust. |
-| `--claude-bin`, `--codex-bin`, `--pi-entry FILE` | Use another installation of the agent. |
-
-<Aside title="A teammate's session">
-An imported or fetched session is someone else's recording, so it can't be resumed.
-[Clone it](../clone-a-session/), or [hand it off](../hand-off-work/) to a new session that reads it.
+<Aside title="Before 0.7.0: wisdom resume">
+`wisdom resume` is gone; the agent's own resume does the same. A session recorded with
+`wisdom track` ran in a separate login inside `.wisdom/`, so its glance says
+`continue with: wisdom handoff <id>` instead: Wisdom starts the agent in that login for you.
 </Aside>
 
-If the command says `No recorded session has the ID …`, check that you passed the full ID, and
-that the session isn't a shared one.
+## A teammate's session
+
+An imported or fetched session is someone else's recording, so it can't be resumed.
+[Clone it](../clone-a-session/), or [hand it off](../hand-off-work/) to a new session that reads it.

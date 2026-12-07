@@ -9,12 +9,13 @@ import { Aside } from '@astrojs/starlight/components';
 import Flow from '../../../components/Flow.astro';
 
 An agent runs out of context, or you want a different one to finish the job. Wisdom gives you
-three ways to carry the work on:
+these ways to carry the work on:
 
 | You want to… | Use | What you get |
 | --- | --- | --- |
-| Continue in **another agent**, or another session | `wisdom handoff` | A new session that reads the old one first |
-| Continue **the same session** | [`wisdom resume`](../resume-a-session/) | The same session, still recording |
+| Continue in **another agent**, or another session | `wisdom handoff` | A session that reads the old one first, in this terminal |
+| Ask a session something **in the background** | `wisdom ask` | Its reply, while you keep working; it changes nothing |
+| Continue **the same session** | [The agent's own resume](../resume-a-session/) | The same session, still recording |
 | Continue **a copy** of a session | [`wisdom clone`](../clone-a-session/) | A new session of the same agent, holding the old conversation |
 
 ## Handoff
@@ -46,15 +47,21 @@ words to every handoff, set `handoff.extra` in
 [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml).
 
 ```sh title="Terminal"
-# name the session to read (full ID)
-wisdom handoff pi --from 0f3c8a1e-…
+# name the session to read: its ID, or its first 8 characters or more
+wisdom handoff pi --source 0f3c8a1e
 
 # add what it should know to the first prompt
 wisdom handoff codex "the tests fail on CI"
 
 # an existing session reads another one
-wisdom handoff 0f3c8a1e-… --from 01a1aca0-…
+wisdom handoff 0f3c8a1e --source 01a1aca0
 ```
+
+Two sessions that start the same way are refused, never guessed between: use more of the ID.
+
+The new session runs with your own login, so the project must be connected for that agent.
+If it isn't, the handoff starts nothing and says `Run: wisdom connect`. A new Codex session
+needs Wisdom's hooks approved once in `/hooks`, as for any connected Codex session.
 
 ### What the other agent is told
 
@@ -88,34 +95,46 @@ One handoff links one session: a `/clear` or `/new` later in the same terminal i
 A session that's still running can't take outside input. Handing off into one prints the
 prompt for you to paste instead, and the command for a new session.
 
-Resuming a very long session (past `handoff.longSessionTokens`, 150,000 by default) prints a note that a
-new session starts lighter.
+Handing into a very long session (past `handoff.longSessionTokens`, 150,000 by default) prints a
+note that a new session starts lighter.
 </Aside>
 
-### In the background
+## Ask a session
 
-Add `--emit` to hand off without opening anything. The other session reads in the background
-and changes nothing, so you, or the agent that ran the command, keep working:
+`wisdom ask` hands the work on without opening anything. The other session reads in the
+background and changes nothing, so you, or the agent that ran the command, keep working:
 
 ```sh title="Terminal"
-wisdom handoff 0f3c8a1e-… --emit "the totals test fails on CI; check what t3 changed"
+wisdom ask 0f3c8a1e "the totals test fails on CI; check what t3 changed"
 ```
 
-When it's done, the command prints `Handoff complete: …` with that session's reply in four
-parts: what happened, what is still open, conflicts with its own earlier work (or its questions,
-for a new session), and what it would do next. If that agent fails, it prints
-`Handoff failed: …` and where its log is. The work goes on there when you open it with
-`wisdom resume`. Ctrl+C stops the waiting, not the handoff, and replies are kept in
-`.wisdom/handoffs/`.
+It takes what `handoff` takes, a new `claude` or `codex` session or an existing one, with
+`--source` and your words, but not Pi. When it's done, the command prints `Answered: …` with that
+session's reply in four parts: what happened, what is still open, conflicts with its own earlier
+work (or its questions, for a new session), and what it would do next. Then it prints how to read
+what it did and how to continue it:
+
+```txt title="Output" wrap
+Read what it did: wisdom glance 0f3c8a1e-77b2-4c10-9a5e-2d81c6f04b3a
+Continue it: cd '/home/maya/invoice-api' && claude --resume 0f3c8a1e-77b2-4c10-9a5e-2d81c6f04b3a
+```
+
+If that agent fails, it prints `No answer: …` and where its log is. Ctrl+C stops the waiting,
+not the session, and replies are kept in `.wisdom/handoffs/`.
 
 - **Claude Code** runs it with no editing tools: its shell can only run `wisdom glance` and
-  `wisdom open`, and it can read the project's files. **Codex** runs it in its `read-only` sandbox, once its
-  hooks are trusted. **Pi** can't take an emitted
-  handoff, since it reads only through its shell, but it can send one.
-- Run from inside a Claude Code session, a handoff reads that session by default. From Codex or
-  Pi, name it with `--from`.
+  `wisdom open`, and it can read the project's files. **Codex** runs it in its `read-only` sandbox,
+  once its hooks are trusted. **Pi** can't be asked, since it reads only through its shell, but it
+  can ask another session.
+- Run from inside a Claude Code session, `ask` and `handoff` read that session by default. From
+  Codex or Pi, name it with `--source`.
 - Your agents can do this too: the reading skill teaches them to hand a bug or a follow-up to
-  another session with `--emit`.
+  another session with `wisdom ask`.
+
+<Aside title="Before 0.7.0">
+`wisdom ask` was `wisdom handoff --emit`, and `--source` was `--from`. Both old forms now fail
+with a message that names the new one.
+</Aside>
 
 ## Not a handoff?
 

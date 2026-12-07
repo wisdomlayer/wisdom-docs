@@ -19,18 +19,19 @@ wisdom doctor
 Checks the background service, Usage and Commits, each agent's hooks, skill and version, Codex
 hook trust, events waiting to be recorded, and `wisdom.yaml`. In team mode it also checks the team
 file, its trusted commands, whether `git pull` brings commit links, and links waiting to be sent.
-It changes nothing, prints the fix for each problem, and exits with code 1 when there is one.
+It changes nothing, prints the fix for each problem, and exits with code 1 when there is one. In a
+terminal it's coloured; piped or read by an agent, it's plain text (`NO_COLOR=1` turns colour off).
 
 | Level | Meaning |
 | --- | --- |
 | `ok` | Working. |
-| `note` | Worth knowing: the service is stopped (it starts by itself), or an agent isn't the version Wisdom was last tested with. |
+| `note` | Worth knowing: the service is stopped (it starts by itself), an agent isn't the version Wisdom was last tested with, or an agent is set up only in the separate login of a version before 0.7.0. |
 | `problem` | Recording or reading is affected until you run the fix. |
 
 A healthy project looks like this:
 
 ```txt title="Output" wrap
-Wisdom 0.6.2 · Node 26.13.0
+Wisdom 0.7.0 · Node 26.13.0
 Project /home/maya/invoice-api
 
 ok       Daemon       running at http://127.0.0.1:7434 (PID 14144), 45 sessions
@@ -55,11 +56,10 @@ the install, or switched Node versions with nvm. Your agent keeps working either
 recording stops.
 
 ```sh title="Terminal"
-wisdom connect      # a connected project
-wisdom init         # a tracked project
+wisdom connect
 ```
 
-Both are safe to run again. In Usage, **Repair…** does the same and backs up every file
+It's safe to run again. In Usage, **Repair…** does the same and backs up every file
 it changes first, so you can restore it. Codex asks you to approve changed hooks again in `/hooks`.
 
 ## The background service
@@ -105,7 +105,7 @@ record says `record kept later`.
 
 | You see | What to do |
 | --- | --- |
-| `guide · none: no guide writer: Claude Code is not installed and wisdom-team.yaml names no guides.command` | Install and log in to Claude Code, or run `wisdom guide model disable` for the plain guide. |
+| `guide · none: no guide writer: Claude Code is not installed and wisdom-team.yaml names no guides.command` | Install and log in to Claude Code, or run `wisdom guide model off` for the plain guide. |
 | `guide · none: the guide writer failed: …` | The writer's own error follows. `wisdom guide <commit>` tries again. |
 | `No guide written: the guide must read session …, which is no longer recorded here` | That session was deleted, so a model guide can't be written. Outside team mode, `glance --commit` still shows the plain guide. |
 
@@ -114,4 +114,5 @@ record says `record kept later`.
 Stop the service first (`wisdom daemon stop`), then move or copy the whole folder. Recording
 carries on in the new place, and sessions recorded there get a `project-moved` gap, since their older
 records name the old folder. Codex asks you to approve the changed hook again in `/hooks`. For a backup, copy all of `.wisdom/`, and treat the copy like a
-password: it holds your sessions unredacted, and in a tracked project, your agents' logins.
+password: it holds your sessions unredacted, secrets included. A project set up before 0.7.0 with
+`wisdom track` also has those agents' logins in it.

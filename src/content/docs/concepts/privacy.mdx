@@ -22,8 +22,8 @@ commit guides and team mode, are both ones you turn on.
 ## What's in `.wisdom/`
 
 Your sessions **exactly as they happened**: prompts, tool output, diffs, transcripts. If a key
-appeared in a command's output, it's in there. In a tracked project, `.wisdom/` also holds each
-agent's login.
+appeared in a command's output, it's in there. In a project set up before 0.7.0 with
+`wisdom track`, `.wisdom/` also holds those agents' logins.
 
 <Aside type="caution" title="Treat .wisdom/ like a password">
 Git ignores it, but zips, copies, shared drives and synced folders don't. Keep it out of them.
@@ -54,7 +54,7 @@ machine. They run only after you allow them with `wisdom team trust`, and again 
 ## Commit guides
 
 A model writes a [commit guide](../../guides/read-a-commit/#guides) only when you ask:
-`wisdom guide <commit> --model` for one commit, or `wisdom guide model enable` for each of your
+`wisdom guide <commit> --model` for one commit, or `wisdom guide model on` for each of your
 commits, in local and team mode. Otherwise guides are plain. The default writer reads the
 commit's sessions through your own Claude Code login, so that text goes to the model's
 provider, as in any Claude Code session. A team that sets its own `guides.command` sends it
@@ -66,3 +66,6 @@ Wisdom never edits `~/.claude`, `~/.codex` or `~/.pi/agent`. `wisdom connect` wr
 the project's own settings, kept out of git, and `wisdom disconnect` removes exactly that. The
 one exception is yours to choose: deleting a connected session in Usage with the box
 ticked to also delete the agent's own copy.
+
+Outside your projects, Wisdom keeps one file, `~/.wisdom-projects.json`: the list of projects with
+a Wisdom folder, so `wisdom uninstall` can find them all. It holds folder paths, nothing recorded.

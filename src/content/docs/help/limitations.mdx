@@ -11,7 +11,7 @@ Wisdom is early. These are its limits today, with a way around each where there 
 
 | Limit | What it means for you |
 | --- | --- |
-| Connected recording has rules | Claude Code and Pi must start in the project's top folder; connected Codex isn't recorded in a git worktree. [`wisdom track`](../../guides/record-sessions/#track-a-home-of-its-own) covers these. |
+| Recording has rules | Claude Code and Pi must start in the project's top folder, and Codex isn't recorded live in a git worktree. A Claude Code or Pi session started in a subfolder is read later from its own file, marked `not-recorded-live`. See [each agent's rule](../../guides/record-sessions/#each-agents-rule). |
 | Timing isn't authorship | Wisdom sees when a file changed, not who changed it. Two agents in one folder see each other's changes. |
 | Big projects | Past 10,000 files, live recording stops. Past 64 MiB of kept contents, changes become gaps. Skip folders in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml). |
 | Failed subagents aren't marked | One cut off before it stops loses its report, transcript and tokens. See [Subagents](../../concepts/forks-and-subagents/#subagents). |
@@ -26,7 +26,7 @@ and who was behind a change made by another process. These are marked where they
 
 | Limit | What it means for you |
 | --- | --- |
-| No search | You read one session at a time. Starting [from a commit](../../guides/read-a-commit/) or `git blame` is often quicker. |
+| Search matches words | [Search](../../guides/search-sessions/) finds the words you give, not their meaning, and doesn't look in tool output or diffs. Try several phrasings, or a file with `--file`. Usage has no search box yet. |
 | One project at a time | Each project has its own service, Usage and Commits. There's no view across projects. |
 | Codex cost is an estimate | Codex reports tokens only. Usage prices them at OpenAI's standard rates on a set date; long prompts cost more, and on a ChatGPT plan you aren't billed per token. |
 | Long answers in an agent's shell | The shell can cut them. The skill teaches agents to read the rest. |
@@ -37,8 +37,8 @@ and who was behind a change made by another process. These are marked where they
 | --- | --- |
 | A clone keeps its agent | To change agents, use a [handoff](../../guides/hand-off-work/). |
 | Clones under another login | Not confirmed yet. See [Clone a session](../../guides/clone-a-session/#limits). |
-| A background handoff only reads | The work goes on when you open it with `wisdom resume`. Pi can't take one. |
-| Delete only in Usage | There's no command for it. |
+| `wisdom ask` only reads | The work goes on when you resume that session with the agent's own command. Pi can't be asked. |
+| Delete one session only in Usage | There's no command for one session. `wisdom disconnect --delete` removes all of a project's. |
 
 ## Commits and team mode
 
