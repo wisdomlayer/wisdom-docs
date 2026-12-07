@@ -21,9 +21,11 @@ your project's folder.
 | Agent | Check |
 | --- | --- |
 | Any | Did you run `wisdom connect` in this project, and restart the agent after? `wisdom doctor` shows each agent's hooks. |
-| Claude Code | Was it started in the project's **top folder**? In a subfolder it doesn't load the project's settings. |
-| Codex | Is the project trusted, and are Wisdom's hooks approved in `/hooks`? Until then sessions are read from their own files, marked `not-recorded-live`. In a git worktree, use `wisdom track codex`. |
+| Claude Code | Was it started in the project's **top folder**? In a subfolder it doesn't load the project's settings; the session is read later from its own file, marked `not-recorded-live`. |
+| Codex | Is the project trusted, and are Wisdom's hooks approved in `/hooks`? Until then sessions are read from their own files, marked `not-recorded-live`. In a git worktree Codex ignores project hooks, so the session is read later from its file; start it in the main checkout to record it live. |
 | Pi | Was it started in the project's **top folder**, and did you trust the project when it asked? |
+| Any, and `connect` said `not recorded: git tracks …` | The project commits that agent's settings file. Untrack it with `git rm --cached <file>`, then run `wisdom connect` again. |
+| Any, after `harnesses.<agent>: false` | `wisdom.yaml` leaves that agent out. Set it to `true` and run `wisdom connect`. |
 
 A session whose hooks never ran appears only after its own file has been quiet for two minutes.
 
@@ -31,7 +33,7 @@ A session whose hooks never ran appears only after its own file has been quiet f
 
 | You see | What to do |
 | --- | --- |
-| `its hooks point to a copy of Wisdom that has moved or gone` | You moved the install or removed an old Node version. Run `wisdom connect` (`wisdom init` in a tracked project). |
+| `its hooks point to a copy of Wisdom that has moved or gone` | You moved the install or removed an old Node version. Run `wisdom connect`. |
 | `its hooks run a different copy of Wisdom` | The same fix. Usually an install left under another Node version. |
 | `running from a different version of Wisdom` | `wisdom daemon stop`, then `wisdom daemon start`. |
 | A session is `degraded` | See [a degraded session](../../guides/keep-it-healthy/#a-degraded-session). The usual cause is more than 10,000 files. |
@@ -46,17 +48,23 @@ Your agent keeps working in all of these. Wisdom never blocks it.
 | --- | --- |
 | `Wisdom needs Node.js 24 or newer` | Update Node, then install Wisdom again under it. |
 | `… is not inside a Wisdom project` | Go into the project, or run `wisdom connect` there first. `--cwd DIR` names another folder. |
-| `No recorded session has the ID …` | `resume` and handoff need the **full** ID. `wisdom glance` lists them. A shared session can't be resumed: [clone it](../../guides/clone-a-session/). |
+| `No recorded session matches …` | Give the session's ID, or its first 8 characters or more. If two sessions start the same way, use more of it. `wisdom glance` lists them. |
+| `A shared session is read-only, so it cannot be resumed` | It's a teammate's recording. Start a new session that reads it, as the message shows, or [clone it](../../guides/clone-a-session/). |
+| `… this project is not connected, so it would not be recorded. Run: wisdom connect` | A handoff or clone runs with your own login, which only records in a connected project. Run `wisdom connect`, then try again. |
+| `Pi cannot be asked in the background` | `wisdom ask` needs Claude Code or Codex. Open the Pi session with `wisdom handoff` instead. |
 | `Cannot run Claude Code (…)` | Wisdom couldn't find the agent. Put it on your `PATH`, or pass `--claude-bin` (`--codex-bin`, `--pi-entry`). |
 | `--… is not valid for …` | The option belongs to another command. See [CLI](../../reference/cli/#options). |
-| `Unknown command: start` | Service commands start with `daemon`: `wisdom daemon start`. |
+| `Unknown command: start. Did you mean: wisdom daemon start?` | Service commands start with `daemon`. |
+| `wisdom … is gone` or `wisdom … is now: …` | The command was removed or renamed in 0.7.0. The message names what to use; the whole list is under [Upgrading](../../getting-started/installation/#upgrading-from-oqurawisdom). |
+| `--from is now --source for handoff` | Use `--source <session-id>`. `--from` is still the paging option of `glance` and `open`. |
+| Every agent shows hook errors in every project | Wisdom was removed with `npm uninstall` before `wisdom uninstall`, so the hooks point to nothing. Install it again, run `wisdom uninstall`, then remove the package. |
 | PowerShell refuses to run `wisdom` | Scripts are blocked: use `wisdom.cmd` and `npm.cmd`. |
 | PowerShell loses what follows `--` | It drops a `--` it is given. Quote the words instead: `wisdom handoff codex "the tests fail"`. |
 | `Using Wisdom's defaults: …` | `wisdom.yaml` has a mistake; the rest of the line names it. Until it's fixed, every setting is its default. |
 
 ## Usage or Commits won't open
 
-- `wisdom usage` and `wisdom commits` print the real address. With several projects running, it isn't
+- `wisdom view` prints the real addresses. With several projects running, it isn't
   always 7435 or 7436.
 - If one stopped, read `.wisdom/dashboard.log` (Usage) or `.wisdom/commits.log` (Commits).
 - The doctor says `the running daemon is from before Commits`: restart the service after an update.
@@ -66,7 +74,7 @@ Your agent keeps working in all of these. Wisdom never blocks it.
 
 | You see | What to do |
 | --- | --- |
-| It doesn't know the commands | Run `wisdom connect` or `wisdom init` again to refresh the skill, then restart the agent. |
+| It doesn't know the commands | Run `wisdom connect` again to refresh the skill, then restart the agent. |
 | It reads its own session | Inside a recorded session `latest` can be the agent itself. Name the session's ID. |
 | Its output is cut | The agent's shell cuts long output. Ask it to [read in pages](../../guides/agents-read-sessions/#long-answers-through-a-shell). |
 | It can't start the service | A sandbox can block that. Run `wisdom daemon start` yourself, outside it. |
@@ -81,7 +89,8 @@ Your agent keeps working in all of these. Wisdom never blocks it.
 | `session … is not on origin` in CI | Whoever made the commit runs `wisdom team push`. |
 | `no record or link` in CI | Made without Wisdom, or not linked yet. It isn't counted against you. |
 | `Commit links not sent` | They are retried in the background, and at your next commit and push. |
-| `(session not available)` | Run `wisdom team fetch`. If it stays, the session was deleted or never pushed. |
+| `(not fetched)` | A teammate's session that hasn't come here yet. Run `wisdom team fetch`. |
+| `(session not available)` | The session was deleted, or it was yours and is gone from this machine. |
 | A merge shows no record | The [relink job](../../team/ci/#link-merges) didn't run. `wisdom team relink --range <base>..<head>` still works later. |
 
 ## Guides

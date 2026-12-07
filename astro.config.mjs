@@ -32,9 +32,10 @@ export default defineConfig({
 					projectName: 'Wisdom',
 					description: 'Wisdom records Claude Code, Codex and Pi sessions on your own machine and lets people and agents read them with two commands, wisdom glance and wisdom open.',
 					details: [
-						'- Install: `npm install -g @oqura/wisdom` (Node.js 24 or newer). Then run `wisdom connect` in a project and start the agent as usual.',
+						'- Install: `npm install -g @wisdomlayer/wisdom` (Node.js 24 or newer; before 0.7.0 the package was `@oqura/wisdom`). Then run `wisdom connect` in a project and start the agent as usual.',
 						"- Recordings stay in the project's `.wisdom/` folder, unredacted. Nothing is uploaded and no model summarizes them.",
 						'- To read a recorded session, run `wisdom glance` to list sessions and `wisdom open <position> --capture <session>` to read one turn in full.',
+						'- To find the turns where something was done or said, across sessions, run `wisdom glance --search "words"` (0.7.0 and newer).',
 						'- To find which recorded step made each part of a git commit, run `wisdom glance --commit <commit>` (0.6.0 and newer).',
 					].join('\n'),
 				}),
@@ -46,7 +47,7 @@ export default defineConfig({
 			],
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/wisdomlayer/wisdom' },
-				{ icon: 'npm', label: 'npm', href: 'https://www.npmjs.com/package/@oqura/wisdom' },
+				{ icon: 'npm', label: 'npm', href: 'https://www.npmjs.com/package/@wisdomlayer/wisdom' },
 			],
 			editLink: { baseUrl: 'https://github.com/wisdomlayer/wisdom-docs/edit/main/' },
 			lastUpdated: true,
@@ -66,6 +67,7 @@ export default defineConfig({
 				{ label: 'Record and read', items: [
 					'guides/record-sessions',
 					'guides/read-a-session',
+					'guides/search-sessions',
 					'guides/read-a-commit',
 					'guides/agents-read-sessions',
 					'guides/dashboard',

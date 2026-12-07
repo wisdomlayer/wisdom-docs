@@ -91,7 +91,7 @@ A clone's glance says where it came from:
 
 ```txt title="Output" wrap
 session bd19c3f3-17e2-4563-8e2d-bcccd636dae3 · claude-code 2.1.319 · closed (idle) · version 53
-resume with: wisdom resume bd19c3f3-17e2-4563-8e2d-bcccd636dae3
+resume with: claude --resume bd19c3f3-17e2-4563-8e2d-bcccd636dae3 (in /home/maya/invoice-api)
 …
 cloned from 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 (claude-code) at version 38 · 3 turns
 …
@@ -107,8 +107,9 @@ t1  in        now do the same for credit notes
 
 ## Where it goes, and options
 
-In a connected project the copy goes into your own agent's home, so it opens with your normal login.
-Otherwise it goes into the agent's home inside `.wisdom/`.
+The copy goes into your own agent's home, so it opens with your normal login and resumes later with
+the agent's own command. That's what records it, so the project must be connected for that agent:
+otherwise `wisdom clone` writes nothing and says `Run: wisdom connect`.
 
 | Option | What it does |
 | --- | --- |

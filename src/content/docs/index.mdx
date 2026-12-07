@@ -22,14 +22,15 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 ## Record your first session
 
 ```sh frame="terminal" title="Install and connect"
-npm install -g @oqura/wisdom
+npm install -g @wisdomlayer/wisdom
 cd your-project
 wisdom connect
 claude          # or codex, or pi: use it as usual
 ```
 
-Then read what happened: the session at a glance, then any turn in full, or start from the
-commit it made. Below is an example session, written to show the format.
+Then read what happened: the session at a glance, then any turn in full. Or search every session
+for where something was done, or start from the commit it made. Below is an example session,
+written to show the format.
 
 <Tabs syncKey="read">
 	<TabItem label="glance">
@@ -37,7 +38,7 @@ commit it made. Below is an example session, written to show the format.
 ```txt frame="terminal" title="~/invoice-api" wrap
 ❯ wisdom glance latest
 session 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 · claude-code 2.1.319 · closed (idle) · version 412
-resume with: wisdom resume 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90
+resume with: claude --resume 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 (in /home/maya/invoice-api)
 workspace /home/maya/invoice-api
 started 2026-11-11 09:12Z · ended 2026-11-11 09:41Z
 3 turns · 12 tool calls · 1 failed · 3 changes · 0 subagents · 412,906 tokens · $1.8420 reported
@@ -128,6 +129,33 @@ complete · 61 lines
 ```
 
 	</TabItem>
+	<TabItem label="glance --search">
+
+```txt frame="terminal" title="~/invoice-api" wrap
+❯ wisdom glance --search "round once"
+search · "round once" · 2 turns with all the words, 1 with some, best first · version 412
+To read one, open its position, such as {"capture":"3f9c2a71","open":"t2"}. A result says where the words are, not that it answers the question.
+
+t2 in 3f9c2a71  claude-code  2026-11-11 09:20Z · 5 tool calls · 1 failed · changed src/totals.ts, test/totals.test.ts
+    in        fix it and add a test
+    match     reply: Totals now round once, after the sum. A new test covers a 40-line invoice.
+
+t3 in 3f9c2a71  claude-code  2026-11-11 09:39Z · 1 tool call · no changes
+    in        commit it
+    match     reply: Committed as a4c91e2 "fix: round invoice totals once".
+
+t1 in 3f9c2a71  claude-code  2026-11-11 09:12Z · 6 tool calls · no changes
+    in        totals are off by a cent on some invoices, find out why
+    match     reply (some of the words): Each line item is rounded before the sum, so cents drift on long invoices.
+
+
+complete · 15 lines
+```
+
+Search reads every session in the project, so a question weeks later starts here. See
+[Search sessions](/wisdom-docs/guides/search-sessions/).
+
+	</TabItem>
 	<TabItem label="glance --commit">
 
 ```txt frame="terminal" title="~/invoice-api" wrap
@@ -176,10 +204,13 @@ Each part of the commit points to the step that wrote it. See
   and gaps in the recording are marked where they occur.
 - One way to read Claude Code, Codex and Pi sessions: for you in the terminal or in Usage,
   for your agents through a skill.
+- [Search](/wisdom-docs/guides/search-sessions/) across every session for where something was
+  done or said, with `wisdom glance --search`.
 - From any commit back to the steps that made it, with `wisdom glance --commit` in the
-  terminal or `wisdom commits` in your browser. See [Read a commit](/wisdom-docs/guides/read-a-commit/).
+  terminal or `wisdom view commits` in your browser. See [Read a commit](/wisdom-docs/guides/read-a-commit/).
 - Work that carries on: [hand it off](/wisdom-docs/guides/hand-off-work/) to another agent,
-  [resume](/wisdom-docs/guides/resume-a-session/) it, or [clone](/wisdom-docs/guides/clone-a-session/) it.
+  [resume](/wisdom-docs/guides/resume-a-session/) it with the agent's own command, or
+  [clone](/wisdom-docs/guides/clone-a-session/) it.
 - Hooks that never block your agent. If the background service is down, events wait on disk.
 - Everything stays in the project's `.wisdom/` folder until you choose to share it.
 

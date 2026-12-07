@@ -12,23 +12,30 @@ live in [`wisdom.yaml`](../files-and-config/#wisdomyaml); a flag always wins ove
 `<session>` is a session ID, its first 8 or more characters, or `latest`.
 `<position>` is `t3` (a turn), `t3/c2` (a tool call), `a1` (a subagent), `a1/c2`, or `outside`.
 
+`wisdom` on its own prints where the project stands (connected agents, recording, team mode) and
+what to run next. It changes nothing. `wisdom --help` lists every command. Both are coloured in a
+terminal and plain anywhere else; `glance` and `open` are never coloured, since agents read them.
+
 ## Set up a project
 
 | Command | What it does |
 | --- | --- |
-| `wisdom connect` | Record plain `claude`, `codex` and `pi` started here, with your own login, and write `wisdom.yaml`. Run again to repair. |
-| `wisdom disconnect` | Take out exactly what `connect` added. Recordings are kept. |
-| `wisdom init` | Set up `.wisdom/` and a home for each agent, for `wisdom track`, and write `wisdom.yaml`. Run again to repair. |
+| `wisdom connect` | Record every installed agent (`claude`, `codex`, `pi`) started here, with your own login, resumed sessions included, and write `wisdom.yaml`. In a git repository with a remote, it asks whether the repository shares sessions with a team. Run it again to repair, to pick up a newly installed agent, or to change your answer. |
+| `wisdom disconnect` | Take out exactly what `connect` added, and in a team-mode repository Wisdom's git hooks. Recordings are kept. |
+| `wisdom disconnect --delete` | The same, then delete this project's recordings, after a yes at your terminal. |
+| `wisdom uninstall` | Undo Wisdom in every project on this machine: stop its service, disconnect, and after a yes delete recordings. Run it before `npm uninstall -g @wisdomlayer/wisdom`. |
 | `wisdom doctor` | Check that everything works, and print the fix for each problem. Exits with 1 when there is one. |
 
-## Run an agent
+## Hand work on
 
 | Command | What it does |
 | --- | --- |
-| `wisdom track claude\|codex\|pi` | Start an agent with its home in this project, recording. |
-| `wisdom resume <session-id>` | Continue a recorded session, still recording. Full ID only. |
-| `wisdom handoff <claude\|codex\|pi\|session-id> ["what it should know"]` | Continue in a new or existing session that reads another session first. |
-| `wisdom handoff … --emit` | The same in the background, reading only, while you keep working. Its reply is printed when it's done. |
+| `wisdom handoff <claude\|codex\|pi\|session> ["what it should know"]` | Continue in a new or existing session, opened in this terminal, that reads another session first. |
+| `wisdom ask <claude\|codex\|session> "what to answer"` | The same in the background, reading only, while you keep working. Prints its reply and the command that continues it. |
+| `wisdom clone <session>` | Carry a session on as a new one, in the same agent, holding its whole history. |
+
+To continue a session itself, use the agent's own resume: see
+[Resume a session](../../guides/resume-a-session/).
 
 ## Read a session
 
@@ -37,9 +44,13 @@ live in [`wisdom.yaml`](../files-and-config/#wisdomyaml); a flag always wins ove
 | `wisdom glance` | List recorded sessions, newest first. |
 | `wisdom glance <session>` | One session's shape and every turn. |
 | `wisdom open <position> --capture <session>` | One turn, tool call or subagent, whole. |
+| `wisdom glance --search <words>` | Turns across sessions that hold the words, best first. Repeat `--search` with other phrasings. |
+| `wisdom glance --file <path>` | Turns that changed that file, or a file in that folder, newest first. |
 | `wisdom glance --commit <commit>` | Which recorded steps made each piece of a commit (a hash, a branch or `HEAD`). |
-| `wisdom usage` | Print the address of Usage, the live view of your sessions. `wisdom dashboard` does the same. |
-| `wisdom commits` | Print the address of Commits, starting the service if needed: main and your branches, each commit and the sessions behind it, live. |
+| `wisdom view` | Print the address of every page there is: Usage, Commits here, and the team's Commits once deployed. Starts the service if needed. |
+| `wisdom view usage` | Print the address of Usage, the live view of your sessions. |
+| `wisdom view commits [--local]` | Print the address of Commits on this machine: main and your branches, each commit and the sessions behind it, live. |
+| `wisdom view commits --team` | Print the address of the team's Commits, as `wisdom commits deploy` set it up. |
 
 ## Commit guides
 
@@ -48,44 +59,42 @@ See [Read a commit](../../guides/read-a-commit/).
 | Command | What it does |
 | --- | --- |
 | `wisdom guide <commit>` | Write that commit's guide now, before its push, and keep it in the commit's record: plain, from the record, or by a model with `--model`. |
-| `wisdom guide model enable\|disable` | Whether a model writes the guide after each of your commits, instead of the plain one. Disabled by default, in team mode too. In local mode, enabling installs one `post-commit` hook. |
+| `wisdom guide model on\|off` | Whether a model writes the guide after each of your commits, instead of the plain one. Off by default, in team mode too. In local mode, on installs one `post-commit` hook. |
 
 ## Team mode
 
-See [Set up team mode](../../team/set-up/).
+See [Set up team mode](../../team/set-up/). `wisdom connect` starts it, and installs its four git
+hooks in each clone; any `wisdom` command puts a missing one back.
 
 | Command | What it does |
 | --- | --- |
-| `wisdom team init` | Write `wisdom-team.yaml`. Commit it to turn team mode on. |
-| `wisdom team hooks on\|off` | Install or remove Wisdom's four git hooks. `connect` and `init` install them in a team-mode repository. |
 | `wisdom team trust` | Show the commands `wisdom-team.yaml` runs on this machine (`check`, `guides.command`), and allow them. |
-| `wisdom team push` | Send your commit links, sessions and records now, without a `git push`. |
-| `wisdom team fetch` | Bring here, read-only, the records and links of the commits your branches reach and the sessions they name, and apply the deletion list. |
 | `wisdom team sync on\|off` | Whether `git fetch` and `git pull` also bring the team's commit links and records. |
-| `wisdom team relink --range <base>..<head>` | Link commits that GitHub or a rewrite gave a new sha to the records of the commits they came from. The CI job after a merge runs it. |
-| `wisdom team relink --commit-map FILE` | The same after `git filter-repo`, from its own list of commits. |
+| `wisdom team push` | Send now what your next `git push` would send: your commit links, sessions and records. |
+| `wisdom team fetch` | Bring here, read-only, the records and links of the commits your branches reach and the sessions they name, and apply the deletion list. |
 | `wisdom team delete <session>` | Remove a pushed session for everyone. Your own recording is kept. |
 | `wisdom team prune` | Remove pushed sessions older than `retentionDays`. |
-| `wisdom check --range <base>..<head>` | For CI: check each commit's guide, and that its sessions are on the remote. Exits with 1 when a commit needs attention. |
 
-## Team dashboard
+## In CI
 
-See [Team dashboard](../../team/team-dashboard/).
+These need no recordings, only the repository. See [Check pull requests in CI](../../team/ci/).
 
 | Command | What it does |
 | --- | --- |
-| `wisdom commits deploy` | Set up Commits for the whole team: Vercel, a GitHub sign-in app, the CI file. Run again to fix the setup. |
-| `wisdom commits build` | For CI: the team's Commits from the remote, ready to deploy. |
-| `wisdom commits prune` | For CI: remove its older Vercel deployments. |
+| `wisdom team check --range <base>..<head>` | Check each commit's guide, and that its sessions are on the remote. Exits with 1 when a commit needs attention. |
+| `wisdom team relink --range <base>..<head>` | Link commits that GitHub or a rewrite gave a new sha to the records of the commits they came from. The CI job after a merge runs it. |
+| `wisdom team relink --commit-map FILE` | The same after `git filter-repo`, from its own list of commits. |
+| `wisdom commits deploy` | Set up Commits for the whole team, once, at a terminal: Vercel, a GitHub sign-in app, the CI file. Run again to fix the setup. |
+| `wisdom commits build` | The team's Commits from the remote, ready to deploy. |
+| `wisdom commits prune` | Remove its older Vercel deployments. |
 
 ## Share a session
 
 | Command | What it does |
 | --- | --- |
-| `wisdom share <session>...` | Write one file to send a teammate, after a secret check. |
+| `wisdom share <session>...` | Write one file for a teammate who has Wisdom, after a secret check. |
 | `wisdom import <file>` | Read a teammate's file here, read-only. |
-| `wisdom export <session>` | Write a session as Markdown, after a secret check. |
-| `wisdom clone <session>` | Carry a session on as a new one, in the same agent. |
+| `wisdom export <session>` | Write a session as Markdown for anyone, no Wisdom needed, after a secret check. |
 
 ## Background service and other
 
@@ -93,7 +102,7 @@ See [Team dashboard](../../team/team-dashboard/).
 | --- | --- |
 | `wisdom daemon start\|stop\|status` | Control the background service. |
 | `wisdom daemon run` | Run it in the foreground. |
-| `wisdom mcp` | Serve the optional read-only MCP tool, `ledger`. |
+| `wisdom mcp` | Serve the read-only MCP tool, `ledger`, for you to add to an agent. |
 | `wisdom --version` | Print the version. |
 
 ## Options
@@ -101,26 +110,44 @@ See [Team dashboard](../../team/team-dashboard/).
 | Option | Used with | What it does |
 | --- | --- | --- |
 | `--cwd DIR` | any | Use the project at `DIR`. |
-| `--capture <session>` | `open` | The session to open a position in. |
-| `--json` | `doctor` | Print the checks as JSON. |
 | `--data DIR` | any | Use the data folder `DIR` directly. Also `WISDOM_DATA_DIR`. |
+| `--capture <session>` | `open` | The session to open a position in. |
+| `--search <words>` | `glance` | Find turns that hold these words. Repeatable, up to eight. |
+| `--file <path>` | `glance` | Only turns that changed this file, or a file in this folder, by whole parts of the path. |
+| `--since <YYYY-MM-DD>` | `glance` | With `--search` or `--file`: only turns from that day on, from local midnight. |
+| `--commit <commit>` | `glance` | Read a git commit instead of a session. |
 | `--from N` | `glance`, `open` | Continue a long answer from line `N`. |
 | `--at VERSION` | `glance`, `open` | Read at a fixed version. |
-| `--commit <commit>` | `glance` | Read a git commit instead of a session. |
-| `--range <base>..<head>` | `check`, `team relink` | The commits to check or link, as git names a range. |
+| `--json` | `doctor` | Print the checks as JSON. |
+| `--delete` | `disconnect` | Also delete this project's recordings, after a yes. |
+| `--local`, `--team` | `view commits` | Commits on this machine (the default), or the team's deployed one. |
+| `--source <session>` | `handoff`, `ask` | The session to read. Default: the one running the command. Otherwise the newest from another agent for a new session, or the newest other one for an existing session. |
+| `--range <base>..<head>` | `team check`, `team relink` | The commits to check or link, as git names a range. |
 | `--commit-map FILE` | `team relink` | After `git filter-repo`: link each rewritten commit from its `.git/filter-repo/commit-map`. |
-| `--remote NAME` | `team`, `check`, `commits build` | Use this remote instead of the one in `wisdom-team.yaml`. |
+| `--remote NAME` | `team`, `commits build` | Use this remote instead of the one in `wisdom-team.yaml`. |
 | `--public` | `commits deploy`, `commits build` | No GitHub sign-in in front of the team dashboard, on purpose. |
 | `--main BRANCH`, `--out DIR` | `commits build` | The default branch, and where the build goes (default `.wisdom-commits/`). |
-| `--from <session-id>` | `handoff` | The session to read. Default: the one running the command. Otherwise the newest from another agent for a new session, or the newest other one for an existing session. |
-| `--emit` | `handoff` | Hand off in the background, reading only. |
 | `--port N` | `daemon`, and commands that start it | Start the service on exactly this port. |
 | `--no-dashboard` | `daemon` | Don't start Usage and Commits. |
-| `--claude-bin FILE`, `--codex-bin FILE`, `--pi-entry FILE` | `init`, `connect`, `track`, `resume`, `handoff`, `clone` | Use another installation of the agent. |
-| `--setup-hooks` | `track codex` | Review Wisdom's hooks in `/hooks`, first time only. |
-| `--trust-all-hooks` | `track codex`; `resume`, `handoff` and `clone` into Codex | Skip the review for **every** hook in that run. Only in repositories you trust. |
-| `-- ARGUMENTS` | `track`, `handoff` | `track`: pass the rest to the agent. `handoff`: add it to the first prompt (quoting the words works in every shell). |
+| `--claude-bin FILE`, `--codex-bin FILE`, `--pi-entry FILE` | `connect`, `handoff`, `clone`; `ask` takes the first two | Use another installation of the agent. |
+| `--trust-all-hooks` | `handoff`, `ask` and `clone` into Codex | Skip the review for **every** hook in that run. Only in repositories you trust. |
+| `-- ARGUMENTS` | `handoff`, `ask` | Add the rest to the first prompt. Quoting the words works in every shell. |
 | `--out FILE` | `share`, `export` | Where to save. Default `.wisdom/shared-out/`. `export --out -` prints it. |
 | `--redact`, `--keep-secrets` | `share`, `export` | Redact or keep what the secret check finds, without asking. |
 | `--model` | `guide` | Have a model write the guide. |
 | `--ignore "<session>: <reason>"` | `guide` | Leave a whole session out of the guide, which says so. Repeatable. |
+
+## Removed in 0.7.0
+
+Each of these now fails with a message that names what to use instead:
+
+| Before | Now |
+| --- | --- |
+| `wisdom init`, `wisdom team init` | `wisdom connect` |
+| `wisdom track claude\|codex\|pi`, `--setup-hooks`, `--separate-login` | `wisdom connect`, then start the agent as usual |
+| `wisdom resume <id>` | The agent's own resume, such as `claude --resume <id>` |
+| `wisdom usage`, `wisdom dashboard`, `wisdom commits` | `wisdom view usage`, `wisdom view commits` |
+| `wisdom handoff --emit`, `--from` | `wisdom ask`, `--source` |
+| `wisdom guide model enable\|disable` | `wisdom guide model on\|off` |
+| `wisdom check --range` | `wisdom team check --range` (the old name still runs, for CI files that pin an older version) |
+| `wisdom team hooks on\|off` | Always on in team mode; `wisdom disconnect` removes them |

@@ -15,7 +15,7 @@ the way you do. Nothing goes to Wisdom.
 It's opt-in. A repository is in team mode while it has a committed `wisdom-team.yaml`;
 without one, Wisdom changes no commit message and pushes nothing.
 
-![Maya works with Claude Code, Sam with Codex and Lee with Pi. Each pushes to the same git remote, origin, as usual. Beside the branches, under refs/wisdom/ and the repository's ID, it keeps a record for each commit and every teammate's sessions. Anyone on the team runs wisdom team fetch and reads any commit with wisdom glance --commit, and CI checks every pull request with wisdom check.](../../../assets/team-one-repo.svg)
+![Maya works with Claude Code, Sam with Codex and Lee with Pi. Each pushes to the same git remote, origin, as usual. Beside the branches, under refs/wisdom/ and the repository's ID, it keeps a record for each commit and every teammate's sessions. Anyone on the team runs wisdom team fetch and reads any commit with wisdom glance --commit, and CI checks every pull request with wisdom team check.](../../../assets/team-one-repo.svg)
 
 ## Set it up
 
@@ -23,40 +23,63 @@ without one, Wisdom changes no commit message and pushes nothing.
 
 1. ### Turn it on
 
-   One person adds the file and pushes it:
+   One person, who maintains the repository, runs `wisdom connect` at their terminal and picks
+   the second answer:
+
+   ```txt title="Output" wrap
+   ? Share sessions with a team through this repo?
+     1. No, just me: nothing leaves this machine (recommended)
+     2. Yes, I maintain this repo: writes wisdom-team.yaml, which turns team mode on for everyone once committed
+     Pick 1-2, or Enter for 1: 2
+   Wrote /home/maya/invoice-api/wisdom-team.yaml (repo ID 5d0c3c1e-8a5b-4b8e-9d0e-2f1c7a3b9e11). Commit it to turn team mode on for everyone; remove it to go back to local mode.
+   ! Team mode: the sessions behind every commit are pushed with it, and anyone who can read the repo can read them.
+   ? Set up the team's Commits dashboard on Vercel now? A company needs Vercel Pro. Later: wisdom commits deploy (y/N, recommended: no) n
+   ? Add a CI check that keeps records linked after merges? It writes .github/workflows/wisdom-relink.yml (Y/n, recommended: yes) y
+   Wrote /home/maya/invoice-api/.github/workflows/wisdom-relink.yml. Commit it with wisdom-team.yaml.
+   Wisdom's git hooks are in /home/maya/invoice-api/.git/hooks.
+   ? Bring teammates' records when you git pull? Their sessions come with wisdom team fetch (Y/n, recommended: yes) y
+   git pull now brings teammates' records too (two lines in remote.origin.fetch). Undo: wisdom team sync off
+   ```
+
+   The [team dashboard](../team-dashboard/) can come later. Without it, the CI check
+   [links the commits GitHub makes at a merge](../ci/#link-merges). Then commit what it wrote and
+   push it:
 
    ```sh title="Terminal"
-   wisdom team init
-   git add wisdom-team.yaml
+   git add wisdom-team.yaml .github/workflows/wisdom-relink.yml
    git commit -m "Turn on Wisdom team mode"
    git push
    ```
 
-   `team init` also offers to write the CI files and the [team dashboard](../team-dashboard/),
-   and does neither unless you say yes.
+   The question comes only at a person's terminal, in a repository with a remote. From a script or
+   an agent's shell, `wisdom connect` asks nothing and leaves team mode as it is.
 
 2. ### Connect each clone
 
-   Everyone, you included, pulls the file and runs `connect` again (`wisdom init` in a tracked
-   project):
+   Every teammate pulls the file and runs `connect` again:
 
    ```sh title="Terminal"
    git pull
    wisdom connect
    ```
 
-   Now that the file is there, this also installs four git hooks:
+   In a team-mode repository it doesn't ask whether to share: it says so, and installs four git
+   hooks. Whoever turned team mode on has them already.
 
    ```txt title="Output" wrap
-   Team mode: Wisdom's git hooks are in /home/maya/invoice-api/.git/hooks. Turn them off with: wisdom team hooks off
+   ! This repo is in team mode: the sessions behind your commits are pushed with them, and anyone who can read the repo can read them.
+   Wisdom's git hooks are in /home/maya/invoice-api/.git/hooks.
+   ? Bring teammates' records when you git pull? Their sessions come with wisdom team fetch (Y/n, recommended: yes)
    ```
 
    A hook of your own still runs first. If the repository tracks its hooks folder (Husky's `.husky/`),
-   Wisdom doesn't write there and prints the lines to add instead.
+   Wisdom doesn't write there and prints the lines to add instead. In team mode the hooks are
+   always on: any `wisdom` command puts a missing one back. The way to stop is `wisdom disconnect`,
+   which also stops recording here.
 
-   It then asks whether `git pull` should bring the team's commit links and records too
-   (`wisdom team sync`, [explained here](../how-sharing-works/#when-a-commit-gets-a-new-sha)). Either answer works:
-   `wisdom team fetch` always brings them.
+   The last question is whether `git pull` should bring the team's commit links and records too
+   (`wisdom team sync`, [explained here](../how-sharing-works/#when-a-commit-gets-a-new-sha)). Either
+   answer works: `wisdom team fetch` always brings them.
 
    If the team file names commands to run on your machine, `connect` says so. Read and allow
    them with `wisdom team trust` (see [Manage team mode](../manage/#commands-the-team-file-runs)).

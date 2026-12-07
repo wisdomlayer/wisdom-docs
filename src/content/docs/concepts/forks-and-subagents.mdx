@@ -65,8 +65,10 @@ and any worktree it works in, and shows those changes with the worktree's name a
 - Work in a folder outside the one being watched is marked `outside-watched-folder`.
 - When Claude Code moves a session's file on entering a worktree, Wisdom's copy follows it.
 
-Connected Codex is the exception: it ignores a project's hooks inside a worktree. Use
-[`wisdom track codex`](../../guides/record-sessions/#track-a-home-of-its-own) there.
+Codex is the exception: it ignores a project's hooks inside a worktree, so a Codex session started
+there isn't recorded live. Wisdom reads it later from Codex's own session file, marked
+`not-recorded-live`, without the file changes as they happened. Start Codex in the main checkout to
+record it live.
 
 ## When a session ends
 

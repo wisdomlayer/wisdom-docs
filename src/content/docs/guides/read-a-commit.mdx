@@ -38,20 +38,23 @@ what failed before it got there.
 ## In the browser
 
 ```sh title="Terminal"
-wisdom commits        # prints the address, http://127.0.0.1:7436 by default
+wisdom view commits   # prints the address, http://127.0.0.1:7436 by default
 ```
 
 Commits is a page beside [Usage](../dashboard/) that starts from git rather than from a
 session: what landed on main, your other branches, each commit with how its record was found,
 its pieces, its guide and its sessions, and a session's turns down to the chat view.
 
-- **Only this machine.** Your branches, the records Wisdom keeps for your commits, and your
-  recordings. It needs neither team mode nor a remote.
+- **Only this machine.** Your branches, the commit records here, your recordings, and in team
+  mode the teammates' sessions `wisdom team fetch` brought. Nothing is fetched or compared with a
+  remote, and it needs neither team mode nor a remote.
 - **Live.** It checks every two seconds for new commits, branch moves and new recording, and
   the open page updates in place as you or an agent commit, amend or rebase.
 - **Checked here, not trusted.** Each status is worked out again from your recordings: a step's
-  change must still be in its session, and a guide must pass its check. A session a record
-  names that isn't here shows as *needs attention*.
+  change must still be in its session, and a guide must pass its check. One of your own
+  sessions a record names that isn't here shows as *needs attention*.
+- **Not fetched isn't missing.** A teammate's session that `wisdom team fetch` hasn't brought yet
+  shows as *not fetched*, in grey. It never changes a status.
 
 <Tabs>
 	<TabItem label="Main">
@@ -86,7 +89,7 @@ A status always comes with its reason. **Needs attention** means one of these:
 
 | Reason | What to do |
 | --- | --- |
-| A session isn't here | It was deleted, or never pushed or fetched. In team mode, run `wisdom team fetch`. |
+| One of your sessions isn't here | It was deleted, or recorded on another machine of yours. |
 | Its record isn't here | The commit names a record that is missing. Whoever made it runs `wisdom team push`. |
 | No guide, or the guide failed its check | Run `wisdom guide <commit>`. |
 | Tied by position only | A rebase merge paired two commits by their order, not by an identical change. Compare them yourself. |
@@ -164,7 +167,8 @@ made it, the piece lists both rather than guess.
 | `excluded from recording` | The path is excluded, such as `node_modules` or anything in `.wisdomignore`. |
 | `(changed since the commit)` | The session no longer holds that exact change. |
 | `(reported by the harness)` | The agent's own account of the change; Wisdom didn't observe it. |
-| `(session not available)` | The session isn't here: deleted, or a teammate's you haven't fetched. |
+| `(not fetched)` | A teammate's session that isn't here yet: `git pull` brought the record, not the session. `wisdom team fetch` brings it. |
+| `(session not available)` | The session isn't here: deleted, by the team or here, or your own and gone. |
 | `squash merge of PR #12, from GitHub's pull request: it came from 2 commits; their records follow` | The commit has no record of its own, but a [link](../../team/how-sharing-works/#when-a-commit-gets-a-new-sha) to the commits it came from. Each of their records follows under `── from: <commit>`. |
 | `amended, git reported the rewrite, from <commit>` | The commit has its own record and came from another one; the line after it says how to read that one's record. |
 
@@ -180,7 +184,7 @@ arrive by pull or checkout. A renamed file reads as a delete and a create.
 A commit with no record is worked out when you ask, from the recordings that are still here.
 The output then says `worked out now from the recordings`, and has no guide.
 
-After `wisdom guide model enable`, and in team mode, Wisdom's `post-commit` hook keeps the
+After `wisdom guide model on`, and in team mode, Wisdom's `post-commit` hook keeps the
 record instead.
 
 Records live in your own `.git`, as `refs/wisdom/records/<commit>`. They're never on a branch,
@@ -200,7 +204,7 @@ that each citation exists, but not that it's right. Only commits with agent work
 | --- | --- | --- |
 | Plain | The default. In local mode, `glance --commit` builds it from a kept record with agent work each time you read it. In team mode, or with `wisdom guide <commit>`, it's written once and kept in the commit's record. | None |
 | Model, on request | `wisdom guide <commit> --model` writes one now and keeps it in the commit's record. | Claude Haiku 5.5 through your Claude Code, or `guides.model` in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml) (in team mode, [`wisdom-team.yaml`](../../reference/files-and-config/#wisdom-teamyaml)) |
-| Model, after each commit | `wisdom guide model enable`, in local or team mode. `wisdom guide model disable` goes back to the plain guide. | The same |
+| Model, after each commit | `wisdom guide model on`, in local or team mode. `wisdom guide model off` goes back to the plain guide. | The same |
 
 The plain guide names each piece's step and quotes what was asked in that turn. It says nothing
 about why beyond those requests.
@@ -246,7 +250,7 @@ recording.
 - **Its sessions must be here.** If a session the commit names was deleted, `wisdom guide`
   says so and writes nothing.
 
-In local mode, `wisdom guide model enable` adds one git hook, `post-commit`, in `.git/hooks`.
+In local mode, `wisdom guide model on` adds one git hook, `post-commit`, in `.git/hooks`.
 It doesn't change your commit messages and never pushes anything. If your repository tracks
 its hooks folder (Husky's `.husky/`), Wisdom doesn't write there and prints the line to add
 instead.

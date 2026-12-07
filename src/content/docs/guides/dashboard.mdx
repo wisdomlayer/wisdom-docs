@@ -13,12 +13,23 @@ background service and listens only on your own machine. Your agents read the sa
 through their skill instead.
 
 ```sh title="Terminal"
-wisdom usage        # prints the address, http://127.0.0.1:7435 by default
+wisdom view usage   # prints the address, http://127.0.0.1:7435 by default
 ```
 
-`wisdom dashboard`, its earlier name, does the same. If the service isn't running, start
-it first with `wisdom daemon start`. For commits rather than sessions, the same
-service runs a second viewer, [Commits](../read-a-commit/#in-the-browser).
+It starts the background service if it isn't running. For commits rather than sessions, the same
+service runs a second viewer, [Commits](../read-a-commit/#in-the-browser). `wisdom view` prints
+the address of every page there is:
+
+```txt title="Output"
+Usage            http://127.0.0.1:7435
+Commits (here)   http://127.0.0.1:7436
+Commits (team)   https://invoice-api-commits.vercel.app
+```
+
+The last line shows only in [team mode](../../team/set-up/): the
+[team dashboard](../../team/team-dashboard/)'s address, or `not deployed yet` until an admin sets
+it up. Before 0.7.0, `wisdom view usage` was
+`wisdom usage` or `wisdom dashboard`.
 
 <Tabs>
 	<TabItem label="Overview">

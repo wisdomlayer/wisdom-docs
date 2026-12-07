@@ -14,18 +14,19 @@ all of them read the same way.
 
 |  | Claude Code | Codex | Pi |
 | --- | --- | --- | --- |
-| Connected recording tested on | 2.1.319 | 0.166.0 (0.164.0 minimum) | 1.2.0 |
+| Recording tested on | 2.1.319 | 0.166.0 (0.164.0 minimum) | 1.2.0 |
 | `wisdom doctor` compares with | 2.1.317 | 0.164.0 | 1.2.0 |
 | Reports through | Hooks | Hooks, once trusted | Extension |
-| Connected settings | `.claude/settings.local.json` | `.codex/hooks.json` | `.pi/settings.json` |
-| Connected: start in | The project's top folder | Any folder in the project, not a git worktree | The project's top folder |
-| Tracked home variable | `CLAUDE_CONFIG_DIR` | `CODEX_HOME` | `PI_CODING_AGENT_DIR` |
-| Tracked first run | `wisdom track claude`, log in | `wisdom track codex --setup-hooks`, trust, log in | `wisdom track pi`, `/login` |
+| Project settings | `.claude/settings.local.json` | `.codex/hooks.json` | `.pi/settings.json` |
+| Reading skill | `.claude/skills/` | `.agents/skills/` | `.agents/skills/` |
+| Start in | The project's top folder | Any folder in the project, not a git worktree | The project's top folder |
+| First run | Nothing to do | Trust the project, approve Wisdom's hooks in `/hooks` | Trust the project |
+| Resume, still recording | `claude --resume <id>`, `--continue` | `codex resume <id>`, `--last` | `pi --session <id>`, `--resume` |
 | Thinking | When recorded, else `redacted` | Usually encrypted, `redacted` | When recorded |
 | Cost | Total per session | Not reported; Usage estimates it | Per message |
-| Takes a [background handoff](../../guides/hand-off-work/#in-the-background) | Yes | Yes, once its hooks are trusted | No |
+| Can be [asked](../../guides/hand-off-work/#ask-a-session) in the background | Yes | Yes, once its hooks are trusted | No |
 | [Clone](../../guides/clone-a-session/) | Found and opened | Found and opened | Resumed in full, with a scripted model |
-| Optional MCP `ledger` tool | Through `wisdom track` | Through `wisdom track` | Not available |
+| Optional MCP `ledger` tool | [Add it yourself](../../guides/agents-read-sessions/#the-mcp-tool-optional) | Add it yourself | Not available |
 
 `wisdom doctor` notes any version other than the one it compares with. A newer version usually
 works, but an agent can change its transcript format.
@@ -49,24 +50,24 @@ works, but an agent can change its transcript format.
 - Wisdom's hook never blocks or changes a tool, and adds nothing to the model's context. A deny from your
   own hooks still wins.
 - Hosted tools such as web search fire no hooks. The desktop app's `node_repl` server can run commands
-  inside one call; their file changes are recorded, but each command isn't. `wisdom track codex` says so
-  when it looks enabled; `-- -c mcp_servers.node_repl.enabled=false` turns it off for that run.
+  inside one call; their file changes are recorded, but each command isn't. A handoff, ask or clone into
+  Codex says so when it looks enabled. To see each command, set `enabled = false` under
+  `[mcp_servers.node_repl]` in Codex's `config.toml`.
 - Moving the Wisdom install or the project changes the hook, so Codex asks you to review it again.
 - Old desktop and IDE sessions aren't imported.
 
 ## Pi
 
 - Recorded through an extension. Inside Pi, `/wisdom-status` reports the session.
-- In a tracked home, Wisdom chooses where Pi stores sessions, so `--session-dir` is refused.
 - `/tree` moves within one session without a marker.
-- Pi can't take a [background handoff](../../guides/hand-off-work/#in-the-background)
-  (`--emit`), since it reads only through its shell, which could change files. It can send one.
+- Pi can't be [asked](../../guides/hand-off-work/#ask-a-session) in the background (`wisdom ask`),
+  since it reads only through its shell, which could change files. It can ask another session.
 
 ## Commit guides
 
 [Reading a commit](../../guides/read-a-commit/) works the same for all three. The model that
 writes guides runs through Claude Code, whichever agent did the work. Without Claude Code
-installed and logged in, use the plain guide (`wisdom guide model disable`), or name another writer in
+installed and logged in, use the plain guide (`wisdom guide model off`), or name another writer in
 [`guides.command`](../files-and-config/#wisdom-teamyaml).
 
 ## Finding the agent
