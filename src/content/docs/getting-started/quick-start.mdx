@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { Aside, LinkCard, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import PromptPeek from '../../../components/PromptPeek.astro';
 
 Record one session with your normal agent login, then read it back in the terminal, in your
 browser, and through your agent.
@@ -21,6 +22,8 @@ project's top folder. It goes one step at a time: it looks first, installs or up
 connects the project and checks it, then asks whether you want [team mode](../../team/set-up/).
 It pushes only when you say yes, never merges, and leaves trusting commands and deploying the
 dashboard for you to run. When it's done, restart the agent there and go on from step 2.
+
+<PromptPeek>
 
 ```txt title="Setup prompt" wrap
 Set up Wisdom (https://github.com/wisdomlayer/wisdom, npm package @oqura/wisdom) in this project for me. Docs: https://wisdomlayer.github.io/wisdom-docs
@@ -99,6 +102,8 @@ Rules:
    - Then `git switch -c wisdom-dashboard`, `git add .github/workflows/wisdom.yml wisdom-team.yaml`, `git commit -m "Add the Wisdom team dashboard"`, with exactly that message. Ask me: **Push this branch and open a pull request?** On yes: `git push -u origin wisdom-dashboard` and `gh pr create --base <main branch> --head wisdom-dashboard --title "Add the Wisdom team dashboard" --body "Builds and deploys the team's Wisdom dashboard, checks pull requests, and links GitHub's squash and rebase merges."`, with exactly that body, and show me the link.
    - Tell me: once I merge it, GitHub Actions builds the dashboard, and a few minutes later it is at the address the command printed. Teammates sign in with GitHub.
 ```
+
+</PromptPeek>
 
 <Steps>
 

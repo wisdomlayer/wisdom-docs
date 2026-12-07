@@ -1,0 +1,66 @@
+---
+// Shows the top of a long code block with a fade and a "Show the full prompt" button.
+// The code block's own copy button still copies all of it.
+---
+
+<div class="peek">
+	<slot />
+	<button type="button" class="peek-toggle" aria-expanded="false">Show the full prompt</button>
+</div>
+
+<script>
+	document.querySelectorAll('.peek').forEach((peek) => {
+		const button = peek.querySelector('.peek-toggle')!;
+		button.addEventListener('click', () => {
+			const open = peek.toggleAttribute('data-open');
+			button.setAttribute('aria-expanded', String(open));
+			button.textContent = open ? 'Show less' : 'Show the full prompt';
+			if (!open) peek.scrollIntoView({ block: 'nearest' });
+		});
+	});
+</script>
+
+<style>
+	.peek {
+		position: relative;
+		--peek-height: 15rem;
+	}
+	.peek:not([data-open]) :global(pre) {
+		max-height: var(--peek-height);
+		overflow: hidden;
+	}
+	/* Fade the text only, so the frame's border and background stay whole. */
+	.peek:not([data-open]) :global(pre > code) {
+		mask-image: linear-gradient(to bottom, #000 calc(var(--peek-height) - 10rem), transparent calc(var(--peek-height) - 3rem));
+	}
+	/* The prompt is here to be copied: keep its copy button showing, not only on hover. */
+	.peek :global(.copy button) {
+		opacity: 0.75;
+	}
+	.peek-toggle {
+		position: absolute;
+		bottom: 1rem;
+		left: 50%;
+		translate: -50% 0;
+		margin: 0;
+		padding: 0.375rem 0.875rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 999px;
+		background: var(--sl-color-bg);
+		color: var(--sl-color-gray-2);
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		font-weight: 500;
+		cursor: pointer;
+	}
+	.peek-toggle:hover {
+		color: var(--sl-color-white);
+		border-color: var(--sl-color-gray-4);
+	}
+	.peek[data-open] .peek-toggle {
+		position: static;
+		display: block;
+		translate: none;
+		margin: 0.75rem auto 0;
+	}
+</style>
