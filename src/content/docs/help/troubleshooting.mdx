@@ -22,7 +22,7 @@ your project's folder.
 | --- | --- |
 | Any | Did you run `wisdom connect` in this project, and restart the agent after? `wisdom doctor` shows each agent's hooks. |
 | Claude Code | Was it started in the project's **top folder**? In a subfolder it doesn't load the project's settings; the session is read later from its own file, marked `not-recorded-live`. |
-| Codex | Is the project trusted, and are Wisdom's hooks approved in `/hooks`? Until then sessions are read from their own files, marked `not-recorded-live`. In a git worktree Codex ignores project hooks, so start it in the main checkout. |
+| Codex | Is the project trusted, and are Wisdom's hooks approved in `/hooks`? Until then sessions are read from their own files, marked `not-recorded-live`. In a git worktree Codex ignores project hooks, so the session is read later from its file; start it in the main checkout to record it live. |
 | Pi | Was it started in the project's **top folder**, and did you trust the project when it asked? |
 | Any, and `connect` said `not recorded: git tracks …` | The project commits that agent's settings file. Untrack it with `git rm --cached <file>`, then run `wisdom connect` again. |
 | Any, after `harnesses.<agent>: false` | `wisdom.yaml` leaves that agent out. Set it to `true` and run `wisdom connect`. |

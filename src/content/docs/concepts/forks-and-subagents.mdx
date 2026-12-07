@@ -66,7 +66,9 @@ and any worktree it works in, and shows those changes with the worktree's name a
 - When Claude Code moves a session's file on entering a worktree, Wisdom's copy follows it.
 
 Codex is the exception: it ignores a project's hooks inside a worktree, so a Codex session started
-there isn't recorded. Start Codex in the main checkout to record it.
+there isn't recorded live. Wisdom reads it later from Codex's own session file, marked
+`not-recorded-live`, without the file changes as they happened. Start Codex in the main checkout to
+record it live.
 
 ## When a session ends
 

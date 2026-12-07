@@ -97,9 +97,8 @@ in through that agent's own skill mechanism. It only needs a shell in the projec
 Most agents don't need it. It's for an agent without a shell, or if you'd rather give a tool
 than a command. One read-only tool, `ledger`, returns the same text as the CLI. It takes
 `glance`, `open`, `capture`, `commit`, `search`, `file`, `since`, `from` and `at`. It can't start an
-agent or edit code. Wisdom adds it to no session itself: a tool given to one run would be gone when
-you resume the session with the agent's own command. Add it as below, and every session of that
-agent has it, resumed ones too.
+agent or edit code. Since 0.7.0 Wisdom adds it to no session itself. Add it as below, and every
+session of that agent has it, resumed ones too.
 Starting it can start the background service.
 
 To add it to another agent:

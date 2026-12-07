@@ -33,8 +33,12 @@ without one, Wisdom changes no commit message and pushes nothing.
      Pick 1-2, or Enter for 1: 2
    Wrote /home/maya/invoice-api/wisdom-team.yaml (repo ID 5d0c3c1e-8a5b-4b8e-9d0e-2f1c7a3b9e11). Commit it to turn team mode on for everyone; remove it to go back to local mode.
    ! Team mode: the sessions behind every commit are pushed with it, and anyone who can read the repo can read them.
-   ? Set up the team's Commits dashboard on Vercel now? A company needs Vercel Pro. Later: wisdom commits deploy (y/N, recommended: no)
-   ? Add a CI check that keeps records linked after merges? It writes .github/workflows/wisdom-relink.yml (Y/n, recommended: yes)
+   ? Set up the team's Commits dashboard on Vercel now? A company needs Vercel Pro. Later: wisdom commits deploy (y/N, recommended: no) n
+   ? Add a CI check that keeps records linked after merges? It writes .github/workflows/wisdom-relink.yml (Y/n, recommended: yes) y
+   Wrote /home/maya/invoice-api/.github/workflows/wisdom-relink.yml. Commit it with wisdom-team.yaml.
+   Wisdom's git hooks are in /home/maya/invoice-api/.git/hooks.
+   ? Bring teammates' records when you git pull? Their sessions come with wisdom team fetch (Y/n, recommended: yes) y
+   git pull now brings teammates' records too (two lines in remote.origin.fetch). Undo: wisdom team sync off
    ```
 
    The [team dashboard](../team-dashboard/) can come later. Without it, the CI check

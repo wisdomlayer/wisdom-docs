@@ -103,7 +103,7 @@ them. `wisdom connect` records the agent with your own login from now on.
 | You resume a session | The same record continues. The time in between is marked `not-recording-between-visits`. |
 | Hooks never ran (Codex hooks not yet trusted, a session started in a subfolder) | Once the agent's own session file has been quiet for two minutes, Wisdom reads it. Prompts show as `in (from session file)`, and the session is marked `not-recorded-live`. |
 | The session goes quiet | After 10 minutes (`recording.idleMinutes` in `wisdom.yaml`) with no event and no running tool, the record closes as `idle`. The next event continues it. |
-| You work in a linked git worktree | A session watches its project and any worktree it works in, and shows those changes with the worktree's name and branch. Connected Codex is the exception: it ignores project hooks there. |
+| You work in a linked git worktree | A session watches its project and any worktree it works in, and shows those changes with the worktree's name and branch. Codex is the exception: it ignores project hooks there, so its session is read from its file instead. |
 | `connect` says an agent is "not recorded: git tracks …" | The project commits that agent's settings file, and Wisdom won't write your machine's paths into a file your teammates get. Untrack it (`git rm --cached <file>`) and run `wisdom connect` again. |
 
 ## Leaving files out

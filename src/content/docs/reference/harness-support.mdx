@@ -51,8 +51,8 @@ works, but an agent can change its transcript format.
   own hooks still wins.
 - Hosted tools such as web search fire no hooks. The desktop app's `node_repl` server can run commands
   inside one call; their file changes are recorded, but each command isn't. A handoff, ask or clone into
-  Codex says so when it looks enabled. To see each command, turn it off in Codex's `config.toml`
-  (`mcp_servers.node_repl.enabled = false`).
+  Codex says so when it looks enabled. To see each command, set `enabled = false` under
+  `[mcp_servers.node_repl]` in Codex's `config.toml`.
 - Moving the Wisdom install or the project changes the hook, so Codex asks you to review it again.
 - Old desktop and IDE sessions aren't imported.
 

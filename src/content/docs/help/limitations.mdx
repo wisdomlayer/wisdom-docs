@@ -11,7 +11,7 @@ Wisdom is early. These are its limits today, with a way around each where there 
 
 | Limit | What it means for you |
 | --- | --- |
-| Recording has rules | Claude Code and Pi must start in the project's top folder, and Codex isn't recorded live in a git worktree. A Claude Code or Pi session started in a subfolder is read later from its own file, marked `not-recorded-live`. See [each agent's rule](../../guides/record-sessions/#each-agents-rule). |
+| Recording has rules | Claude Code and Pi must start in the project's top folder, and Codex isn't recorded live in a git worktree. A session started where its hooks don't load is read later from its own file, marked `not-recorded-live`. See [each agent's rule](../../guides/record-sessions/#each-agents-rule). |
 | Timing isn't authorship | Wisdom sees when a file changed, not who changed it. Two agents in one folder see each other's changes. |
 | Big projects | Past 10,000 files, live recording stops. Past 64 MiB of kept contents, changes become gaps. Skip folders in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml). |
 | Failed subagents aren't marked | One cut off before it stops loses its report, transcript and tokens. See [Subagents](../../concepts/forks-and-subagents/#subagents). |
