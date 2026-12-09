@@ -192,8 +192,9 @@ Rules:
    	</TabItem>
    </Tabs>
 
-   Ask it for something small, such as a fix with a test. Resuming later with the agent's own
-   command (`claude --resume`, `codex resume`, `pi --session`) keeps recording.
+   Ask it for something small, such as a fix with a test, and then to commit it. Resuming
+   later with the agent's own command (`claude --resume`, `codex resume`, `pi --session`) keeps
+   recording.
 
 3. ### Read the session
 
@@ -226,7 +227,7 @@ Rules:
 
    Two pages, from the same record. [Usage](../../guides/dashboard/) starts from your sessions:
    open it to see this one update while your agent works. [Commits](../../guides/commits/) starts
-   from git: once you commit, it shows the commit, the step that made each part of it, and the
+   from git: it shows the commit from step 2, the step that made each part of it, and the
    session beside it.
 
    ![The Usage overview: every session across Claude Code, Codex and Pi, with tokens and the most-changed files](../../../assets/screenshots/overview.webp)

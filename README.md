@@ -19,7 +19,7 @@ On Windows PowerShell with scripts blocked, use `npm.cmd`.
 
 | Path | What it holds |
 | --- | --- |
-| `src/content/docs/` | The pages. Most folders are a sidebar group, ordered by `sidebar.order`; the pages in `guides/` and `help/` are placed by hand in `astro.config.mjs`. |
+| `src/content/docs/` | The pages. Most folders are a sidebar group, ordered by `sidebar.order`; the pages in `guides/`, `help/` and `team/` are placed by hand in `astro.config.mjs`. |
 | `src/styles/theme.css` | Colours, type and layout. |
 | `src/components/` | The page title, flow diagrams and the agent list. |
 | `astro.config.mjs` | Site settings, sidebar groups and plugins. |
