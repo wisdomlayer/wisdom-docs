@@ -35,16 +35,6 @@ wisdom open t2 --capture 3f9c2a71      # the request, the failing test, the fix
 Three commands take you from a line in your editor to what was asked, what the agent ran, and
 what failed before it got there.
 
-## In the browser
-
-```sh title="Terminal"
-wisdom view commits   # prints the address, http://127.0.0.1:7436 by default
-```
-
-[Commits](../commits/) shows the same answers in your browser, live as you commit: what landed on
-main, your branches, each commit with its pieces, guide and sessions, and a status for each. For
-the whole team, the [team dashboard](../../team/team-dashboard/) runs it from your git remote.
-
 ## An example
 
 Here the agent from the [home page](/wisdom-docs/) fixed a rounding bug in t2 and committed it
@@ -204,3 +194,13 @@ instead.
 The reading skill teaches your agents `glance --commit` too. It also tells them not to run
 `wisdom guide` unless you ask, since it calls a model on your account.
 </Aside>
+
+## In the browser
+
+```sh title="Terminal"
+wisdom view commits   # prints the address, http://127.0.0.1:7436 by default
+```
+
+[Commits](../commits/) shows the same answers in your browser, live as you commit: what landed on
+main, your branches, each commit with its pieces, guide and sessions, and a status for each. For
+the whole team, the [team dashboard](../../team/team-dashboard/) runs it from your git remote.

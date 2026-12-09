@@ -50,10 +50,10 @@ To continue a session itself, use the agent's own resume: see
 | `wisdom glance --search <words>` | Turns across sessions that hold the words, best first. Repeat `--search` with other phrasings. |
 | `wisdom glance --file <path>` | Turns that changed that file, or a file in that folder, newest first. |
 | `wisdom glance --commit <commit>` | Which recorded steps made each piece of a commit (a hash, a branch or `HEAD`). |
-| `wisdom view` | Print the address of every page there is: Usage, Commits here, and the team's Commits once deployed. Starts the service if needed. |
+| `wisdom view` | Print the address of every page there is: Usage, Commits here, and the team dashboard once deployed. Starts the service if needed. |
 | `wisdom view usage` | Print the address of Usage, the live view of your sessions. |
 | `wisdom view commits [--local]` | Print the address of Commits on this machine: main and your branches, each commit and the sessions behind it, live. |
-| `wisdom view commits --team` | Print the address of the team's Commits, as `wisdom commits deploy` set it up. |
+| `wisdom view commits --team` | Print the address of the team dashboard, as `wisdom commits deploy` set it up. |
 
 ## Commit guides
 
@@ -88,7 +88,7 @@ These need no recordings, only the repository. See [Check pull requests in CI](.
 | `wisdom team relink --range <base>..<head>` | Link commits that GitHub or a rewrite gave a new sha to the records of the commits they came from. The CI job after a merge runs it. |
 | `wisdom team relink --commit-map FILE` | The same after `git filter-repo`, from its own list of commits. |
 | `wisdom commits deploy` | Set up Commits for the whole team, once, at a terminal: Vercel, a GitHub sign-in app, the CI file. Run again to fix the setup. |
-| `wisdom commits build` | The team's Commits from the remote, ready to deploy. |
+| `wisdom commits build` | The team dashboard's data, built from the remote, ready to deploy. |
 | `wisdom commits prune` | Remove its older Vercel deployments. |
 
 ## Share a session

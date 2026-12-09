@@ -76,6 +76,7 @@ export default defineConfig({
 				{ label: 'In your browser', items: [
 					'guides/dashboard',
 					'guides/commits',
+					'team/team-dashboard',
 				] },
 				{ label: 'Carry on and share', items: [
 					'guides/resume-a-session',
@@ -83,13 +84,18 @@ export default defineConfig({
 					'guides/share-a-session',
 					'guides/clone-a-session',
 					'guides/export-a-session',
-					'guides/delete-sessions',
 				] },
-				{ label: 'Team', items: [{ autogenerate: { directory: 'team' } }] },
+				{ label: 'Team', items: [
+					'team/set-up',
+					'team/how-sharing-works',
+					'team/ci',
+					'team/manage',
+				] },
 				{ label: 'Concepts', items: [{ autogenerate: { directory: 'concepts' } }] },
 				{ label: 'Reference', items: [{ autogenerate: { directory: 'reference' } }] },
 				{ label: 'Help', items: [
 					'guides/keep-it-healthy',
+					'guides/delete-sessions',
 					'help/troubleshooting',
 					'help/limitations',
 				] },
