@@ -8,17 +8,17 @@ sidebar:
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Usage shows a project's sessions in your browser, live while your agent works. It starts with the
-background service and listens only on your own machine. Your agents read the same sessions
-through their skill instead.
+Usage shows a project's sessions in your browser, live while your agent works: every session
+across Claude Code, Codex and Pi, each one as a chat or as a tree of steps, with tokens and cost.
+It starts from your sessions; [Commits](../commits/), its sibling, starts from your commits. Both
+run with the background service and listen only on your own machine.
 
 ```sh title="Terminal"
 wisdom view usage   # prints the address, http://127.0.0.1:7435 by default
 ```
 
-It starts the background service if it isn't running. For commits rather than sessions, the same
-service runs a second viewer, [Commits](../read-a-commit/#in-the-browser). `wisdom view` prints
-the address of every page there is:
+It starts the background service if it isn't running. `wisdom view` prints the address of every
+page there is:
 
 ```txt title="Output"
 Usage            http://127.0.0.1:7435
@@ -57,7 +57,7 @@ it up. Before 0.7.0, `wisdom view usage` was
 | Feature | What it does |
 | --- | --- |
 | Tokens and cost | Fresh input, cache read, cache write, output, reasoning and cache hit rate, per agent, model, session and request. Cost is what the agent reports. Codex reports none, so it's estimated at OpenAI's standard API prices and labelled as an estimate. Agents reading the ledger see only reported cost. |
-| Shares | Sessions you [imported](../share-a-session/#import), under **Shared with you**, by share ID. Teammates' sessions that team mode fetched aren't listed: read them through their commits in [Commits](../read-a-commit/#in-the-browser). |
+| Shares | Sessions you [imported](../share-a-session/#import), under **Shared with you**, by share ID. Teammates' sessions that team mode fetched aren't listed: read them through their commits in [Commits](../commits/). |
 | Continue a session | A command to copy that resumes the session from any terminal, still recording. |
 | Linked sessions | Handoffs from both ends, and a clone's copied turns as a collapsed **Cloned history** block. |
 | Repair | **Repair…** rewrites broken hooks or an old skill. It backs up every file first, in `.wisdom/backups/`, and can restore each backup. |

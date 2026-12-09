@@ -6,7 +6,7 @@ editUrl: false
 lastUpdated: false
 hero:
   title: The intent behind every change your coding agent makes
-  tagline: Wisdom records Claude Code, Codex and Pi sessions on your machine and links every file change to the request and the commands behind it. You read them in a dashboard; your agents read them through a skill.
+  tagline: Wisdom records Claude Code, Codex and Pi sessions on your machine and links every file change to the request and the commands behind it. You read them by session or by commit, in the terminal or your browser; your agents read them through a skill, and your team through your own git remote.
   actions:
     - text: Quick start
       link: /wisdom-docs/getting-started/quick-start/
@@ -202,12 +202,16 @@ Each part of the commit points to the step that wrote it. See
 
 - Prompts, replies, tool calls and file diffs, recorded as they happened. Nothing is summarized,
   and gaps in the recording are marked where they occur.
-- One way to read Claude Code, Codex and Pi sessions: for you in the terminal or in Usage,
-  for your agents through a skill.
+- One way to read Claude Code, Codex and Pi sessions: `glance` and `open` in the terminal,
+  [Usage](/wisdom-docs/guides/dashboard/) and [Commits](/wisdom-docs/guides/commits/) in your
+  browser, and a skill for your agents.
 - [Search](/wisdom-docs/guides/search-sessions/) across every session for where something was
   done or said, with `wisdom glance --search`.
-- From any commit back to the steps that made it, with `wisdom glance --commit` in the
-  terminal or `wisdom view commits` in your browser. See [Read a commit](/wisdom-docs/guides/read-a-commit/).
+- From any commit back to the steps that made it: `wisdom glance --commit` in the terminal, or
+  Commits in your browser, live as you commit. See [Read a commit](/wisdom-docs/guides/read-a-commit/).
+- [Team mode](/wisdom-docs/team/set-up/) when you want it: each push takes your commits'
+  records and sessions to your own git remote, [CI](/wisdom-docs/team/ci/) can check every pull
+  request, and the [team dashboard](/wisdom-docs/team/team-dashboard/) shows it all behind a GitHub sign-in.
 - Work that carries on: [hand it off](/wisdom-docs/guides/hand-off-work/) to another agent,
   [resume](/wisdom-docs/guides/resume-a-session/) it with the agent's own command, or
   [clone](/wisdom-docs/guides/clone-a-session/) it.

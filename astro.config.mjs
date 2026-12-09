@@ -30,13 +30,15 @@ export default defineConfig({
 			plugins: [
 				starlightLlmsTxt({
 					projectName: 'Wisdom',
-					description: 'Wisdom records Claude Code, Codex and Pi sessions on your own machine and lets people and agents read them with two commands, wisdom glance and wisdom open.',
+					description: 'Wisdom records Claude Code, Codex and Pi sessions on your own machine, links each commit to the steps that made it, and lets people and agents read them: in the terminal, in the browser, through a skill, and in team mode through your own git remote.',
 					details: [
 						'- Install: `npm install -g @wisdomlayer/wisdom` (Node.js 24 or newer; before 0.7.0 the package was `@oqura/wisdom`). Then run `wisdom connect` in a project and start the agent as usual.',
 						"- Recordings stay in the project's `.wisdom/` folder, unredacted. Nothing is uploaded and no model summarizes them.",
 						'- To read a recorded session, run `wisdom glance` to list sessions and `wisdom open <position> --capture <session>` to read one turn in full.',
 						'- To find the turns where something was done or said, across sessions, run `wisdom glance --search "words"` (0.7.0 and newer).',
 						'- To find which recorded step made each part of a git commit, run `wisdom glance --commit <commit>` (0.6.0 and newer).',
+						'- In the browser, `wisdom view` prints two local pages: Usage, which starts from sessions, and Commits, which starts from git. Both update live.',
+						"- Team mode (opt-in, per repository) sends each commit's record and sessions to your own git remote on `git push`; `wisdom team fetch` brings teammates' sessions, and `wisdom commits deploy` sets up the team dashboard.",
 					].join('\n'),
 				}),
 			],
@@ -70,7 +72,10 @@ export default defineConfig({
 					'guides/search-sessions',
 					'guides/read-a-commit',
 					'guides/agents-read-sessions',
+				] },
+				{ label: 'In your browser', items: [
 					'guides/dashboard',
+					'guides/commits',
 				] },
 				{ label: 'Carry on and share', items: [
 					'guides/resume-a-session',

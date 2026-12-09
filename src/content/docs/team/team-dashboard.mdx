@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
-The team dashboard is the [Commits viewer](../../guides/read-a-commit/#in-the-browser) for everyone, built
+The team dashboard is [Commits](../../guides/commits/) for everyone, built
 from what your git remote holds in [team mode](../set-up/): what landed on main and
 how (merge, squash or rebase), pull requests with their checks and linked issues, active
 branches, each commit with its pieces, its guide and its sessions, and a session's turns down to
@@ -57,13 +57,6 @@ The build reads the linked issues too, through GitHub's GraphQL API, so its job 
 `issues: read` ([the CI file](../ci/)); without it the build lists pull requests without issues,
 and its log says why. Only the team dashboard has the tab: `wisdom view commits` asks GitHub
 nothing.
-
-## The panel
-
-Sessions and their turns open in the panel on the right. Drag its left edge to make it wider or
-narrower, or press **Expand** to give it most of the screen for reading turns and their output;
-**Restore** brings it back, and a double-click on the edge resets it. Your browser remembers the
-width.
 
 ## Set it up
 
