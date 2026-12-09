@@ -57,7 +57,10 @@ wisdom handoff codex "the tests fail on CI"
 wisdom handoff 0f3c8a1e --source 01a1aca0
 ```
 
-Two sessions that start the same way are refused, never guessed between: use more of the ID.
+A short ID that fits several sessions is refused, never guessed between: Wisdom lists each one,
+newest first, and you give more of the ID. A [share](../share-a-session/#read-a-share) is named by
+its share ID. A teammate's session that team mode fetched for a commit can't be handed off from;
+ask its author to share it with you.
 
 The new session runs with your own login, so the project must be connected for that agent.
 If it isn't, the handoff starts nothing and says `Run: wisdom connect`. A new Codex session

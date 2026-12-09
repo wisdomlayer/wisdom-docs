@@ -17,8 +17,10 @@ wisdom open t2 --capture latest        # turn 2, whole
 ```
 
 Name a session by its full ID, by its first 8 or more characters, or as `latest` (the newest
-session with a turn). Every command finds `.wisdom/` from the folder you're in, like git
-finds `.git`.
+session with a turn). A short ID that fits several sessions is refused, with the list, so you
+can give more of it. A session shared with you is named by its
+[share ID](../share-a-session/#read-a-share). Every command finds `.wisdom/` from the folder you're
+in, like git finds `.git`.
 
 Not sure which session? [Search them all](../search-sessions/) with `wisdom glance --search`. To
 start from a commit instead, see [Read a commit](../read-a-commit/).
@@ -141,6 +143,8 @@ These labels say how much the record can tell you:
 | `pending` | The call has no result yet, and the session is still recording. |
 | `in worktree bp3 (branch x)` | The path is inside that [git worktree](../../concepts/forks-and-subagents/#git-worktrees). |
 | `cloned from …`, `continues …` | The session is [a clone](../clone-a-session/), or [took a handoff](../hand-off-work/). Earlier work is in the other session. |
+| `share 7f3a91c2 · session …` | A [share](../share-a-session/#read-a-share): a session imported by hand, read-only, named by its share ID. |
+| `fetched for a commit · …` | The team's copy of a teammate's session, [brought for a commit](../../team/how-sharing-works/#what-a-teammate-gets). Read-only, never cloned or handed off from. |
 | `ok` | The tool reported success. Not proof the code is right. |
 
 <Aside title="Long answers">

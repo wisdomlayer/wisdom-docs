@@ -9,7 +9,10 @@ Every command finds `.wisdom/` from the current folder upward, the way git finds
 Windows PowerShell with scripts blocked, type `wisdom.cmd`. Your own defaults for a project
 live in [`wisdom.yaml`](../files-and-config/#wisdomyaml); a flag always wins over it.
 
-`<session>` is a session ID, its first 8 or more characters, or `latest`.
+`<session>` is a session ID, its first 8 or more characters, or `latest`. A session shared with
+you is named by its [share ID](../../guides/share-a-session/#read-a-share), and a teammate's session
+that team fetch brought by its ID or `<recorder>/<session-id>`. A short ID that fits more than one
+is refused with a list to pick from.
 `<position>` is `t3` (a turn), `t3/c2` (a tool call), `a1` (a subagent), `a1/c2`, or `outside`.
 
 `wisdom` on its own prints where the project stands (connected agents, recording, team mode) and
@@ -72,7 +75,7 @@ hooks in each clone; any `wisdom` command puts a missing one back.
 | `wisdom team sync on\|off` | Whether `git fetch` and `git pull` also bring the team's commit links and records. |
 | `wisdom team push` | Send now what your next `git push` would send: your commit links, sessions and records. |
 | `wisdom team fetch` | Bring here, read-only, the records and links of the commits your branches reach and the sessions they name, and apply the deletion list. |
-| `wisdom team delete <session>` | Remove a pushed session for everyone. Your own recording is kept. |
+| `wisdom team delete <session>` | Remove a pushed session for everyone. Your own recording is kept, and so are shares teammates imported by hand. |
 | `wisdom team prune` | Remove pushed sessions older than `retentionDays`. |
 
 ## In CI
@@ -93,7 +96,8 @@ These need no recordings, only the repository. See [Check pull requests in CI](.
 | Command | What it does |
 | --- | --- |
 | `wisdom share <session>...` | Write one file for a teammate who has Wisdom, after a secret check. |
-| `wisdom import <file>` | Read a teammate's file here, read-only. |
+| `wisdom import <file>` | Read a teammate's file here, read-only, as a share with its own ID. |
+| `wisdom import --remove <share-id>` | Take out a share you imported. |
 | `wisdom export <session>` | Write a session as Markdown for anyone, no Wisdom needed, after a secret check. |
 
 ## Background service and other
@@ -134,6 +138,7 @@ These need no recordings, only the repository. See [Check pull requests in CI](.
 | `-- ARGUMENTS` | `handoff`, `ask` | Add the rest to the first prompt. Quoting the words works in every shell. |
 | `--out FILE` | `share`, `export` | Where to save. Default `.wisdom/shared-out/`. `export --out -` prints it. |
 | `--redact`, `--keep-secrets` | `share`, `export` | Redact or keep what the secret check finds, without asking. |
+| `--remove <share-id>` | `import` | Take out a share. A session ID works too, when only one share holds it. Never your own recording, or a session team fetch brought. |
 | `--model` | `guide` | Have a model write the guide. |
 | `--ignore "<session>: <reason>"` | `guide` | Leave a whole session out of the guide, which says so. Repeatable. |
 

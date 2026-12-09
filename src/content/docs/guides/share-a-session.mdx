@@ -13,12 +13,12 @@ and each one checks for secrets first. To share with every push instead, see
 [Set up team mode](../../team/set-up/).
 
 <Flow
-	label="wisdom share checks for secrets and writes one file; you send it; your teammate runs wisdom import and reads it read-only."
+	label="wisdom share checks for secrets and writes one file; you send it; your teammate runs wisdom import, which keeps it as a read-only share."
 	steps={[
 		{ title: 'wisdom share', note: 'secret check, then one file' },
 		{ title: 'You send it', note: 'chat, email, a drive' },
 		{ title: 'wisdom import', note: 'on your teammate\'s machine' },
-		{ title: 'Read-only copy', note: '<code>glance</code>, <code>open</code>, clone or hand off' },
+		{ title: 'A share', note: 'read-only: <code>glance</code>, <code>open</code>, clone or hand off' },
 	]}
 />
 
@@ -82,30 +82,67 @@ The check finds the shapes it knows and will miss others. Look through what you 
 wisdom import 0f3c8a1e-20261106-1402.wisdom-share
 ```
 
-Or drop the file into `.wisdom/shared/`, and the service imports it within a few seconds. A file it
-can't import is renamed `.rejected`, with the reason in `.wisdom/daemon.log`.
-It's kept as its own read-only copy, never mixed into your recordings, and listed under
-"shared with you":
+Each session in the file becomes a **share**: a read-only copy with an ID of its own, 8
+characters, kept in `.wisdom/shared/` and never mixed into your recordings. `wisdom import`
+prints each share's ID:
 
 ```txt title="Output" wrap
-shared with you · 1, read-only
-
-0f3c8a1e-…  claude-code  2026-11-06 10:00Z  3 turns  from shop-api, shared 2026-11-06 14:02Z
+Shared with you from shop-api, shared 2026-11-06 14:02Z, 1 share, each named by its share ID:
+  7f3a91c2  claude-code  3 turns, session 0f3c8a1e-…
+The sender redacted 2 values.
+Read-only, as recorded on the sender's machine. Read it with: wisdom glance 7f3a91c2 · remove it with: wisdom import --remove 7f3a91c2
 ```
 
-Importing the same file again changes nothing. A glance of it says where it came from, and what the
-sender redacted:
+You can also drop the file into `.wisdom/shared/`, and the service imports it within a few
+seconds. A file it can't import is renamed `.rejected`, with the reason in `.wisdom/daemon.log`.
+
+There's no duplicate check. A session shared with you twice is two shares, even when nothing
+changed in between; only the same file imported again is one. A session recorded in this
+project is never copied: its line says `recorded in this project, so your own recording is what
+reads show; not kept`.
+
+## Read a share
+
+Name it by its share ID. `wisdom glance` lists shares after your own sessions:
+
+```txt title="Output" wrap
+shared with you · 1 share, read-only, each named by its share ID
+
+7f3a91c2  claude-code  2026-11-06 10:00Z  3 turns  session 0f3c8a1e-…  from shop-api, shared 2026-11-06 14:02Z
+```
+
+A glance of it says where it came from, what the sender redacted, and how to remove it:
 
 ```txt title="Output" wrap
 session 0f3c8a1e-… · claude-code 2.1.318 · closed · version 24
 shared copy from shop-api, shared 2026-11-06 14:02Z · read-only, as recorded on the sender's machine
 redacted by sender ×2 · patches edited by redaction: notes.txt
+share 7f3a91c2 · session 0f3c8a1e-… · yours: clone or hand off from it; remove it with wisdom import --remove 7f3a91c2
 ```
 
-Read it like any session. You can't resume someone else's recording. To carry the work on,
+The share keeps the session ID its agent gave it, so the evidence is never rewritten. Read it
+like any session. You can't resume someone else's recording. To carry the work on,
 [clone it](../clone-a-session/), or start a new session that reads it:
-`wisdom handoff claude --source <id>`. If you also recorded that session yourself, reads show your own
-recording.
+`wisdom handoff claude --source 7f3a91c2`.
+
+The session ID works too. It opens your own recording if you have one, then the team's copy if
+[team mode](../../team/how-sharing-works/#what-a-teammate-gets) brought it, then the share. When
+several shares hold it, Wisdom lists them, each by its share ID, and opens none.
+
+## Remove a share
+
+```sh title="Terminal"
+wisdom import --remove 7f3a91c2
+```
+
+```txt title="Output" wrap
+Removed share 7f3a91c2 of session 0f3c8a1e-77b2-4c10-9a5e-2d81c6f04b3a.
+```
+
+The session ID works when only one share holds it. If the file held several sessions, only that
+one goes. `--remove` never takes out your own recording, or a session `wisdom team fetch`
+brought. The team's [deletion list](../../team/manage/#remove-a-session) doesn't remove a share
+either: `wisdom team fetch` says it stays, and how to remove it.
 
 <Aside>
 Checksums catch a damaged file, not a deliberately edited one. Treat what you read as the sender's

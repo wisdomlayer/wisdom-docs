@@ -49,6 +49,13 @@ Your agent keeps working in all of these. Wisdom never blocks it.
 | `Wisdom needs Node.js 24 or newer` | Update Node, then install Wisdom again under it. |
 | `… is not inside a Wisdom project` | Go into the project, or run `wisdom connect` there first. `--cwd DIR` names another folder. |
 | `No recorded session matches …` | Give the session's ID, or its first 8 characters or more. If two sessions start the same way, use more of it. `wisdom glance` lists them. |
+| `"…" matches 2 sessions; give more of the ID:` | The short ID fits more than one session: yours, a share or a teammate's. Use more of it, or one from the list. A teammate's session is also named by `<recorder>/<session-id>`. |
+| `… is the team's copy, fetched for a commit` | A session team fetch brought is read through its commit, never cloned or handed off from. Ask its author to [share it](../../guides/share-a-session/), and use the share. |
+| `No share matches …` | `wisdom import --remove` takes a share ID. `wisdom glance` lists your shares. |
+| `… is recorded in this project, not imported` | `--remove` takes out a share, never your own recording. To delete your own, see [Delete sessions](../../guides/delete-sessions/). |
+| `… stays: it came with wisdom team fetch for a commit` | The team's copies go when the team deletes the session or a newer version replaces it, not by hand. |
+| `"…~1": copy numbers are gone since Wisdom 0.8.1` | Name a shared session by its share ID. `wisdom glance` lists them. |
+| `Nothing new from …` after `wisdom import` | That file was imported before, or its sessions are recorded in this project, where your own recording is what reads show. Each line says which. |
 | `A shared session is read-only, so it cannot be resumed` | It's a teammate's recording. Start a new session that reads it, as the message shows, or [clone it](../../guides/clone-a-session/). |
 | `… this project is not connected, so it would not be recorded. Run: wisdom connect` | A handoff or clone runs with your own login, which only records in a connected project. Run `wisdom connect`, then try again. |
 | `Pi cannot be asked in the background` | `wisdom ask` needs Claude Code or Codex. Open the Pi session with `wisdom handoff` instead. |

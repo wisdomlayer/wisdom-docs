@@ -37,7 +37,7 @@ cache folder that can disappear, and recording stops with it.
 Run `wisdom` on its own in a project. It shows which agents are connected, whether recording is
 running, team mode when it's on, and what to run next. It changes nothing.
 
-![wisdom, run on its own in invoice-api: the WISDOM banner, "Your agents can forget. Wisdom remembers. v0.7.0", This project: connected · claude, codex, pi. Recording: running · 45 sessions. Next: wisdom glance (your sessions, newest first), wisdom view usage (the live page in your browser), wisdom handoff codex (carry this work on in another agent).](../../../assets/wisdom-welcome.svg)
+![wisdom, run on its own in invoice-api: the WISDOM banner, "Your agents can forget. Wisdom remembers. v0.8.1", This project: connected · claude, codex, pi. Recording: running · 45 sessions. Next: wisdom glance (your sessions, newest first), wisdom view usage (the live page in your browser), wisdom handoff codex (carry this work on in another agent).](../../../assets/wisdom-welcome.svg)
 
 In a terminal narrower than 52 columns, the banner becomes a one-line `◆ wisdom`. Colour appears
 only at a terminal; piped, or read by an agent, the same text is plain. `NO_COLOR=1` turns it off.
@@ -70,6 +70,18 @@ Version managers such as nvm keep global packages per Node version. If you switc
 Wisdom again under the new version, then run `wisdom connect` in each project to point its hooks
 at the new copy.
 </Aside>
+
+### Upgrading from 0.7.0
+
+Nothing you recorded changes. Two things are new:
+
+- **Sessions shared with you** are now [shares](../../guides/share-a-session/#read-a-share), each
+  named by a share ID of its own. `wisdom glance` lists them by it.
+- **With a team dashboard**, its new [Pull requests tab](../../team/team-dashboard/#pull-requests)
+  needs two updates. Until then the dashboard works as before, without the tab:
+  - **The CI file.** Run `wisdom commits deploy` again, or [edit it by hand](../../team/ci/#with-the-team-dashboard).
+  - **The sign-in app.** The same deploy, keeping the app, says where to give it read access to
+    pull requests, checks and issues, and the repository's owner approves that on GitHub.
 
 ### Upgrading from `@oqura/wisdom`
 

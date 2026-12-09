@@ -21,7 +21,7 @@ spool/<agent>/<session>/      events kept while the service was down
 clones/<new-id>.json          what a clone was copied from
 deleted.json                  hashes that keep deleted sessions out
 backups/<time>/               files a repair in Usage changed, as they were
-shared/                       sessions imported from teammates, read-only
+shared/                       teammates' sessions, read-only: your shares, and what team fetch brought
 shared-out/                   files written by share and export
 commits.json, commits.log     where Commits listens, and what its builds said
 commits/data/                 Commits' latest build of this machine, rebuilt live
@@ -32,7 +32,7 @@ trusted-commands.json         the team commands you allowed with wisdom team tru
 links-outbox.json             commit links still to be sent, while a retry is due
 jobs/                         a commit's record and guide job, while it runs
 jobs.log                      one line per commit job: guide writer, seconds, cost
-team-imports.json             teammates' sessions fetched by wisdom team fetch
+team-imports.json             which of shared/ team fetch brought for commits; the rest are shares
 harnesses/<agent>/home/       before 0.7.0 only: wisdom track's separate home and login
 harnesses/<agent>/<session-id>/
   native-session.jsonl        the agent's transcript, byte for byte
