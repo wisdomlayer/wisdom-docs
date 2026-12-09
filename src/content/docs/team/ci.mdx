@@ -18,10 +18,10 @@ workflow:
 ```yaml title=".github/workflows/wisdom.yml, its job"
 jobs:
   wisdom:
-    uses: wisdomlayer/wisdom/.github/workflows/wisdom.yml@v1
+    uses: wisdomlayer/wisdom/.github/workflows/wisdom.yml@v2
     with:
       main: "main"
-      wisdom-version: "0.7.0"
+      wisdom-version: "0.8.1"
       commits: true
       vercel-org-id: "team_..."
       vercel-project-id: "prj_..."
@@ -31,6 +31,17 @@ jobs:
 
 The reusable workflow installs `@wisdomlayer/wisdom` for 0.7.0 and newer, and `@oqura/wisdom` for a
 pinned 0.6.x, so a file that pins an older version keeps working.
+
+The file's `permissions` grant what the called jobs ask for, and no more: GitHub refuses to start
+a called job that asks for more than its caller grants. With the dashboard they include
+`issues: read`, for the issues each pull request is linked to on the
+[Pull requests tab](../team-dashboard/#pull-requests).
+
+<Aside title="Written by 0.7.0?">
+A file written by Wisdom 0.7.0 names `@v1` and lacks `issues: read`. It keeps working as it is,
+without the Pull requests tab. To get the tab, run `wisdom commits deploy` again, or change `@v1`
+to `@v2` and add `issues: read` under `permissions` yourself.
+</Aside>
 
 <Aside title="Written by 0.6.0 or earlier?">
 Wisdom's repository moved. If your file says `uses: Oqura-ai/wisdom/…`, change it to
@@ -55,7 +66,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm install -g @wisdomlayer/wisdom@0.7.0
+      - run: npm install -g @wisdomlayer/wisdom@0.8.1
       - run: wisdom team check --range origin/${{ github.base_ref }}..HEAD
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -87,7 +98,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm install -g @wisdomlayer/wisdom@0.7.0
+      - run: npm install -g @wisdomlayer/wisdom@0.8.1
       - run: wisdom team relink --range "${{ github.event.before }}..${{ github.sha }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

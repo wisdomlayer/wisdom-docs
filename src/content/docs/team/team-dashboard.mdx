@@ -9,17 +9,61 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 
 The team dashboard is the [Commits viewer](../../guides/read-a-commit/#in-the-browser) for everyone, built
 from what your git remote holds in [team mode](../set-up/): what landed on main and
-how (merge, squash or rebase), open pull requests and active branches, each commit with its
-pieces, its guide and its sessions, and a session's turns down to the chat view.
+how (merge, squash or rebase), pull requests with their checks and linked issues, active
+branches, each commit with its pieces, its guide and its sessions, and a session's turns down to
+the chat view.
 
 Every status is one the remote can prove: on each build, Wisdom checks each step against its
 session and each guide again.
 
-![Pull request #118, Round invoice totals once, in the team dashboard: maya squash-merged 2 commits, both explained by recorded steps. The new commit c37a8ab has no record of its own; a link from GitHub's pull request leads to the two commits it came from](/wisdom-docs/screenshots/commits-team-change.png)
+![Pull request #118, Round invoice totals once, in the team dashboard: maya squash-merged 2 commits, both explained by recorded steps, and it is linked to issue #117. The new commit c37a8ab has no record of its own; a link from GitHub's pull request leads to the two commits it came from](/wisdom-docs/screenshots/commits-team-change.png)
 
 Above, pull request #118 from the invoice-api example: GitHub squashed its two commits into a new
 one with no record of its own, so a link from the pull request leads back to the two originals
 and the session behind them.
+
+## Pull requests
+
+**Pull requests** lists the open ones and those closed in the last 30 days, most recently updated
+first, each with its checks and the issues it's linked to ("Closes #119", or linked by hand on
+GitHub).
+
+![The Pull requests tab in the team dashboard: one open pull request, #124 Cap discounts at 50% on feat/discount-cap, with 1 of 2 checks running and issue #120 linked, read live from GitHub as the signed-in reader](/wisdom-docs/screenshots/commits-pulls.png)
+
+The list, the checks and the issues are read live from GitHub; each pull request's commits,
+records and sessions come from the build. So a pull request opened a minute ago is there with its
+checks running, and says its records come with the next build.
+
+- **One with a page here** (open, with its branch in this repository, or merged into main) opens
+  to it, and its page shows the same checks and issues.
+- **One without** (closed without merging, from a fork, or newer than the build) shows what
+  GitHub says about it in the panel.
+- **Click an issue** to see every pull request linked to it.
+
+How often it asks GitHub:
+
+- **Behind the sign-in**, it asks as you, every 30 seconds while the tab or an open pull
+  request's page is showing. Your token never reaches the page: the sign-in function asks for
+  you, and sees only what GitHub shows you.
+- **A public dashboard** has no sign-in, so your browser asks GitHub itself, without a token, when
+  the tab first opens and when you press **Refresh**, never on a timer. GitHub allows 60 such
+  requests an hour and checks take two per pull request, so only the 8 most recently updated open
+  ones get them. Linked issues there are the build's: GitHub shows them only to a signed-in
+  reader.
+- **When GitHub can't be asked** (the sign-in app may not read pull requests yet, the hourly
+  limit is used up, GitHub is down), the tab shows what the build saw and says why.
+
+The build reads the linked issues too, through GitHub's GraphQL API, so its job needs
+`issues: read` ([the CI file](../ci/)); without it the build lists pull requests without issues,
+and its log says why. Only the team dashboard has the tab: `wisdom view commits` asks GitHub
+nothing.
+
+## The panel
+
+Sessions and their turns open in the panel on the right. Drag its left edge to make it wider or
+narrower, or press **Expand** to give it most of the screen for reading turns and their output;
+**Restore** brings it back, and a double-click on the edge resets it. Your browser remembers the
+width.
 
 ## Set it up
 
@@ -42,9 +86,14 @@ you say yes.
    use, so a company's dashboard needs **Vercel Pro**. Only whoever deploys needs a Vercel
    seat; everyone else signs in with GitHub.
 3. **The sign-in app.** A GitHub App you create from the terminal and install on this repository
-   only. It asks for **Metadata: read**, nothing else, and has no webhook. Its client ID and
-   secret, and a key for the sign-in cookies, go into the Vercel project's environment. Its private
-   key is never stored.
+   only. It asks only to read: **Metadata** (who you are, whether you can read the repository),
+   and **Pull requests, Checks, Commit statuses and Issues** for the Pull requests tab. It can
+   change nothing, and has no webhook. Its client ID and secret, and a key for the sign-in
+   cookies, go into the Vercel project's environment. Its private key is never stored.
+
+   An app made before the tab (Wisdom 0.7.0 and earlier) has Metadata only. Run deploy again and
+   keep it: it says where to add the four, and the repository's owner then approves them on the
+   installation. Until then the tab shows what the build saw.
 4. **The CI token.** A Vercel token you create, stored as the repository secret
    `WISDOM_VERCEL_TOKEN` (through `gh secret set` or GitHub's secrets page). Wisdom never sees it.
 5. **The CI file.** `.github/workflows/wisdom.yml`, which checks pull requests, links merges and
@@ -60,7 +109,9 @@ beside Usage and Commits on your machine.
 ## Who sees what
 
 - **Signing in** asks GitHub who you are and whether you can read the repository. Only a yes
-  opens the data. Your GitHub token stays in your own browser, in an encrypted cookie.
+  opens the data. The Pull requests tab then asks GitHub, as you, how the pull requests, their
+  checks and issues stand: read only, and only what GitHub would show you. Your GitHub token
+  stays in your own browser, in an encrypted cookie.
 - **Losing access** on GitHub locks you out within 10 minutes, and a sign-in lasts at most
   8 hours. When GitHub can't be asked, the dashboard shows nothing rather than guess.
 - **The data is never a public file.** It sits inside the sign-in function, and no address

@@ -62,6 +62,29 @@ can fetch what's pushed. To add your own scanner, set `check` in
 [`wisdom-team.yaml`](../../reference/files-and-config/#wisdom-teamyaml).
 </Aside>
 
+## What a teammate gets
+
+`wisdom team fetch` brings, read-only, the records and links of the commits your branches reach,
+and the teammates' sessions those records name. These sessions are the team's evidence for
+those commits:
+
+- **Read through their commits.** `wisdom glance --commit <commit>` and Commits open them.
+  `wisdom glance` doesn't list them one by one, only how many there are:
+
+  ```txt title="Output" wrap
+  fetched for commits · 3 teammates' sessions, not listed: read them through their commits (wisdom glance --commit <commit>, or wisdom view commits), or glance one by its ID
+  ```
+
+- **Known by who recorded them.** Each machine's data folder has a random recorder ID, and a
+  teammate's session is known by it as well as by its session ID. So two machines' sessions
+  under one ID never mix: each is the evidence only for its own recorder's commits. When a plain
+  ID would open another session, Wisdom names it `<recorder>/<session-id>`, and a plain ID that
+  fits both lists them.
+- **Never worked from.** They can't be cloned, handed off from or removed by hand. To carry one
+  on, ask its author to [share it](../../guides/share-a-session/) with you, and use the share.
+- **Kept current by the team.** A later fetch replaces one with its newer version, and removes it
+  when the team deletes the session. A share you imported by hand stays either way.
+
 ## When a commit gets a new sha
 
 Records are kept by commit, and an amend, a rebase or a squash merge on GitHub gives the work a

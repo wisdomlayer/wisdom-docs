@@ -42,11 +42,12 @@ agent, use a [handoff](../hand-off-work/). If you want to go on in the same sess
 
 ## Clone a shared session
 
-After [`wisdom share`](../share-a-session/) on their machine and `wisdom import` on yours, clone it:
+After [`wisdom share`](../share-a-session/) on their machine and `wisdom import` on yours, clone the
+share by the share ID `wisdom import` printed:
 
 ```sh title="Terminal"
 wisdom import 3f9c2a71-20261111-1402.wisdom-share
-wisdom clone 3f9c2a71
+wisdom clone 5b2e8c47
 ```
 
 ```txt title="Output" wrap
@@ -63,6 +64,10 @@ A clone copies the conversation, not your files. The agent will remember edits a
 compares each file the session changed with your disk and names the ones that differ, so tell the
 agent to read those again.
 </Aside>
+
+A teammate's session that [team mode](../../team/how-sharing-works/#what-a-teammate-gets) fetched for
+a commit can't be cloned: it's the team's evidence for that commit, and Wisdom says to ask its author
+to share it with you. Clone the share instead.
 
 Folder paths are rewritten to your project in the copy. Paths inside old tool output stay as they
 were. To match their files as well, check out the commit or branch they worked on first. You still

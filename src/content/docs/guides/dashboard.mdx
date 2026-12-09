@@ -57,7 +57,7 @@ it up. Before 0.7.0, `wisdom view usage` was
 | Feature | What it does |
 | --- | --- |
 | Tokens and cost | Fresh input, cache read, cache write, output, reasoning and cache hit rate, per agent, model, session and request. Cost is what the agent reports. Codex reports none, so it's estimated at OpenAI's standard API prices and labelled as an estimate. Agents reading the ledger see only reported cost. |
-| Shared sessions | The ones you [imported](../share-a-session/#import), or fetched from your team, under **Shared with you**. |
+| Shares | Sessions you [imported](../share-a-session/#import), under **Shared with you**, by share ID. Teammates' sessions that team mode fetched aren't listed: read them through their commits in [Commits](../read-a-commit/#in-the-browser). |
 | Continue a session | A command to copy that resumes the session from any terminal, still recording. |
 | Linked sessions | Handoffs from both ends, and a clone's copied turns as a collapsed **Cloned history** block. |
 | Repair | **Repair…** rewrites broken hooks or an old skill. It backs up every file first, in `.wisdom/backups/`, and can restore each backup. |

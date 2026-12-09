@@ -49,8 +49,15 @@ steps it may take, and any extra words come from `guides` in
 wisdom team delete 3f9c2a71
 ```
 
-This removes it from the remote and adds it to the team's deletion list, so no clone pushes
-it back. Teammates' copies go at their next `wisdom team fetch`. Your own recording is kept.
+Name it by its ID, its first 8 characters or more, or `<recorder>/<session-id>` when two machines
+recorded sessions under one ID. This removes it from the remote and adds it to the team's
+deletion list, so no clone pushes it back. Teammates' fetched copies go at their next
+`wisdom team fetch`. Your own recording is kept, and so is any share of it a teammate imported by
+hand. Their fetch says so:
+
+```txt title="Output" wrap
+The team deleted session 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90; your share 5b2e8c47 of it stays: wisdom import --remove 5b2e8c47
+```
 
 To remove old sessions as a habit, set `retentionDays` in `wisdom-team.yaml` and run
 `wisdom team prune`. It keeps any session a pushed commit still names, unless `keepReferenced` is
