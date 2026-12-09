@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
 
 [Read a session](../read-a-session/) starts from a session. This page goes the other way:
 start from a commit, and see which recorded step wrote each part of it.
@@ -41,64 +41,9 @@ what failed before it got there.
 wisdom view commits   # prints the address, http://127.0.0.1:7436 by default
 ```
 
-Commits is a page beside [Usage](../dashboard/) that starts from git rather than from a
-session: what landed on main, your other branches, each commit with how its record was found,
-its pieces, its guide and its sessions, and a session's turns down to the chat view.
-
-- **Only this machine.** Your branches, the commit records here, your recordings, and in team
-  mode the teammates' sessions `wisdom team fetch` brought. Nothing is fetched or compared with a
-  remote, and it needs neither team mode nor a remote.
-- **Live.** It checks every two seconds for new commits, branch moves and new recording, and
-  the open page updates in place as you or an agent commit, amend or rebase.
-- **Checked here, not trusted.** Each status is worked out again from your recordings: a step's
-  change must still be in its session, and a guide must pass its check. One of your own
-  sessions a record names that isn't here shows as *needs attention*.
-- **Not fetched isn't missing.** A teammate's session that `wisdom team fetch` hasn't brought yet
-  shows as *not fetched*, in grey. It never changes a status.
-
-<Tabs>
-	<TabItem label="Main">
-	What landed on main and how: a status for each change, and a canvas of how it got there
-	(merge, squash, direct).
-
-	![Commits on this machine for acme/invoice-api: on main, pull request #118 landed as a squash merge and #121 as a merge commit, both explained by recorded sessions; the commit that turned on team mode has no record](/wisdom-docs/screenshots/commits-main.png)
-	</TabItem>
-	<TabItem label="A commit and its session">
-	A commit from #118, the steps that made it, and that turn opened beside it: the request, the
-	edits, the test that failed and the run that passed.
-
-	![Commit 9a1b2e8, Round invoice totals once: its piece in src/totals.ts was made by steps t2/c1 and t2/c4 of session 3f9c2a7. Beside it, turn t2 is open: the request fix it and add a test, two edits, a failed test run, a passing one and the reply](/wisdom-docs/screenshots/commits-commit.png)
-	</TabItem>
-</Tabs>
-
-Shown with the invoice-api example from these docs, built by Wisdom's own Commits builder.
-
-The sidebar has Main, Branches, People and Sessions. Choose a commit to see its pieces, then a step to
-open its turn beside it.
-
-### What the statuses mean
-
-| Status | When you see it |
-| --- | --- |
-| **all good** | Each piece has a recorded step, and the evidence checks out. |
-| **look closer** | A piece was changed outside any recorded step, or seen by two sessions. |
-| **needs attention** | Evidence is missing or doesn't hold up. See below. |
-| **no record** | The commit has no record or link: made without Wisdom, or a merge, which carries no work of its own. |
-
-A status always comes with its reason. **Needs attention** means one of these:
-
-| Reason | What to do |
-| --- | --- |
-| One of your sessions isn't here | It was deleted, or recorded on another machine of yours. |
-| Its record isn't here | The commit names a record that is missing. Whoever made it runs `wisdom team push`. |
-| No guide, or the guide failed its check | Run `wisdom guide <commit>`. |
-| Tied by position only | A rebase merge paired two commits by their order, not by an identical change. Compare them yourself. |
-| A cited step changed | The session no longer holds that step as recorded, such as after a redaction. Read the step before relying on it. |
-
-No status judges the code. They say only how well the recording explains it.
-
-For the whole team, the same app runs from your git remote: see
-[Team dashboard](../../team/team-dashboard/).
+[Commits](../commits/) shows the same answers in your browser, live as you commit: what landed on
+main, your branches, each commit with its pieces, guide and sessions, and a status for each. For
+the whole team, the [team dashboard](../../team/team-dashboard/) runs it from your git remote.
 
 ## An example
 

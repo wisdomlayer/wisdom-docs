@@ -213,15 +213,21 @@ Rules:
    This shows the turn in the order it happened: each tool call with its full input and
    output, the reply, and every file change as a diff.
 
-4. ### Open Usage
+4. ### See it in your browser
 
    ```sh title="Terminal"
-   wisdom view usage
+   wisdom view
    ```
 
-   It prints an address, `http://127.0.0.1:7435` by default. Open it in your browser to see
-   the session update while your agent works. Once you commit, `wisdom view commits` opens the
-   same work from the git side. `wisdom view` prints both addresses.
+   ```txt title="Output"
+   Usage            http://127.0.0.1:7435
+   Commits (here)   http://127.0.0.1:7436
+   ```
+
+   Two pages, from the same record. [Usage](../../guides/dashboard/) starts from your sessions:
+   open it to see this one update while your agent works. [Commits](../../guides/commits/) starts
+   from git: once you commit, it shows the commit, the step that made each part of it, and the
+   session beside it.
 
    ![The Usage overview: every session across Claude Code, Codex and Pi, with tokens and the most-changed files](../../../assets/screenshots/overview.webp)
 
@@ -243,3 +249,4 @@ Rules:
 <LinkCard title="Read a commit" description="See which step made each part of a commit." href="../../guides/read-a-commit/" />
 <LinkCard title="Hand off work" description="Continue in another agent that reads this session first." href="../../guides/hand-off-work/" />
 <LinkCard title="Share a session" description="Send one to a teammate, after a secret check." href="../../guides/share-a-session/" />
+<LinkCard title="Set up team mode" description="Share the sessions behind every commit with your team, through your git remote." href="../../team/set-up/" />

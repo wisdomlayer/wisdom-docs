@@ -10,9 +10,10 @@ import { LinkCard } from '@astrojs/starlight/components';
 import Agents from '../../../components/Agents.astro';
 
 Wisdom records your coding agent's sessions on your own machine: what you asked, what the
-agent ran, which files it changed, and what it said it did. You read
-those sessions in the terminal or in Usage, a local viewer, and your agents read them through a
-skill, so the next agent starts from what actually happened.
+agent ran, which files it changed, and what it said it did. At each commit it records which step
+made each change. You read it by session or by commit, in the terminal or in your browser, and
+your agents read it through a skill, so the next agent starts from what actually happened. In
+[team mode](../../team/set-up/), your team reads it too, through your own git remote.
 
 It works with:
 
@@ -42,6 +43,18 @@ session back.
 A diff shows what changed. The session shows why, and it's gone once the terminal closes
 unless something records it.
 
+## Ways to read it
+
+Every reader works from the same record. Pick the one that fits the question.
+
+| Reader | Starts from | Open it with |
+| --- | --- | --- |
+| [The terminal](../../guides/read-a-session/) | A session, a [search](../../guides/search-sessions/) or a [commit](../../guides/read-a-commit/) | `wisdom glance` |
+| [Usage](../../guides/dashboard/) | Your sessions on this machine, live: chat and step views, tokens and cost | `wisdom view usage` |
+| [Commits](../../guides/commits/) | Your commits and branches on this machine, live: each commit's pieces, guide and sessions | `wisdom view commits` |
+| [Team dashboard](../../team/team-dashboard/) | The team's git remote: main, pull requests with their checks, branches and everyone's sessions, behind a GitHub sign-in | `wisdom view commits --team` |
+| [Your agents](../../guides/agents-read-sessions/) | Any question you ask them, through the skill `wisdom connect` installs | Ask Claude Code, Codex or Pi |
+
 ## How it works
 
 ![How Wisdom works: Claude Code and Codex send events through hooks, and Pi through an extension, to a local daemon on 127.0.0.1 that never blocks the agent. It saves them in the project's .wisdom folder: SQLite, diffs and transcript copies. At each commit, Wisdom keeps a record in your repository's .git that links each change to the step that made it. Usage and Commits in the browser, the CLI (glance, open, glance --commit) and the agent skill read it. In team mode, which is opt-in, git push sends records and sessions to your own git remote for teammates and CI.](../../../assets/how-it-works.svg)
@@ -62,7 +75,8 @@ More detail in [How it works](../../concepts/how-it-works/).
 
 <LinkCard title="Installation" description="Node.js 24 and one npm command." href="../installation/" />
 <LinkCard title="Quick start" description="Record your first session and read it back, in about five minutes." href="../quick-start/" />
-<LinkCard title="Record sessions" description="The two ways to record, and which one to pick." href="../../guides/record-sessions/" />
+<LinkCard title="Record sessions" description="How Wisdom records each agent with your own login." href="../../guides/record-sessions/" />
+<LinkCard title="Set up team mode" description="Share the sessions behind every commit, through the git remote you already push to." href="../../team/set-up/" />
 
 For coding agents, these docs are also published as plain text:
 [`llms.txt`](/wisdom-docs/llms.txt) is the index, and
