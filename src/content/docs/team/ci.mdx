@@ -21,7 +21,7 @@ jobs:
     uses: wisdomlayer/wisdom/.github/workflows/wisdom.yml@v2
     with:
       main: "main"
-      wisdom-version: "0.8.1"
+      wisdom-version: "0.10.0"
       commits: true
       vercel-org-id: "team_..."
       vercel-project-id: "prj_..."
@@ -66,7 +66,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm install -g @wisdomlayer/wisdom@0.8.1
+      - run: npm install -g @wisdomlayer/wisdom@0.10.0
       - run: wisdom team check --range origin/${{ github.base_ref }}..HEAD
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -98,7 +98,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm install -g @wisdomlayer/wisdom@0.8.1
+      - run: npm install -g @wisdomlayer/wisdom@0.10.0
       - run: wisdom team relink --range "${{ github.event.before }}..${{ github.sha }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
