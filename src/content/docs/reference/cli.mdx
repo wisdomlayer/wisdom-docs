@@ -46,7 +46,7 @@ To continue a session itself, use the agent's own resume: see
 | --- | --- |
 | `wisdom glance` | List recorded sessions, newest first. |
 | `wisdom glance <session>` | One session's shape and every turn. |
-| `wisdom open <position> --capture <session>` | One turn, tool call or subagent, whole. |
+| `wisdom open <position> --capture <session>` | One turn, tool call or subagent, whole, or with a [filter](../../guides/agents-read-sessions/#filters) you ask for. |
 | `wisdom glance --search <words>` | Turns across sessions that hold the words, best first. Repeat `--search` with other phrasings. |
 | `wisdom glance --file <path>` | Turns that changed that file, or a file in that folder, newest first. |
 | `wisdom glance --commit <commit>` | Which recorded steps made each piece of a commit (a hash, a branch or `HEAD`). |
@@ -71,7 +71,7 @@ hooks in each clone; any `wisdom` command puts a missing one back.
 
 | Command | What it does |
 | --- | --- |
-| `wisdom team trust` | Show the commands `wisdom-team.yaml` runs on this machine (`check`, `guides.command`), and allow them. |
+| `wisdom team trust` | Show the commands `wisdom-team.yaml` runs on this machine (`check`, `guides.command`) and the read filter files (`filters.files`, and your own in `.wisdom/filters/`), and allow them. |
 | `wisdom team sync on\|off` | Whether `git fetch` and `git pull` also bring the team's commit links and records. |
 | `wisdom team push` | Send now what your next `git push` would send: your commit links, sessions and records. |
 | `wisdom team fetch` | Bring here, read-only, the records and links of the commits your branches reach and the sessions they name, and apply the deletion list. |
@@ -121,7 +121,9 @@ These need no recordings, only the repository. See [Check pull requests in CI](.
 | `--since <YYYY-MM-DD>` | `glance` | With `--search` or `--file`: only turns from that day on, from local midnight. |
 | `--commit <commit>` | `glance` | Read a git commit instead of a session. |
 | `--from N` | `glance`, `open` | Continue a long answer from line `N`. |
-| `--at VERSION` | `glance`, `open` | Read at a fixed version. |
+| `--at VERSION` | `glance`, `open` | Read at a fixed version. The session list then holds only your sessions that existed at it. |
+| `--filter NAME` | `open` | Run a [read filter](../../guides/agents-read-sessions/#filters), such as `test-failures`: a test run without its passing lines. Repeatable, up to eight. |
+| `--raw` | `open` | Every item whole, even with filters the team switched on. Not together with `--filter`. |
 | `--json` | `doctor` | Print the checks as JSON. |
 | `--delete` | `disconnect` | Also delete this project's recordings, after a yes. |
 | `--local`, `--team` | `view commits` | Commits on this machine (the default), or the team's deployed one. |
