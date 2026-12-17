@@ -78,3 +78,7 @@ secrets redacted. Teammates and CI read them from there.
 Every record gets a version number, and every answer states the version it read. Pass it back
 with `--at` and you see exactly the same evidence, even while the session keeps recording.
 This is how a long answer can be read in pages without gaps or repeats.
+
+A list of sessions read at a version holds only this project's own sessions that existed then. Shares
+have versions of their own. Two things aren't records, so they always show as they are now: a
+session's status and end time, and a commit's guide.

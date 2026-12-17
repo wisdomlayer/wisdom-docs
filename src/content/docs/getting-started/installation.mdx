@@ -37,7 +37,7 @@ cache folder that can disappear, and recording stops with it.
 Run `wisdom` on its own in a project. It shows which agents are connected, whether recording is
 running, team mode when it's on, and what to run next. It changes nothing.
 
-![wisdom, run on its own in invoice-api: the WISDOM banner, "Your agents can forget. Wisdom remembers. v0.8.1", This project: connected · claude, codex, pi. Recording: running · 45 sessions. Next: wisdom glance (your sessions, newest first), wisdom view usage (the live page in your browser), wisdom handoff codex (carry this work on in another agent).](../../../assets/wisdom-welcome.svg)
+![wisdom, run on its own in invoice-api: the WISDOM banner, "Your agents can forget. Wisdom remembers. v0.10.0", This project: connected · claude, codex, pi. Recording: running · 45 sessions. Next: wisdom glance (your sessions, newest first), wisdom view usage (the live page in your browser), wisdom handoff codex (carry this work on in another agent).](../../../assets/wisdom-welcome.svg)
 
 In a terminal narrower than 52 columns, the banner becomes a one-line `◆ wisdom`. Colour appears
 only at a terminal; piped, or read by an agent, the same text is plain. `NO_COLOR=1` turns it off.
@@ -70,6 +70,19 @@ Version managers such as nvm keep global packages per Node version. If you switc
 Wisdom again under the new version, then run `wisdom connect` in each project to point its hooks
 at the new copy.
 </Aside>
+
+### Upgrading from 0.8.1
+
+Nothing you recorded changes, and there's nothing to convert. What's new is opt-in:
+[read filters](../../guides/agents-read-sessions/#filters), which leave the passing lines out of a
+test run an agent reads.
+
+- **On Windows**, stop the service in each project first, as above. npm can't replace files a running
+  service is using, and fails with `EBUSY`.
+- **In a team**, 0.8.1 and 0.10.0 work side by side: what a push sends has the same format. 0.8.1
+  ignores a `filters` section in `wisdom-team.yaml`, so filters don't run for a teammate still on it.
+- **In CI**, a file that pins 0.8.1 keeps working. [Change the pin](../../team/ci/) when your team
+  moves.
 
 ### Upgrading from 0.7.0
 

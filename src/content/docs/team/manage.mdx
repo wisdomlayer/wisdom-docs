@@ -1,6 +1,6 @@
 ---
 title: Manage team mode
-description: Allow the commands the team file runs, have a model write guides, remove a session, or leave team mode.
+description: Allow the commands and filters the team file runs, have a model write guides, remove a session, or leave team mode.
 sidebar:
   order: 4
 ---
@@ -21,6 +21,12 @@ It shows each command and asks. A command whose text changes is asked about agai
 allow it, an untrusted `check` keeps sessions home and an untrusted `guides.command` writes no
 guide, so CI flags the commit. Only the command's text is compared, not a script it runs:
 review changes to such scripts as you would the team file.
+
+It asks the same about the team's own [read filters](../../guides/agents-read-sessions/#filters), the
+files under `filters.files`, and yours in `.wisdom/filters/`. A filter file is allowed by its whole
+content, so any change to it is asked about again. Until you allow one, `wisdom open` reads
+without it and says it isn't trusted. `wisdom connect` and `wisdom doctor` name only
+commands, not filters.
 
 ## Have a model write guides
 

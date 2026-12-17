@@ -28,7 +28,8 @@ commits/data/                 Commits' latest build of this machine, rebuilt liv
 commits/shared/               Commits' copies of the teammates' sessions team fetch brought
 handoffs/<id>.txt, <id>.log   a background handoff's reply and log
 recorder.json                 a random ID that names your sessions in team mode
-trusted-commands.json         the team commands you allowed with wisdom team trust
+trusted-commands.json         the commands and filter files you allowed with wisdom team trust, as hashes
+filters/<name>.mjs            your own read filters, if you write any
 links-outbox.json             commit links still to be sent, while a retry is due
 jobs/                         a commit's record and guide job, while it runs
 jobs.log                      one line per commit job: guide writer, seconds, cost
@@ -125,6 +126,9 @@ keepReferenced: true
 | `guides.timeoutSeconds` | `150` | How long one guide may take, 30 to 300. |
 | `guides.extra` | none | The team's own words, added after the writer's rules, such as "Name the tests run." |
 | `guides.command` | Claude Code | Any other writer. It reads the prompt on stdin, prints the guide, and finds the model in `WISDOM_GUIDE_MODEL`. It gets the cited steps already opened and can't read further. Each person allows it with `wisdom team trust`. |
+| `filters.on` | none | [Read filters](../../guides/agents-read-sessions/#filters) run on every `wisdom open` in this repository, such as `[test-failures]`. `--raw` still shows every item whole. 0.10.0 and newer. |
+| `filters.files` | none | The team's own filter files, as `.mjs` or `.js` paths from the repository's top. One runs when `filters.on` or `--filter` names it, and each person allows it with `wisdom team trust`. 0.10.0 and newer. |
+| `store` | `git` | Where the team's sessions, records and links live. Leave it out: `git`, hidden refs on `remote`, is the only store Wisdom comes with. With any other name, nothing of Wisdom's reaches the team, and `wisdom doctor` says so; `git push` still sends your code. |
 | `commits` | none | Written by `wisdom commits deploy`: the [team dashboard](../../team/team-dashboard/)'s address, its Vercel project and its sign-in app. |
 
 A repository that still has only `wisdom-team.json` (from 0.6.0-beta.0) is in local mode, since
