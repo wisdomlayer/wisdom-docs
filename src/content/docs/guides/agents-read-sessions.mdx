@@ -81,6 +81,82 @@ wisdom open t3 --capture 3f9c2a71 --at 412 --from 301 | head -n 300
 
 `complete` at the end describes Wisdom's answer, not what the agent's shell showed of it.
 
+## Filters
+
+From 0.10.0, a filter can make one kind of item shorter for an agent to read. It's off unless you
+ask for it or your team switches it on, works only with `open`, and says what it left out, where
+it did. One is built in, `test-failures`: a test run without the lines that only say a test passed.
+
+```sh title="Terminal"
+# leave out passing tests
+wisdom open t3 --capture 0f3c8a1e --filter test-failures
+
+# every item whole, whatever is switched on
+wisdom open t3/c1 --capture 0f3c8a1e --raw
+```
+
+```txt title="Output" wrap
+t3 · session 0f3c8a1e · version 24 · 41,870 tokens
+filters  test-failures · open t3 --raw for every item whole
+…
+c1  Bash · failed · 4.1 s
+    filtered by test-failures: 212 passing test lines · open t3/c1 --raw for all
+    input     {"command":"npm test"}
+```
+
+It knows how node:test, TAP, Jest, Vitest, Mocha and pytest report a pass. Failures, stack traces,
+the summary and any line it doesn't know stay. A run under 20 lines, or one it would shorten by
+less than 200 characters, is left alone. How much it saves in a real review, and whether agents
+answer as well with it, isn't measured yet.
+
+The skill tells agents about `--filter test-failures`, and to use `--raw` when the part left out could
+matter. The recording itself is never changed.
+
+To run a filter on every `open` in a repository, for the whole team, name it in
+[`wisdom-team.yaml`](../../reference/files-and-config/#wisdom-teamyaml):
+
+```yaml title="wisdom-team.yaml"
+filters:
+  on: [test-failures]
+```
+
+### Write your own
+
+A filter is one `.mjs` file that imports nothing but `node:` modules. Put yours in
+`.wisdom/filters/`; a team lists its own under `filters.files` in `wisdom-team.yaml`. This one leaves
+out a lockfile's diff:
+
+```js title=".wisdom/filters/lockfile.mjs"
+export default {
+  name: 'lockfile', // the same as the file's name
+  applies: item =>
+    item.kind === 'change' && item.patch
+    && item.path?.endsWith('package-lock.json'),
+  filter(item) {
+    const lines = item.patch.text.split('\n').length;
+    return {
+      item: { ...item, patch: { ...item.patch, text: '(left out)' } },
+      left: `${lines} lines of lockfile diff`,
+    };
+  },
+};
+```
+
+```sh title="Terminal"
+wisdom team trust        # read the file first; works in local mode too
+wisdom open t2 --capture latest --filter lockfile
+```
+
+- **`filter` returns** the item to show and, in `left`, what was left out, in words. An empty `left`
+  means nothing was, and the item is shown as it was.
+- **It can change only the text of an item**: a reply's or thinking's `text`, a call's `input` and
+  `output`, a change's `patch`. Each is an object with the text in its own `text` field. A
+  change's `+` and `−` counts are then those of the text you return.
+- **It runs only after `wisdom team trust`**, which allows that exact content on your machine. Change
+  the file, and it stops running until you allow it again.
+- **When one can't run or fails**, the answer says so and goes on without it. Two filters with the
+  same name both stay off.
+
 ## In a sandbox
 
 A sandbox can let an agent read through a running service but not start a stopped one (Codex's on
@@ -96,7 +172,8 @@ in through that agent's own skill mechanism. It only needs a shell in the projec
 
 Most agents don't need it. It's for an agent without a shell, or if you'd rather give a tool
 than a command. One read-only tool, `ledger`, returns the same text as the CLI. It takes
-`glance`, `open`, `capture`, `commit`, `search`, `file`, `since`, `from` and `at`. It can't start an
+`glance`, `open`, `capture`, `commit`, `search`, `file`, `since`, `from` and `at`, and with
+`open` also `filter` (a list, such as `["test-failures"]`) and `raw`. It can't start an
 agent or edit code. Since 0.7.0 Wisdom adds it to no session itself. Add it as below, and every
 session of that agent has it, resumed ones too.
 Starting it can start the background service.

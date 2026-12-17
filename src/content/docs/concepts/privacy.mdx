@@ -49,7 +49,9 @@ Outside team mode, commit records stay in your own `.git`: a normal `git push` n
 them. `git push --mirror` sends every ref, so it sends them too.
 
 In team mode, `check` and `guides.command` in the team file are commands that run on your
-machine. They run only after you allow them with `wisdom team trust`, and again after any change.
+machine. In any mode, a [read filter](../../guides/agents-read-sessions/#write-your-own) that isn't
+built in is code that runs there too. Each runs only after you allow it with `wisdom team trust`,
+and again after any change.
 
 ## Commit guides
 
