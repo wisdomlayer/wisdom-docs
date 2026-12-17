@@ -47,6 +47,7 @@ Your agent keeps working in all of these. Wisdom never blocks it.
 | You see | What to do |
 | --- | --- |
 | `Wisdom needs Node.js 24 or newer` | Update Node, then install Wisdom again under it. |
+| npm fails with `EBUSY` on Windows | A running service is using the files. Run `wisdom daemon stop` in each project, then install again. |
 | `… is not inside a Wisdom project` | Go into the project, or run `wisdom connect` there first. `--cwd DIR` names another folder. |
 | `No recorded session matches …` | Give the session's ID, or its first 8 characters or more. If two sessions start the same way, use more of it. `wisdom glance` lists them. |
 | `"…" matches 2 sessions; give more of the ID:` | The short ID fits more than one session: yours, a share or a teammate's. Use more of it, or one from the list. A teammate's session is also named by `<recorder>/<session-id>`. |
@@ -84,6 +85,9 @@ Your agent keeps working in all of these. Wisdom never blocks it.
 | It doesn't know the commands | Run `wisdom connect` again to refresh the skill, then restart the agent. |
 | It reads its own session | Inside a recorded session `latest` can be the agent itself. Name the session's ID. |
 | Its output is cut | The agent's shell cuts long output. Ask it to [read in pages](../../guides/agents-read-sessions/#long-answers-through-a-shell). |
+| `No filter is named …` | Check the name after `--filter`. `test-failures` is built in; your own is named after its file in `.wisdom/filters/`. |
+| `filter … did not run: … is not trusted` | Read that file, then run `wisdom team trust` in a terminal. A filter that changed is asked about again. Until then Wisdom reads without it. |
+| `filter … failed: …; showing it whole` | The filter has a mistake; the line names it. Nothing was left out of that item. |
 | It can't start the service | A sandbox can block that. Run `wisdom daemon start` yourself, outside it. |
 
 ## Team mode
@@ -91,6 +95,7 @@ Your agent keeps working in all of these. Wisdom never blocks it.
 | You see | What to do |
 | --- | --- |
 | `not trusted yet` | Read the team file's commands, then `wisdom team trust`. |
+| `wisdom-team.yaml names store: …` | That store isn't part of Wisdom, so nothing of Wisdom's was sent. A `git push` still sends your code. Take the `store` line out of `wisdom-team.yaml` to use your git remote. |
 | `held back …; it is tried again at each push` | The team's `check` refused that session, or couldn't run here. |
 | `agent work without a guide` in CI | The commit has no guide; the reason follows. `wisdom guide <commit>`, then push. |
 | `session … is not on origin` in CI | Whoever made the commit runs `wisdom team push`. |
