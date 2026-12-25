@@ -1,21 +1,27 @@
 ---
 title: Set up team mode
-description: Let teammates read the sessions behind each other's commits, through the git remote you already push to.
+description: Share the sessions behind every commit with your team, through the git remote you already push to.
 sidebar:
   order: 1
 ---
 
 import { LinkCard, Steps } from '@astrojs/starlight/components';
+import Diagram from '../../../components/Diagram.astro';
 
-[Share a session](../../guides/share-a-session/) sends one file by hand. Team mode does it
-with every push: each commit's [record and guide](../../guides/read-a-commit/), and the sessions
-behind it, go to your own git remote as hidden refs. A teammate fetches them and reads your commit
-the way you do. Nothing goes to Wisdom.
+In team mode, everyone can read the intent behind everyone's commits. Each `git push` also takes the
+sessions behind your commits to your own git remote, as hidden refs. A teammate fetches them and reads
+your commit the way you do. Nothing goes to us.
 
-It's opt-in. A repository is in team mode while it has a committed `wisdom-team.yaml`;
-without one, Wisdom changes no commit message and pushes nothing.
+It's opt-in, one repository at a time. A repository is in team mode while it has a committed
+`wisdom-team.yaml`. Without one, Wisdom pushes nothing.
 
-![Maya works with Claude Code, Sam with Codex and Lee with Pi. Each pushes to the same git remote, origin, as usual. Beside the branches, under refs/wisdom/ and the repository's ID, it keeps a record for each commit and every teammate's sessions. Anyone on the team runs wisdom team fetch and reads any commit with wisdom glance --commit, and CI checks every pull request with wisdom team check.](../../../assets/team-one-repo.svg)
+:::caution[Anyone who can read the repository can read these sessions]
+Secrets it recognises are redacted before each push, but the check can miss some. Use team mode in a
+private repository, unless you mean to publish them. For sessions that stay private until you share them,
+see [Wisdom Enterprise](../../enterprise/).
+:::
+
+<Diagram name="team-one-repo" label="Mina works with Codex, Karan with Claude Code and Arjun with Pi. Each runs git push to the same git remote, origin. It holds your branches as always, and beside them, as hidden refs, a record for each commit and the sessions behind it. A teammate runs wisdom team fetch and reads any commit with wisdom glance --commit. CI checks every pull request with wisdom team check." />
 
 ## Set it up
 
@@ -31,12 +37,12 @@ without one, Wisdom changes no commit message and pushes nothing.
      1. No, just me: nothing leaves this machine (recommended)
      2. Yes, I maintain this repo: writes wisdom-team.yaml, which turns team mode on for everyone once committed
      Pick 1-2, or Enter for 1: 2
-   Wrote /home/maya/invoice-api/wisdom-team.yaml (repo ID 5d0c3c1e-8a5b-4b8e-9d0e-2f1c7a3b9e11). Commit it to turn team mode on for everyone; remove it to go back to local mode.
+   Wrote /home/karan/billing/wisdom-team.yaml (repo ID 3c1f8a52-6d0e-4b7a-9e21-5f0c7ad4b913). Commit it to turn team mode on for everyone; remove it to go back to local mode.
    ! Team mode: the sessions behind every commit are pushed with it, and anyone who can read the repo can read them.
    ? Set up the team's Commits dashboard on Vercel now? A company needs Vercel Pro. Later: wisdom commits deploy (y/N, recommended: no) n
    ? Add a CI check that keeps records linked after merges? It writes .github/workflows/wisdom-relink.yml (Y/n, recommended: yes) y
-   Wrote /home/maya/invoice-api/.github/workflows/wisdom-relink.yml. Commit it with wisdom-team.yaml.
-   Wisdom's git hooks are in /home/maya/invoice-api/.git/hooks.
+   Wrote /home/karan/billing/.github/workflows/wisdom-relink.yml. Commit it with wisdom-team.yaml.
+   Wisdom's git hooks are in /home/karan/billing/.git/hooks.
    ? Bring teammates' records when you git pull? Their sessions come with wisdom team fetch (Y/n, recommended: yes) y
    git pull now brings teammates' records too (two lines in remote.origin.fetch). Undo: wisdom team sync off
    ```
@@ -68,7 +74,7 @@ without one, Wisdom changes no commit message and pushes nothing.
 
    ```txt title="Output" wrap
    ! This repo is in team mode: the sessions behind your commits are pushed with them, and anyone who can read the repo can read them.
-   Wisdom's git hooks are in /home/maya/invoice-api/.git/hooks.
+   Wisdom's git hooks are in /home/karan/billing/.git/hooks.
    ? Bring teammates' records when you git pull? Their sessions come with wisdom team fetch (Y/n, recommended: yes)
    ```
 
@@ -99,16 +105,16 @@ without one, Wisdom changes no commit message and pushes nothing.
    ```sh title="Terminal"
    git pull
    wisdom team fetch
-   wisdom glance --commit a4c91e2
+   wisdom glance --commit 9c983e2
    ```
 
    ```txt title="Output" wrap
-   1 teammate session updated, 0 removed by the team's deletion list, 3 commit records here.
+   1 teammate session updated, 0 removed by the team's deletion list, 1 commit records here.
    ```
 
-   The fetch brings what your own branches reach, so to review a pull request, check out its
-   branch first. Their sessions are read-only copies here. Open the steps a commit names with
-   `wisdom open t2/c1 --capture <session>`, as with your own, or see the same in your browser
+   The fetch brings what your own branches reach, so check out a pull request's branch before you
+   review it. Teammates' sessions are read-only copies here. Open the steps a commit names with
+   `wisdom open t2/c2 --capture <session>`, as with your own, or see the same in your browser
    with [Commits](../../guides/commits/) (`wisdom view commits`). For everyone at once, without a
    fetch, there's the [team dashboard](../team-dashboard/).
 

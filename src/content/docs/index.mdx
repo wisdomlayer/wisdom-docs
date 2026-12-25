@@ -1,220 +1,90 @@
 ---
-title: Documentation
-description: Record what your coding agent was asked, did and changed, and read it back later, as a person or as an agent.
+title: Wisdom documentation
+description: Keep the intent behind your code. Record your agent sessions, connect every commit to the requests behind it, and look up why the code is the way it is.
 template: splash
 editUrl: false
 lastUpdated: false
 hero:
-  title: The intent behind every change your coding agent makes
-  tagline: Wisdom records Claude Code, Codex and Pi sessions on your machine and links every file change to the request and the commands behind it. You read them by session or by commit, in the terminal or your browser; your agents read them through a skill, and your team through your own git remote.
+  title: Keep the intent behind your code
+  tagline: Wisdom records your Claude Code, Codex and Pi sessions and connects every commit to the requests behind it. When someone asks why, you or your agent can look it up.
   actions:
     - text: Quick start
       link: /wisdom-docs/getting-started/quick-start/
       icon: right-arrow
-    - text: GitHub
-      link: https://github.com/wisdomlayer/wisdom
-      icon: github
+    - text: What is Wisdom?
+      link: /wisdom-docs/getting-started/introduction/
       variant: minimal
 ---
 
-import { TabItem, Tabs } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
 
-## Record your first session
+## Set it up once
 
-```sh frame="terminal" title="Install and connect"
+```sh title="Terminal"
 npm install -g @wisdomlayer/wisdom
 cd your-project
 wisdom connect
-claude          # or codex, or pi: use it as usual
 ```
 
-Then read what happened: the session at a glance, then any turn in full. Or search every session
-for where something was done, or start from the commit it made. Below is an example session,
-written to show the format.
+Then use your agents as you always do. Recordings stay on your machine.
+
+## Ask why, weeks later
+
+Karan asked for overdue accounts to be locked, then changed the plan. The code only shows that
+nothing locks them. The session says why, in turn 2. A turn is one request and everything the agent
+did for it.
 
 <Tabs syncKey="read">
-	<TabItem label="glance">
+	<TabItem label="Search every session">
 
-```txt frame="terminal" title="~/invoice-api" wrap
-❯ wisdom glance latest
-session 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 · claude-code 2.1.319 · closed (idle) · version 412
-resume with: claude --resume 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 (in /home/maya/invoice-api)
-workspace /home/maya/invoice-api
-started 2026-11-11 09:12Z · ended 2026-11-11 09:41Z
-3 turns · 12 tool calls · 1 failed · 3 changes · 0 subagents · 412,906 tokens · $1.8420 reported
-
-t1  in        totals are off by a cent on some invoices, find out why
-    out       Each line item is rounded before the sum, so cents drift on long invoices.
-    6 tool calls · no changes
-
-t2  in        fix it and add a test
-    out       Totals now round once, after the sum. A new test covers a 40-line invoice.
-    5 tool calls · 1 failed · changed src/totals.ts, test/totals.test.ts
-
-t3  in        commit it
-    out       Committed as a4c91e2 "fix: round invoice totals once".
-    1 tool call · no changes
-
-complete · 17 lines
+```txt frame="terminal" title="~/billing" wrap
+❯ wisdom glance --search "lock account"
+t2 in e084c001  claude-code  2026-12-24 05:40Z · 4 tool calls · 1 failed · changed src/overdue.ts, test/overdue.test.ts
+    in        take the lock out. northwind pays 3 weeks late every single month and they're our biggest customer
+    match     reply: The lock is gone for every customer, and so are the lines about it in the emails. Nothing in the job touches accounts now…
 ```
 
 	</TabItem>
-	<TabItem label="open t2">
+	<TabItem label="Start from a commit">
 
-```txt frame="terminal" title="~/invoice-api" wrap
-❯ wisdom open t2 --capture latest
-t2 · session 3f9c2a71 · version 412 · 168,204 tokens
-in        fix it and add a test
+```txt frame="terminal" title="~/billing" wrap
+❯ wisdom glance --commit 9c983e2
+commit 9c983e2e2552 · Email customers about overdue invoices every morning · committed 2026-12-24 05:41Z · version 244
+parent 72180fa05c41 · 2 files · 2 pieces: 2 from recorded steps
 
-thinking  redacted (it happened; its text was not recorded)
-c1  Edit src/totals.ts · ok · 12 ms · → p1
-    input and output repeat p1 · open t2/c1 to read them
-c2  Write test/totals.test.ts · ok · 9 ms · → p2
-    input and output repeat p2 · open t2/c2 to read them
-c3  Bash · failed · 1.8 s
-    input     {"command":"npm test -- totals"}
-    output
-        Exit code 1
-        ✖ rounds a 40-line invoice once (2.1 ms)
-          expected 1204.37, received 1204.3656
-c4  Edit src/totals.ts · ok · 10 ms · → p3
-    input and output repeat p3 · open t2/c4 to read them
-c5  Bash · ok · 1.6 s
-    input     {"command":"npm test -- totals"}
-    output
-        {
-          "stdout": "✔ rounds a 40-line invoice once (1.9 ms)",
-          "stderr": "",
-          "interrupted": false,
-          "isImage": false,
-          "noOutputExpected": false
-        }
-reply     Totals now round once, after the sum. A new test covers a 40-line invoice.
-
-p1  src/totals.ts · modify · +1 −1 · observed during c1
-    --- src/totals.ts
-    +++ src/totals.ts
-    @@ -6,5 +6,5 @@
-     // Prices are in the invoice's currency.
-
-     export function invoiceTotal(lines: Line[]): number {
-    -  return lines.reduce((sum, l) => sum + round(l.qty * l.price), 0);
-    +  return lines.reduce((sum, l) => sum + l.qty * l.price, 0);
-     }
-p2  test/totals.test.ts · create · +8 −0 · observed during c2
-    --- /dev/null
-    +++ test/totals.test.ts
-    @@ -0,0 +1,8 @@
-    +import assert from 'node:assert/strict';
-    +import test from 'node:test';
-    +import { invoiceTotal } from '../src/totals.js';
-    +
-    +test('rounds a 40-line invoice once', () => {
-    +  const lines = Array.from({ length: 40 }, () => ({ qty: 3, price: 10.03638 }));
-    +  assert.equal(invoiceTotal(lines), 1204.37);
-    +});
-p3  src/totals.ts · modify · +2 −1 · observed during c4
-    --- src/totals.ts
-    +++ src/totals.ts
-    @@ -6,5 +6,6 @@
-     // Prices are in the invoice's currency.
-
-     export function invoiceTotal(lines: Line[]): number {
-    -  return lines.reduce((sum, l) => sum + l.qty * l.price, 0);
-    +  const raw = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
-    +  return round(raw);
-     }
-
-complete · 61 lines
+src/overdue.ts · create · +41 −0
+    @@ -0,0 +1,41 @@  t1/c6, t2/c2 in session e084c001
+test/overdue.test.ts · create · +65 −0
+    @@ -0,0 +1,65 @@  t1/c7, t2/c3 in session e084c001
 ```
 
 	</TabItem>
-	<TabItem label="glance --search">
+	<TabItem label="Ask your agent">
 
-```txt frame="terminal" title="~/invoice-api" wrap
-❯ wisdom glance --search "round once"
-search · "round once" · 2 turns with all the words, 1 with some, best first · version 412
-To read one, open its position, such as {"capture":"3f9c2a71","open":"t2"}. A result says where the words are, not that it answers the question.
-
-t2 in 3f9c2a71  claude-code  2026-11-11 09:20Z · 5 tool calls · 1 failed · changed src/totals.ts, test/totals.test.ts
-    in        fix it and add a test
-    match     reply: Totals now round once, after the sum. A new test covers a 40-line invoice.
-
-t3 in 3f9c2a71  claude-code  2026-11-11 09:39Z · 1 tool call · no changes
-    in        commit it
-    match     reply: Committed as a4c91e2 "fix: round invoice totals once".
-
-t1 in 3f9c2a71  claude-code  2026-11-11 09:12Z · 6 tool calls · no changes
-    in        totals are off by a cent on some invoices, find out why
-    match     reply (some of the words): Each line item is rounded before the sum, so cents drift on long invoices.
-
-
-complete · 15 lines
+```txt title="Prompt" wrap
+Why don't we lock accounts that pay late?
 ```
 
-Search reads every session in the project, so a question weeks later starts here. See
-[Search sessions](/wisdom-docs/guides/search-sessions/).
-
-	</TabItem>
-	<TabItem label="glance --commit">
-
-```txt frame="terminal" title="~/invoice-api" wrap
-❯ wisdom glance --commit a4c91e2
-commit a4c91e2b7f30 · fix: round invoice totals once · committed 2026-11-11 09:40Z · version 412
-parent 7d2e9b1c04aa · 3 files · 3 pieces: 2 from recorded steps, 1 not recorded
-record kept when the commit was made, 2026-11-11 09:40Z
-the commit's own diff: git show a4c91e2b7f30
-
-README.md · modify · +1 −0 · not recorded
-src/totals.ts · modify · +2 −1
-    @@ -9,1 +9,2 @@  t2/c1, t2/c4 in session 3f9c2a71
-test/totals.test.ts · create · +8 −0
-    @@ -0,0 +1,8 @@  t2/c2 in session 3f9c2a71
-
-sessions
-    3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90  claude-code  t2/c1, t2/c2, t2/c4 · last point t3
-    Everything before a last point is this commit's history: start there and read back.
-
-To read a step, open its position in its session, such as {"capture":"3f9c2a71","open":"t2/c1"}.
-
-guide · plain, built from the record now, no model · derived, not evidence · not stored; a model guide on request: wisdom guide a4c91e2b7f30 --model
-    ## Summary
-    fix: round invoice totals once. Written by Wisdom from the commit's record, without a model: the sessions behind it, each with its last point, the last turn begun when the commit was made. It does not say why: everything before a last point is the history to read.
-
-    ## Sessions
-    - session 3f9c2a71 · claude-code · last point t3
-      Start at [t3 3f9c2a71] and read back.
-    - not recorded · 1 piece in README.md
-      No recording explains this.
-
-complete · 26 lines
-```
-
-Each part of the commit points to the step that wrote it, and each session to where to start
-reading. See [Read a commit](/wisdom-docs/guides/read-a-commit/).
+Every connected agent gets a skill that teaches it to search the record, open the turn and answer
+from it. Codex can read what Claude Code did, and the other way round.
 
 	</TabItem>
 </Tabs>
 
-## What you get
+## Two ways to run it
 
-- Prompts, replies, tool calls and file diffs, recorded as they happened. Nothing is summarized,
-  and gaps in the recording are marked where they occur.
-- One way to read Claude Code, Codex and Pi sessions: `glance` and `open` in the terminal,
-  [Usage](/wisdom-docs/guides/dashboard/) and [Commits](/wisdom-docs/guides/commits/) in your
-  browser, and a skill for your agents.
-- [Search](/wisdom-docs/guides/search-sessions/) across every session for where something was
-  done or said, with `wisdom glance --search`.
-- From any commit back to the steps that made it: `wisdom glance --commit` in the terminal, or
-  Commits in your browser, live as you commit. See [Read a commit](/wisdom-docs/guides/read-a-commit/).
-- [Team mode](/wisdom-docs/team/set-up/) when you want it: each push takes your commits'
-  records and sessions to your own git remote, [CI](/wisdom-docs/team/ci/) can check every pull
-  request, and the [team dashboard](/wisdom-docs/team/team-dashboard/) shows it all behind a GitHub sign-in.
-- Work that carries on: [hand it off](/wisdom-docs/guides/hand-off-work/) to another agent,
-  [resume](/wisdom-docs/guides/resume-a-session/) it with the agent's own command, or
-  [clone](/wisdom-docs/guides/clone-a-session/) it.
-- Hooks that never block your agent. If the background service is down, events wait on disk.
-- Everything stays in the project's `.wisdom/` folder until you choose to share it.
+<CardGrid>
+	<LinkCard title="Open source" description="Record, search and read on your own machine. Share with your team through the git remote you already push to." href="/wisdom-docs/getting-started/introduction/" />
+	<LinkCard title="Enterprise" description="Your team's sessions, pull request intents and decisions in one place, on a server you run." href="/wisdom-docs/enterprise/" />
+</CardGrid>
 
-Start with the [quick start](/wisdom-docs/getting-started/quick-start/), or read
-[how it works](/wisdom-docs/concepts/how-it-works/).
+## Find your way
+
+<CardGrid>
+	<LinkCard title="Find out why" description="From a line of code to the request behind it." href="/wisdom-docs/guides/find-out-why/" />
+	<LinkCard title="Let agents read sessions" description="The skill they get, and what to ask." href="/wisdom-docs/guides/agents-read-sessions/" />
+	<LinkCard title="Hand off work" description="Continue in another agent that reads the first session." href="/wisdom-docs/guides/hand-off-work/" />
+	<LinkCard title="Set up team mode" description="Share the sessions behind every commit, through git." href="/wisdom-docs/team/set-up/" />
+	<LinkCard title="Privacy" description="Where recordings live, and the only ways they leave." href="/wisdom-docs/concepts/privacy/" />
+	<LinkCard title="Command reference" description="Every command and option." href="/wisdom-docs/reference/cli/" />
+</CardGrid>

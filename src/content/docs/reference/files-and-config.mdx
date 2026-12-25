@@ -11,30 +11,30 @@ them.
 ## The `.wisdom/` folder
 
 ```txt title=".wisdom/"
-wisdom.json                   marks the project; written by wisdom connect
-daemon.json, daemon.lock      the running service: port, process ID, token
-connected.json                the agents wisdom connect connected, and since when
-disconnected.json             left by wisdom disconnect: keeps the git hooks out
+wisdom.json                   marks the project, from wisdom connect
+daemon.json, daemon.lock      the running service: port, ID and token
+connected.json                the agents connected, and since when
+disconnected.json             left by wisdom disconnect: no git hooks
 daemon.log, dashboard.log
-ledger.sqlite                 every record (SQLite is the source of truth)
+ledger.sqlite                 every record, the source of truth
 spool/<agent>/<session>/      events kept while the service was down
 clones/<new-id>.json          what a clone was copied from
 deleted.json                  hashes that keep deleted sessions out
-backups/<time>/               files a repair in Usage changed, as they were
-shared/                       read-only: your shares, and what team fetch brought
+backups/<time>/               files a repair changed, as they were
+shared/                       read-only: shares, and fetched sessions
 shared-out/                   files written by share and export
-commits.json, commits.log     where Commits listens, and what its builds said
-commits/data/                 Commits' latest build of this machine, rebuilt live
-commits/shared/               Commits' copies of teammates' fetched sessions
+commits.json, commits.log     Commits' address, and its log
+commits/data/                 Commits' latest build here, rebuilt live
+commits/shared/               Commits' copies of fetched sessions
 handoffs/<id>.txt, <id>.log   a background handoff's reply and log
-recorder.json                 a random ID that names your sessions in team mode
-trusted-commands.json         what you allowed with wisdom team trust, as hashes
+recorder.json                 a random ID for your team sessions
+trusted-commands.json         what wisdom team trust allowed, as hashes
 filters/<name>.mjs            your own read filters, if you write any
-links-outbox.json             commit links still to be sent, while a retry is due
-jobs/                         a commit's record and guide job, while it runs
-jobs.log                      a line per commit job: guide writer, seconds, cost
+links-outbox.json             commit links still to be sent
+jobs/                         a commit's record and guide, as it runs
+jobs.log                      a line per commit job: writer, time, cost
 team-imports.json             which of shared/ team fetch brought
-harnesses/<agent>/home/       before 0.7.0 only: wisdom track's home and login
+harnesses/<agent>/home/       before 0.7.0: wisdom track's own login
 harnesses/<agent>/<session-id>/
   native-session.jsonl        the agent's transcript, byte for byte
   subagents/agent-<id>.jsonl  Claude Code subagent transcripts
@@ -50,11 +50,11 @@ Commit records live in your repository as hidden refs. They're never on a branch
 out, and a normal `git push` or `git clone` doesn't carry them.
 
 ```txt title="refs/wisdom/"
-records/<commit>              a commit's record and guide
-links/<commit>                what it came from, after an amend, rebase or merge
-sessions/<recorder>/<session> your pushed sessions, one version per push (team)
-deleted                       the team's deletion list (team mode)
-fetched/                      the team's sessions, links and records (team mode)
+records/<commit>  a commit's record and guide
+links/<commit>    what it came from, after an amend, rebase or merge
+sessions/<recorder>/<session> your pushed sessions, a version per push
+deleted           the team's deletion list (team mode)
+fetched/          the team's sessions, links and records (team mode)
 ```
 
 In team mode, the remote holds the same under `refs/wisdom/<repo-id>/`. `git push --mirror`
@@ -106,7 +106,7 @@ fields commented out:
 
 ```yaml title="wisdom-team.yaml"
 version: 1
-repoId: 5d0c3c1e-8a5b-4b8e-9d0e-2f1c7a3b9e11
+repoId: 3c1f8a52-6d0e-4b7a-9e21-5f0c7ad4b913
 remote: origin
 identity: true
 requireGuides: true
@@ -127,9 +127,10 @@ keepReferenced: true
 | `guides.timeoutSeconds` | `150` | How long one guide may take, 30 to 300. |
 | `guides.extra` | none | The team's own words, added after the writer's rules, such as "Name the tests run." |
 | `guides.command` | Claude Code | Any other writer. It reads the prompt on stdin, prints the guide, and finds the model in `WISDOM_GUIDE_MODEL`. It gets the cited steps already opened and can't read further. Each person allows it with `wisdom team trust`. |
-| `filters.on` | none | [Read filters](../../guides/agents-read-sessions/#filters) run on every `wisdom open` in this repository, such as `[test-failures]`. `--raw` still shows every item whole. 0.10.0 and newer. |
+| `filters.on` | none | [Read filters](../read-filters/) run on every `wisdom open` in this repository, such as `[test-failures]`. `--raw` still shows every item whole. 0.10.0 and newer. |
 | `filters.files` | none | The team's own filter files, as `.mjs` or `.js` paths from the repository's top. One runs when `filters.on` or `--filter` names it, and each person allows it with `wisdom team trust`. 0.10.0 and newer. |
-| `store` | `git` | Where the team's sessions, records and links live. Leave it out: `git`, hidden refs on `remote`, is the only store Wisdom comes with. With any other name, nothing of Wisdom's reaches the team, and `wisdom doctor` says so; `git push` still sends your code. |
+| `store` | `git` | Where the team's sessions, records and links live. Leave it out for `git`, hidden refs on `remote`, the one store open-source Wisdom has. `wisdom-server` is your company's own server, with [Wisdom Enterprise](../../enterprise/move-from-open-source/). Without the package a store needs, nothing of Wisdom's reaches the team, and `wisdom doctor` says so; `git push` still sends your code. |
+| `server` | none | With `store: wisdom-server`: your server's address. |
 | `commits` | none | Written by `wisdom commits deploy`: the [team dashboard](../../team/team-dashboard/)'s address, its Vercel project and its sign-in app. |
 
 A repository that still has only `wisdom-team.json` (from 0.6.0-beta.0) is in local mode, since

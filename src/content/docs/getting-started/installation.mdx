@@ -1,14 +1,14 @@
 ---
 title: Installation
-description: Install Wisdom with npm, check it works, update or remove it.
+description: Install Wisdom with npm, check that it works, and update or remove it.
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Wisdom is one npm package. Install it once per machine, then connect each project you want to
-record.
+Wisdom is one npm package. You install it once per machine, then connect each project you want to
+record. The [quick start](../quick-start/) takes you through a first project.
 
 ## Requirements
 
@@ -24,8 +24,8 @@ npm install -g @wisdomlayer/wisdom
 wisdom --version
 ```
 
-The same commands work on macOS, Linux and Windows. If Windows PowerShell blocks scripts,
-use `npm.cmd` and `wisdom.cmd` in their place.
+The same commands work on macOS, Linux and Windows. If Windows PowerShell blocks scripts, use
+`npm.cmd` and `wisdom.cmd` instead.
 
 <Aside type="caution" title="Install globally, not with npx">
 Each project's hooks store the path to the installed copy of Wisdom. An `npx` copy lives in a
@@ -35,9 +35,9 @@ cache folder that can disappear, and recording stops with it.
 ## See where a project stands
 
 Run `wisdom` on its own in a project. It shows which agents are connected, whether recording is
-running, team mode when it's on, and what to run next. It changes nothing.
+running, whether team mode is on, and what to run next. It changes nothing.
 
-![wisdom, run on its own in invoice-api: the WISDOM banner, "Your agents can forget. Wisdom remembers. v0.12.0", This project: connected · claude, codex, pi. Recording: running · 45 sessions. Next: wisdom glance (your sessions, newest first), wisdom view usage (the live page in your browser), wisdom handoff codex (carry this work on in another agent).](../../../assets/wisdom-welcome.svg)
+![wisdom, run on its own in a project: the WISDOM banner, "Your agents can forget. Wisdom remembers. v0.12.0", This project: connected · claude, codex, pi. Recording: running · 45 sessions. Next: wisdom glance (your sessions, newest first), wisdom view usage (the live page in your browser), wisdom handoff codex (carry this work on in another agent).](../../../assets/wisdom-welcome.svg)
 
 In a terminal narrower than 52 columns, the banner becomes a one-line `◆ wisdom`. Colour appears
 only at a terminal; piped, or read by an agent, the same text is plain. `NO_COLOR=1` turns it off.
@@ -48,10 +48,9 @@ only at a terminal; piped, or read by an agent, the same text is plain. `NO_COLO
 wisdom doctor
 ```
 
-Run it inside a project. It checks the background service, Usage and Commits, each agent's hooks
-and version, `wisdom.yaml`, any events waiting to be recorded, and team mode when it's on. It
-changes nothing, prints the command that fixes each problem it finds, and exits with code 1 when
-there is one.
+Run it inside a project when something looks wrong. It checks the background service, each agent's
+hooks and your settings, and prints the command that fixes each problem it finds. It changes nothing.
+[Keep it healthy](../../guides/keep-it-healthy/) shows how to read its answer.
 
 ## Update
 
@@ -71,82 +70,7 @@ Wisdom again under the new version, then run `wisdom connect` in each project to
 at the new copy.
 </Aside>
 
-### Upgrading from 0.10.0
-
-Nothing you recorded changes, and there's nothing to convert.
-
-- **Reading a commit** now shows each session's [last point](../../guides/read-a-commit/#where-to-start-reading),
-  where to start reading back from. The plain guide has one entry per session. Guides already kept
-  stay as they are.
-- **In a team**, update together if you can. An older Wisdom doesn't know the new guides, so
-  [Commits](../../guides/commits/) on that machine marks those commits *needs attention*, and so does a
-  team dashboard whose CI file still [pins an older version](../../team/ci/).
-- **Deleting for the team** now asks first. `wisdom team delete` and `wisdom team prune` list what goes
-  and wait for a yes, so a script that runs them needs
-  [`agents: trusted` and `--yes`](../../guides/delete-sessions/#let-your-agents-delete).
-- **New:** [`wisdom delete`](../../guides/delete-sessions/), and deleting several sessions at once in
-  Usage.
-
-### Upgrading from 0.8.1
-
-Nothing you recorded changes, and there's nothing to convert. What 0.10.0 added is opt-in:
-[read filters](../../guides/agents-read-sessions/#filters), which leave the passing lines out of a
-test run an agent reads.
-
-- **On Windows**, stop the service in each project first, as above. npm can't replace files a running
-  service is using, and fails with `EBUSY`.
-- **In a team**, 0.8.1 and 0.10.0 work side by side: what a push sends has the same format. 0.8.1
-  ignores a `filters` section in `wisdom-team.yaml`, so filters don't run for a teammate still on it.
-- **In CI**, a file that pins 0.8.1 keeps working. [Change the pin](../../team/ci/) when your team
-  moves.
-
-### Upgrading from 0.7.0
-
-Nothing you recorded changes. Two things are new:
-
-- **Sessions shared with you** are now [shares](../../guides/share-a-session/#read-a-share), each
-  named by a share ID of its own. `wisdom glance` lists them by it.
-- **With a team dashboard**, its new [Pull requests tab](../../team/team-dashboard/#pull-requests)
-  needs two updates. Until then the dashboard works as before, without the tab:
-  - **The CI file.** Run `wisdom commits deploy` again, or [edit it by hand](../../team/ci/#with-the-team-dashboard).
-  - **The sign-in app.** The same deploy, keeping the app, says where to give it read access to
-    pull requests, checks and issues, and the repository's owner approves that on GitHub.
-
-### Upgrading from `@oqura/wisdom`
-
-Until 0.6.2, Wisdom was published as `@oqura/wisdom`; from 0.7.0 it's `@wisdomlayer/wisdom`.
-Both install the command `wisdom`, so remove the old package first:
-
-```sh title="Terminal"
-wisdom daemon stop                    # in each project
-npm uninstall -g @oqura/wisdom
-npm install -g @wisdomlayer/wisdom
-wisdom connect                        # in each project
-```
-
-`wisdom connect` points each project's hooks at the new copy. Nothing is lost in between: an
-event a hook can't deliver waits in `.wisdom/spool/` and is recorded once Wisdom runs again.
-`wisdom doctor` names any hook still pointing at the old copy.
-
-0.7.0 also made setup simpler, and some commands are gone or renamed. Each old name now fails
-with a message that names the new one:
-
-| Before 0.7.0 | From 0.7.0 |
-| --- | --- |
-| `wisdom init`, `wisdom team init` | `wisdom connect`, which also asks about team mode |
-| `wisdom track claude` (or `codex`, `pi`) | Start `claude`, `codex` or `pi` as usual after `wisdom connect` |
-| `wisdom resume <id>` | The agent's own resume: `claude --resume <id>`, `codex resume <id>`, `pi --session <id>` |
-| `wisdom usage`, `wisdom dashboard` | `wisdom view usage` |
-| `wisdom commits` | `wisdom view commits` |
-| `wisdom handoff … --emit` | `wisdom ask` |
-| `wisdom handoff --from` | `--source` |
-| `wisdom guide model enable` / `disable` | `wisdom guide model on` / `off` |
-| `wisdom check --range` | `wisdom team check --range` |
-| `wisdom team hooks on` / `off` | Gone: team mode's git hooks are always on, and `wisdom disconnect` removes them |
-
-Sessions recorded with `wisdom track`, in the agent's own home inside `.wisdom/`, stay readable.
-`wisdom handoff` and `wisdom clone` still continue them. `wisdom doctor` notes an agent set up
-only that way; `wisdom connect` records it with your own login from then on.
+[Upgrade notes](../../help/upgrade-notes/) say what changed for you, version by version.
 
 ## Uninstall
 
@@ -170,14 +94,14 @@ projects stay on its list, so running `wisdom uninstall` again later can still d
 For one project only:
 
 ```sh title="Terminal"
-wisdom disconnect            # stop recording here; recordings are kept
-wisdom disconnect --delete   # and delete this project's recordings, after a yes
+wisdom disconnect           # stop recording here; recordings are kept
+wisdom disconnect --delete  # delete the recordings too, after a yes
 ```
 
 <Aside type="caution" title="Removed the package first?">
 Wisdom's hooks name the installed copy, and npm runs no clean-up when a global package goes. So
-every connected project still names it: Claude Code shows a hook error on each event, Codex's
-hooks get no answer, Pi can't load the extension, and in a team repository each commit and push
+every connected project still names it. Claude Code shows a hook error on each event, Codex's
+hooks get no answer, and Pi can't load the extension. In a team repository each commit and push
 prints a git hook error, though git still works. Install Wisdom again and run `wisdom uninstall`.
 A service still running keeps going until you end it; its process ID is in `.wisdom/daemon.json`.
 </Aside>
@@ -185,8 +109,8 @@ A service still running keeps going until you end it; its process ID is in `.wis
 ### What stays
 
 - **Your agents' own session files** in `~/.claude`, `~/.codex` and `~/.pi/agent`. They're your
-  agents', and their own resume uses them. Wisdom never changes anything else there, except a copy
-  you chose to [delete](../../guides/delete-sessions/).
+  agents', and their own resume uses them. Sessions you [cloned](../../guides/clone-a-session/) are
+  among them.
 - **Commit records** in `.git`, under `refs/wisdom/`.
 - **Your team's remote.** Sessions and records you pushed belong to the team: remove them first with
   [`wisdom team delete` or `prune`](../../team/manage/#remove-a-session). A committed

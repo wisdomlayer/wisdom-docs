@@ -1,16 +1,15 @@
 ---
 title: Resume a session
-description: Continue a recorded session with the agent's own resume, and keep recording it.
+description: Continue a recorded session with the agent's own command. The record goes on.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Resume picks a session up where it stopped: the same agent, the same session ID, the same
-record. In a connected project there's nothing extra to do. You resume the agent's own way, in
-the project's folder, and Wisdom's hooks continue the record.
+Pick a session up where it stopped, with the agent's own command, and Wisdom keeps adding to the same
+record. There's nothing extra to do in a connected project.
 
 ```sh title="Terminal"
-claude --resume 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90
+claude --resume e084c001-3edf-42c0-b440-1180a8ccc37c
 ```
 
 | Agent | Resume a session | Resume the last one |
@@ -23,8 +22,8 @@ Start it in the project's top folder, as for a new session. Every glance of a se
 exact command and the folder:
 
 ```txt title="Output" wrap
-session 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 · claude-code 2.1.319 · closed (idle) · version 412
-resume with: claude --resume 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 (in /home/maya/invoice-api)
+session e084c001-3edf-42c0-b440-1180a8ccc37c · claude-code 2.1.358 · closed (session-ended: other) · version 244
+resume with: claude --resume e084c001-3edf-42c0-b440-1180a8ccc37c (in /home/karan/billing)
 ```
 
 A session's page in [Usage](../dashboard/) has the same command to copy, with the `cd` into its

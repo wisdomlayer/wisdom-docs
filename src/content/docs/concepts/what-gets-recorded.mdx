@@ -5,15 +5,15 @@ sidebar:
   order: 2
 ---
 
-Wisdom records what the agent reports and what it can observe on disk. Where it can't see
-something, it marks the gap in place.
+Wisdom keeps what the agent reports and what it can see on disk, exactly as it happened. Where it can't
+see something, it says so in place.
 
 ## Principles
 
 1. Records are only added. Transcripts are copied byte for byte.
    Nothing is edited later, except when you delete a session.
-2. Recordings are never summarized or generated. What you read is what happened. The one
-   thing a model writes is a [commit guide](../../guides/read-a-commit/#guides), only when
+2. Recordings are never summarised or generated. What you read is what happened. The one
+   thing a model writes is a [commit guide](../../guides/commit-guides/), only when
    you ask for one or turn model guides on, and it's always labelled `derived, not evidence`.
 3. A gap is listed as `not recorded`, with [the reason](../../reference/recording-gaps/).
 4. Labels state only what was observed. A change seen during a tool call is timing, not
@@ -27,7 +27,7 @@ something, it marks the gap in place.
 | Replies | In full |
 | Thinking | When the agent records it; otherwise `redacted` with its duration |
 | Tool calls | Full input and output, status, duration |
-| File changes | A unified diff of each one, with the tool call it happened during |
+| File changes | A diff of each one, with the tool call it happened during. A rename is a delete and a create. |
 | Subagents | Their task, calls, changes and report |
 | Tokens and cost | As the agent reports them |
 | The agent's transcript | A byte-for-byte copy |

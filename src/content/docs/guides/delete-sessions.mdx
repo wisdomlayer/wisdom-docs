@@ -1,13 +1,12 @@
 ---
 title: Delete sessions
-description: Remove recorded sessions for good, in your browser or from the terminal, and choose whether your agents may.
+description: Remove recorded sessions for good, in your browser or from the terminal.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-You delete sessions in [Usage](../dashboard/) or with `wisdom delete`. Both show exactly what goes
-and wait for a yes, and the project stays connected, so recording goes on. Wisdom never deletes
-anything on a schedule.
+Delete sessions in [Usage](../dashboard/) or with `wisdom delete`. Both show exactly what goes and wait for
+a yes. Recording goes on, and Wisdom never deletes anything on its own.
 
 ## In Usage
 
@@ -22,24 +21,24 @@ A dialog then lists what goes and how big it is. Nothing is deleted until you co
 ## From the terminal
 
 ```sh title="Terminal"
-wisdom delete 3f9c2a71 0f3c8a1e     # by ID, or its first 8 characters
-wisdom delete --empty               # sessions with no turn
-wisdom delete --before 2026-11-01   # last active before that day
-wisdom delete --pushed              # team mode: those the remote has in full
-wisdom delete --all --preview       # list them all, delete nothing
+wisdom delete e084c001 9f00aa12    # by ID, or its first 8 characters
+wisdom delete --empty              # sessions with no turn
+wisdom delete --before 2026-12-01  # last active before that day
+wisdom delete --pushed             # team mode: those the remote has
+wisdom delete --all --preview      # list them all, delete nothing
 ```
 
 It lists each session, then asks:
 
 ```txt title="Output" wrap
-  3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90  claude-code, 3 turns, last active 2026-11-11, 435 KB
+  e084c001-3edf-42c0-b440-1180a8ccc37c  claude-code, 3 turns, last active 2026-12-24, 435 KB
 1 session, 435 KB: to delete from this machine for good. This project stays connected.
 Your agent keeps its own copy of 1 session (its resume needs it); --agent-copy deletes that too.
 ? Delete this session? Sessions you have not pushed to a team cannot be brought back. (y/N, recommended: no) y
 Deleted 1 session.
 ```
 
-- **Options narrow each other.** `--empty --before 2026-11-01` picks the empty sessions from before
+- **Options narrow each other.** `--empty --before 2026-12-01` picks the empty sessions from before
   that day. Name sessions or pick them with options, not both.
 - **`--pushed` asks the remote itself.** A session counts only when its latest version is there. One
   that recorded more since its push, or was never pushed, is left out and counted, so you lose
@@ -54,7 +53,7 @@ By default only you can confirm, by answering at a terminal. When an agent, a sc
 command, it gets the list, deletes nothing, and is told what you should run:
 
 ```txt title="Output" wrap
-Nothing deleted: deleting needs a yes from a person at a terminal. Run there: wisdom delete 3f9c2a71
+Nothing deleted: deleting needs a yes from a person at a terminal. Run there: wisdom delete e084c001
 (For agents to confirm with --yes instead, a person sets agents: trusted in wisdom.yaml.)
 ```
 
@@ -102,7 +101,7 @@ reading the one you delete.
 ## Before you delete: commit guides
 
 `wisdom guide <commit>` reads the sessions behind a commit, so it can't write a
-[guide](../read-a-commit/#guides) once one of them is deleted. A guide already kept in the commit's
+[guide](../commit-guides/) once one of them is deleted. A guide already kept in the commit's
 record stays. Outside team mode, `wisdom glance --commit` still shows the plain guide, which needs
 only the record.
 

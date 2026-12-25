@@ -1,26 +1,27 @@
 ---
 title: Record sessions
-description: How Wisdom records Claude Code, Codex and Pi with your own login, and what happens when things go wrong.
+description: Connect a project once, then use Claude Code, Codex or Pi as usual. Every session is kept.
 sidebar:
   order: 1
 ---
 
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
-Wisdom records an agent through the agent's own hooks. One command puts them in place:
+Connect a project once, and every agent session in it is recorded from then on. You keep starting
+your agents the way you do now, with your own login.
 
 ```sh title="Terminal"
 cd your-project
 wisdom connect
 ```
 
-Then you start `claude`, `codex` or `pi` in the project as you always do, with your normal
-login, and each session is recorded. So is a session you resume with the agent's own command.
+Start `claude`, `codex` or `pi` in the project, and the session is recorded. So is one you resume with
+the agent's own command.
 
 ## What `connect` sets up
 
-Wisdom records every agent installed on your machine. It adds its hook and reading skill to the
-project's own settings for each one:
+Wisdom listens through each agent's own hooks. For every agent installed on your machine, it adds its
+hook and a reading skill to the project's settings:
 
 | Agent | Settings | Skill |
 | --- | --- | --- |
@@ -28,15 +29,13 @@ project's own settings for each one:
 | Codex | `.codex/hooks.json` | `.agents/skills/` |
 | Pi | `.pi/settings.json` | `.agents/skills/` |
 
-These paths go in `.git/info/exclude`, your clone's own ignore file, so nothing reaches git.
-Wisdom only adds its own entries and leaves the rest of each file alone. Your global
-`~/.claude`, `~/.codex` and `~/.pi/agent` are never touched, so your own settings, plugins and
-MCP servers all still apply.
+Wisdom adds only its own entries, and keeps these files out of git through `.git/info/exclude`. Your
+global settings in `~/.claude`, `~/.codex` and `~/.pi/agent` stay as they are, so your own plugins and
+MCP servers still apply.
 
-In a git repository with a remote, `connect` also asks whether the repository shares sessions
-with a team. "No, just me" is recommended, and Enter takes it. See
-[Set up team mode](../../team/set-up/) for the other answer. With no one at a terminal (a script,
-CI, an agent's shell), it asks nothing and leaves team mode as it is.
+In a git repository with a remote, `connect` also asks whether the repository shares sessions with a
+team. Press Enter for "No, just me", or see [Set up team mode](../../team/set-up/) for the other
+answer. When nobody is at a terminal (a script, CI, an agent's shell), it asks nothing.
 
 Run `wisdom connect` again at any time. It repairs the hooks, refreshes the skill, picks up an
 agent you installed since, and asks again, with your earlier answers as the defaults.
@@ -45,9 +44,9 @@ To leave one agent out, set it to `false` under `harnesses` in
 [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml) and run `wisdom connect` again. It
 takes out that agent's earlier connection.
 
-## Each agent's rule
+## Where to start each agent
 
-Each agent loads project settings in its own way:
+Each agent loads a project's settings in its own way:
 
 <Tabs syncKey="agent">
 	<TabItem label="Claude Code">
@@ -66,17 +65,9 @@ Each agent loads project settings in its own way:
 
 ## Resume, as you always do
 
-The agent's own resume loads the project's settings like a new session, so the same record goes
-on:
-
-| Agent | Resume |
-| --- | --- |
-| Claude Code | `claude --resume <id>`, or `claude --continue` |
-| Codex | `codex resume <id>`, or `codex resume --last` |
-| Pi | `pi --session <id>`, or `pi --resume` |
-
+Resume with the agent's own command, such as `claude --resume <id>`, and the same record goes on.
 `wisdom glance` prints the exact command for each session. See
-[Resume a session](../resume-a-session/).
+[Resume a session](../resume-a-session/) for every agent's.
 
 ## Stop recording
 
@@ -84,8 +75,8 @@ on:
 wisdom disconnect
 ```
 
-It removes exactly what `connect` added, and in a team-mode repository Wisdom's git hooks too.
-Your recordings are kept. To remove Wisdom from every project before uninstalling it, see
+This removes exactly what `connect` added, including Wisdom's git hooks in a team-mode repository. Your
+recordings are kept. To remove Wisdom from every project before uninstalling it, see
 [Uninstall](../../getting-started/installation/#uninstall).
 
 <Aside title="Recorded with wisdom track before 0.7.0?">
@@ -95,7 +86,9 @@ recorded there stay readable, and `wisdom handoff <session>` and `wisdom clone` 
 them. `wisdom connect` records the agent with your own login from now on.
 </Aside>
 
-## When something goes wrong
+## When something gets in the way
+
+Wisdom never stops your agent. When it can't record something live, it keeps what it can and says so.
 
 | Situation | What Wisdom does |
 | --- | --- |
@@ -113,8 +106,8 @@ folder per line, `#` for comments. There are no globs. `.git`, `node_modules`, `
 `build` and similar folders are skipped already. In `wisdom.yaml`, `recording.ignore` does the same,
 and `recording.skipFolders` skips a folder name wherever it appears.
 
-This matters most in a big project: past 10,000 files, live recording stops and the session is
-marked [`degraded`](../keep-it-healthy/#a-degraded-session).
+This matters in a big project: past 10,000 files, live recording stops and the session is marked
+[`degraded`](../keep-it-healthy/#a-degraded-session).
 
 ```txt title=".wisdomignore"
 # generated

@@ -1,64 +1,56 @@
 ---
-title: Usage, the session viewer
-description: The local web viewer for a project's sessions, live while your agent works.
-sidebar:
-  label: Usage viewer
-  order: 7
+title: Usage viewer
+description: See a project's agent sessions in your browser, live while they run.
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
 
-Usage shows a project's sessions in your browser, live while your agent works: every session
-across Claude Code, Codex and Pi, each one as a chat or as a tree of steps, with tokens and cost.
-It starts from your sessions; [Commits](../commits/), its sibling, starts from your commits. Both
-run with the background service and listen only on your own machine.
+Open a project's sessions in your browser and watch them update while your agent works. Usage covers
+Claude Code, Codex and Pi, with tokens and cost, and shows each session as a chat or as a tree of
+steps. To start from your commits instead, use [Commits](../commits/).
 
 ```sh title="Terminal"
-wisdom view usage   # prints the address, http://127.0.0.1:7435 by default
+wisdom view usage   # prints the address: http://127.0.0.1:7435
 ```
 
-It starts the background service if it isn't running. `wisdom view` prints the address of every
-page there is:
+It runs on your own machine and answers only there. `wisdom view` prints the address of every page
+there is:
 
 ```txt title="Output"
 Usage            http://127.0.0.1:7435
 Commits (here)   http://127.0.0.1:7436
-Commits (team)   https://invoice-api-commits.vercel.app
+Commits (team)   https://acme-billing-commits.vercel.app
 ```
 
 The last line shows only in [team mode](../../team/set-up/): the
-[team dashboard](../../team/team-dashboard/)'s address, or `not deployed yet` until an admin sets
-it up. Before 0.7.0, `wisdom view usage` was
-`wisdom usage` or `wisdom dashboard`.
+[team dashboard](../../team/team-dashboard/)'s address, or `not deployed yet` until an admin sets it up.
 
 <Tabs>
 	<TabItem label="Overview">
-	Every session across Claude Code, Codex and Pi, with tool usage, the most-changed files,
-	tokens, and disk space.
+	Tokens and cost, tool use, the most-changed files and disk space, for all of the project's
+	sessions.
 
-	![The Usage overview of a sample project, billing: one Claude Code session with 3 requests, 13 tool calls and 4 file changes, its tokens and cost, the tools it used, the most-changed files, and the disk space it takes](../../../assets/screenshots/overview.webp)
+	<Shot name="usage-overview" alt="The Usage overview of a sample project, billing: one Claude Code session with 3 requests, 13 tool calls and 4 file changes, its tokens and cost, and the tools it used" />
 	</TabItem>
 	<TabItem label="Chat view">
-	A session as a conversation: one box per request, with its steps folded (thinking, each tool
-	call, each change) and the response rendered as Markdown.
+	A session as a conversation: one box per request, with its steps folded and the reply below.
 
-	![Chat view: the request "take the lock out. northwind pays 3 weeks late every single month" opened, with a command that failed, the two edits, the test run that passed, and the agent's reply](../../../assets/screenshots/chat.webp)
+	<Shot name="usage-chat" alt="Chat view: the request &quot;take the lock out. northwind pays 3 weeks late every single month&quot; opened, with a command that failed, the two edits, the test run that passed, and the agent's reply" />
 	</TabItem>
 	<TabItem label="Dev view">
-	The record as a tree: request → tool calls → file changes, with subagents under the call
-	that started them. Select any node to inspect its input, output or diff.
+	The same record as a tree, from request to tool calls to file changes. Select any step to read its
+	input, output or diff.
 
-	![Dev view: the same request as a tree, with the change to src/overdue.ts selected and its diff in the inspector](../../../assets/screenshots/dev.webp)
+	<Shot name="usage-dev" alt="Dev view: the same request as a tree, with the change to src/overdue.ts selected and its diff in the inspector" />
 	</TabItem>
 </Tabs>
 
-Shown with a small sample project that has one recorded session.
-
-## Also in Usage
+## What you can do in Usage
 
 | Feature | What it does |
 | --- | --- |
-| Tokens and cost | Fresh input, cache read, cache write, output, reasoning and cache hit rate, per agent, model, session and request. Cost is what the agent reports. Codex reports none, so it's estimated at OpenAI's standard API prices and labelled as an estimate. Agents reading the ledger see only reported cost. |
+| Tokens and cost | Fresh input, cache read, cache write, output, reasoning and cache hit rate, per agent, model, session and request. Cost is what the agent reports. Codex reports none, so it's estimated at OpenAI's standard API prices and labelled as an estimate. An agent that reads a session sees only the reported cost. |
 | Shares | Sessions you [imported](../share-a-session/#import), under **Shared with you**, by share ID. Teammates' sessions that team mode fetched aren't listed: read them through their commits in [Commits](../commits/). |
 | Continue a session | A command to copy that resumes the session from any terminal, still recording. |
 | Linked sessions | Handoffs from both ends, and a clone's copied turns as a collapsed **Cloned history** block. |
@@ -68,6 +60,6 @@ Shown with a small sample project that has one recorded session.
 | Storage | The space each session takes, and **Clean up…** for old ones. |
 | Display | Light, Dark and Night themes and a text size, remembered per browser. |
 
-Usage never affects recording. If it can't start, capture carries on and `wisdom doctor` says
-why. To run the service without Usage and Commits: `wisdom daemon start --no-dashboard`, or
-`daemon.dashboard: false` in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml).
+Each project has its own Usage. It never affects recording: if it can't start, recording carries on and
+`wisdom doctor` says why. To run without Usage and Commits, use `wisdom daemon start --no-dashboard`, or
+set `daemon.dashboard: false` in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml).

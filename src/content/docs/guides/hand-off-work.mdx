@@ -1,6 +1,6 @@
 ---
 title: Hand off work
-description: Continue in another agent, or another session, that reads the first one before it starts.
+description: Continue in another agent that reads the first session before it starts.
 sidebar:
   order: 5
 ---
@@ -8,8 +8,8 @@ sidebar:
 import { Aside } from '@astrojs/starlight/components';
 import Flow from '../../../components/Flow.astro';
 
-An agent runs out of context, or you want a different one to finish the job. Wisdom gives you
-these ways to carry the work on:
+An agent runs out of context, or you want a different one to finish the job. A handoff starts the next
+agent with the first one's session to read, so you don't explain the work again.
 
 | You want to… | Use | What you get |
 | --- | --- | --- |
@@ -18,15 +18,14 @@ these ways to carry the work on:
 | Continue **the same session** | [The agent's own resume](../resume-a-session/) | The same session, still recording |
 | Continue **a copy** of a session | [`wisdom clone`](../clone-a-session/) | A new session of the same agent, holding the old conversation |
 
-## Handoff
+## Hand off
 
 ```sh title="Terminal"
 wisdom handoff codex
 ```
 
-This starts a new Codex session whose first prompt names the newest session from another agent
-(or else Codex's own) and tells Codex to read it with `glance` and `open` before changing
-anything.
+This opens a new Codex session in your terminal. Its first prompt names the newest session from another
+agent (or else Codex's own), and tells Codex to read it before changing anything.
 
 <Flow
 	label="A Claude Code session is recorded; wisdom handoff codex starts Codex with a prompt naming it; Codex reads it with glance and open, then continues."
@@ -38,23 +37,18 @@ anything.
 	]}
 />
 
-Nothing is summarized or pasted in. The first prompt is written from facts: your words, the
-session's ID and how many turns it has, the files it changed, and the branch, commit and files
-not yet committed. Handing into an existing session, it also names its own files that changed
-on disk since it last worked. The agent reads the record itself, as much as it needs. Claude Code
-may run Wisdom's reading commands without asking you; anything else asks as usual. To add the same
-words to every handoff, set `handoff.extra` in
-[`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml).
+Nothing is summarised or pasted in. The agent reads the record itself, as much as it needs. Claude Code
+may run Wisdom's reading commands without asking you; anything else asks as usual.
 
 ```sh title="Terminal"
 # name the session to read: its ID, or its first 8 characters or more
-wisdom handoff pi --source 0f3c8a1e
+wisdom handoff pi --source e084c001
 
 # add what it should know to the first prompt
-wisdom handoff codex "the tests fail on CI"
+wisdom handoff codex "add the grace period for northwind"
 
 # an existing session reads another one
-wisdom handoff 0f3c8a1e --source 01a1aca0
+wisdom handoff 9f00aa12 --source e084c001
 ```
 
 A short ID that fits several sessions is refused, never guessed between: Wisdom lists each one,
@@ -68,16 +62,17 @@ needs Wisdom's hooks approved once in `/hooks`, as for any connected Codex sessi
 
 ### What the other agent is told
 
-This is the whole first prompt for `wisdom handoff codex "the tests fail on CI"`, with the session
-from the [home page](/wisdom-docs/):
+The first prompt is written from facts: your words, the session's ID and turns, the files it changed,
+and the branch, commit and files not yet committed. This is all of it for
+`wisdom handoff codex "add the grace period for northwind"`:
 
 ```txt title="First prompt" wrap
-Wisdom session 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 (claude-code) hands its work to you.
+Wisdom session e084c001-3edf-42c0-b440-1180a8ccc37c (claude-code) hands its work to you.
 
-From the person handing it off: the tests fail on CI
+From the person handing it off: add the grace period for northwind
 
-Read it, and check its claims against its own evidence: run `wisdom glance 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90`, then `wisdom open <turn> --capture 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90` for the turns you need. It has 3 turns; start with t3, the newest. It changed src/totals.ts, test/totals.test.ts.
-The work is on branch main at a4c91e2, with 0 files not committed.
+Read it, and check its claims against its own evidence: run `wisdom glance e084c001-3edf-42c0-b440-1180a8ccc37c`, then `wisdom open <turn> --capture e084c001-3edf-42c0-b440-1180a8ccc37c` for the turns you need. It has 3 turns; start with t3, the newest. It changed src/overdue.ts, test/overdue.test.ts.
+The work is on branch overdue-emails at 9c983e2, with 0 files not committed.
 
 Before changing anything, read it. Then say in a few lines what you understood and what you will do first.
 ```
@@ -85,8 +80,10 @@ Before changing anything, read it. Then say in a few lines what you understood a
 When an agent runs the handoff from inside its own session, its words are labelled
 `From that session` instead.
 
-Good words are short: the goal, what you found (with positions such as `t3/c2`), what you ruled out,
-and what you want back. Wisdom adds the facts itself.
+Good words are short: the goal, what you found (with positions such as `t3/c2`), what you ruled out, and
+what you want back. Wisdom adds the facts itself. Handing into an existing session, it also names that
+session's own files that changed on disk since it last worked. To add the same words to every handoff,
+set `handoff.extra` in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml).
 
 ### How the sessions are linked
 
@@ -108,18 +105,23 @@ note that a new session starts lighter.
 background and changes nothing, so you, or the agent that ran the command, keep working:
 
 ```sh title="Terminal"
-wisdom ask 0f3c8a1e "the totals test fails on CI; check what t3 changed"
+wisdom ask e084c001 "one test fails on CI; check what t2 changed"
 ```
 
 It takes what `handoff` takes, a new `claude` or `codex` session or an existing one, with
 `--source` and your words, but not Pi. When it's done, the command prints `Answered: …` with that
-session's reply in four parts: what happened, what is still open, conflicts with its own earlier
-work (or its questions, for a new session), and what it would do next. Then it prints how to read
-what it did and how to continue it:
+session's reply, in four parts:
+
+- what happened
+- what is still open
+- conflicts with its own earlier work or, for a new session, its questions
+- what it would do next
+
+Then it prints how to read what it did and how to continue it:
 
 ```txt title="Output" wrap
-Read what it did: wisdom glance 0f3c8a1e-77b2-4c10-9a5e-2d81c6f04b3a
-Continue it: cd '/home/maya/invoice-api' && claude --resume 0f3c8a1e-77b2-4c10-9a5e-2d81c6f04b3a
+Read what it did: wisdom glance e084c001-3edf-42c0-b440-1180a8ccc37c
+Continue it: cd '/home/karan/billing' && claude --resume e084c001-3edf-42c0-b440-1180a8ccc37c
 ```
 
 If that agent fails, it prints `No answer: …` and where its log is. Ctrl+C stops the waiting,

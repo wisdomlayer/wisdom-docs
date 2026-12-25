@@ -46,7 +46,7 @@ To continue a session itself, use the agent's own resume: see
 | --- | --- |
 | `wisdom glance` | List recorded sessions, newest first. |
 | `wisdom glance <session>` | One session's shape and every turn. |
-| `wisdom open <position> --capture <session>` | One turn, tool call or subagent, whole, or with a [filter](../../guides/agents-read-sessions/#filters) you ask for. |
+| `wisdom open <position> --capture <session>` | One turn, tool call or subagent, whole, or with a [filter](../read-filters/) you ask for. |
 | `wisdom glance --search <words>` | Turns across sessions that hold the words, best first. Repeat `--search` with other phrasings. |
 | `wisdom glance --file <path>` | Turns that changed that file, or a file in that folder, newest first. |
 | `wisdom glance --commit <commit>` | Which recorded steps made each piece of a commit (a hash, a branch or `HEAD`). |
@@ -137,7 +137,7 @@ These need no recordings, only the repository. See [Check pull requests in CI](.
 | `--commit <commit>` | `glance` | Read a git commit instead of a session. |
 | `--from N` | `glance`, `open` | Continue a long answer from line `N`. |
 | `--at VERSION` | `glance`, `open` | Read at a fixed version. The session list then holds only your sessions that existed at it. |
-| `--filter NAME` | `open` | Run a [read filter](../../guides/agents-read-sessions/#filters), such as `test-failures`: a test run without its passing lines. Repeatable, up to eight. |
+| `--filter NAME` | `open` | Run a [read filter](../read-filters/), such as `test-failures`: a test run without its passing lines. Repeatable, up to eight. |
 | `--raw` | `open` | Every item whole, even with filters the team switched on. Not together with `--filter`. |
 | `--json` | `doctor` | Print the checks as JSON. |
 | `--delete` | `disconnect` | Also delete this project's recordings, after a yes. |

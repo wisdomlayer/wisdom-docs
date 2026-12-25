@@ -1,28 +1,28 @@
 ---
 title: Quick start
-description: Connect a project, use your agent as usual, and read what it did. About five minutes.
+description: Record your first agent session and read it back. About five minutes.
 sidebar:
   order: 3
 ---
 
 import { LinkCard, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
 import PromptPeek from '../../../components/PromptPeek.astro';
 
-Record one session with your normal agent login, then read it back in the terminal, in your
-browser, and through your agent.
+You connect a project, use your agent as you always do, then read what it did: in the terminal, in
+your browser, and through your agent.
 
-You need:
+## Before you start
 
-- Wisdom [installed](../installation/) (Node.js 24 or newer).
-- A project folder, ideally a git repository.
-- Claude Code, Codex or Pi.
+- Wisdom [installed](../installation/), on Node.js 24 or newer
+- A project folder, ideally a git repository
+- Claude Code, Codex or Pi
 
-**Rather let your agent set it up?** Paste this into Claude Code, Codex or Pi, started in your
-project's top folder. It goes one step at a time: it looks first, installs or updates Wisdom,
-connects the project and checks it, then asks whether you want [team mode](../../team/set-up/).
-It pushes only when you say yes and never merges. Starting team mode, trusting commands and
-deploying the dashboard are left for you to run in your own terminal. When it's done, restart the
-agent there and go on from step 2.
+## Let your agent set it up
+
+Start your agent in the project's top folder and paste this prompt. It installs or updates Wisdom,
+connects the project and checks it, then asks whether you want [team mode](../../team/set-up/). It
+pushes only after you say yes, and never merges.
 
 <PromptPeek>
 
@@ -109,6 +109,10 @@ Rules:
 
 </PromptPeek>
 
+When it's done, restart the agent there and go on from step 2 below.
+
+## Or do it yourself
+
 <Steps>
 
 1. ### Connect your project
@@ -118,12 +122,11 @@ Rules:
    wisdom connect
    ```
 
-   Wisdom records every agent installed on your machine. It adds its hook and reading skill to
-   the project's own agent settings, keeps those files out of git, and tells you how to start
-   each agent:
+   Wisdom sets up every agent installed on your machine. It writes only to the project's own agent
+   settings, keeps those files out of git, and tells you how to start each agent:
 
    ```txt title="Output" wrap
-   Setting up Wisdom in /home/maya/invoice-api.
+   Setting up Wisdom in /home/karan/billing.
 
    Start your agent here as you always do, with your own login:
      Claude Code  claude   (start it in this folder, not a subfolder)
@@ -153,7 +156,7 @@ Rules:
    out of recordings. You don't need to touch it; see
    [Files & config](../../reference/files-and-config/#wisdomyaml).
 
-   To check it worked, run `wisdom` on its own: it shows the agents now connected and
+   To check that it worked, run `wisdom` on its own. It shows the agents now connected and
    [what to run next](../installation/#see-where-a-project-stands).
 
 2. ### Use your agent as usual
@@ -204,15 +207,15 @@ Rules:
    wisdom glance latest
    ```
 
-   You get one entry per turn: your prompt, the start of the agent's reply, and what
-   happened (tool calls, failures, changed files). To read a turn in full:
+   Each prompt you gave is a turn. A glance shows every turn with your words, the start of the
+   agent's reply, and what happened: tool calls, failures and changed files. To read one in full:
 
    ```sh title="Terminal"
    wisdom open t1 --capture latest
    ```
 
-   This shows the turn in the order it happened: each tool call with its full input and
-   output, the reply, and every file change as a diff.
+   You see everything in the order it happened: each tool call with its input and output, the reply,
+   and every file change as a diff.
 
 4. ### See it in your browser
 
@@ -225,17 +228,15 @@ Rules:
    Commits (here)   http://127.0.0.1:7436
    ```
 
-   Two pages, from the same record. [Usage](../../guides/dashboard/) starts from your sessions:
-   open it to see this one update while your agent works. [Commits](../../guides/commits/) starts
-   from git: it shows the commit from step 2, the step that made each part of it, and the
-   session beside it.
+   [Usage](../../guides/dashboard/) starts from your sessions, and updates while your agent works.
+   [Commits](../../guides/commits/) starts from git: the commit from step 2, the step that made each
+   part of it, and the session beside it.
 
-   ![The Usage overview of a sample project, billing: one Claude Code session with 3 requests, 13 tool calls and 4 file changes, its tokens and cost, the tools it used, the most-changed files, and the disk space it takes](../../../assets/screenshots/overview.webp)
+   <Shot name="usage-overview" alt="The Usage overview of a sample project, billing: one Claude Code session with 3 requests, 13 tool calls and 4 file changes, its tokens and cost, and the tools it used" />
 
 5. ### Ask your agent about it
 
-   The reading skill from step 1 lets any connected agent read past sessions, including ones
-   recorded from a different agent. Try:
+   Any connected agent can read past sessions, including ones recorded from a different agent. Try:
 
    ```txt title="Prompt" wrap
    Read the last Wisdom session. What did it change, and did the tests pass?
@@ -245,9 +246,6 @@ Rules:
 
 ## Next steps
 
-<LinkCard title="Read a session" description="Positions like t3/c2, and what each label means." href="../../guides/read-a-session/" />
-<LinkCard title="Search sessions" description="Find the turn where something was done or said, across sessions." href="../../guides/search-sessions/" />
-<LinkCard title="Read a commit" description="See which step made each part of a commit." href="../../guides/read-a-commit/" />
+<LinkCard title="Find out why" description="From a line of code to the request behind it." href="../../guides/find-out-why/" />
 <LinkCard title="Hand off work" description="Continue in another agent that reads this session first." href="../../guides/hand-off-work/" />
-<LinkCard title="Share a session" description="Send one to a teammate, after a secret check." href="../../guides/share-a-session/" />
 <LinkCard title="Set up team mode" description="Share the sessions behind every commit with your team, through your git remote." href="../../team/set-up/" />

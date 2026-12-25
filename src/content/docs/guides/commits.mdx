@@ -1,51 +1,40 @@
 ---
-title: Commits, the commit viewer
-description: "The local web viewer that starts from git: what landed on main, your branches and each commit, with the sessions behind them, live as you commit."
-sidebar:
-  label: Commits viewer
+title: Commits viewer
+description: See your git history in your browser, with the session behind each commit beside it.
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
 
-Commits shows your repository the way git sees it, in your browser: what landed on main and
-how, your other branches, each commit with how its record was found, its pieces, its guide and
-its sessions, and a session's turns down to the chat view. [Usage](../dashboard/) starts from
-your sessions; Commits starts from your commits. The same background service runs both.
+Commits shows your repository the way git sees it: what landed on main, your branches and each commit.
+Choose a commit and you see which step made each part, with the session open beside it.
 
 ```sh title="Terminal"
-wisdom view commits   # prints the address, http://127.0.0.1:7436 by default
+wisdom view commits  # prints the address: http://127.0.0.1:7436
 ```
 
-- **Only this machine.** Your branches, the commit records here, your recordings, and in team
-  mode the teammates' sessions `wisdom team fetch` brought. Nothing is fetched or compared with a
-  remote, and it needs neither team mode nor a remote.
-- **Live.** It checks every two seconds for new commits, branch moves and new recording, and
-  the open page updates in place as you or an agent commit, amend or rebase.
-- **Checked here, not trusted.** Each status is worked out again from your recordings: a step's
-  change must still be in its session, and a guide must pass its check. One of your own
-  sessions a record names that isn't here shows as *needs attention*.
-- **Not fetched isn't missing.** A teammate's session that `wisdom team fetch` hasn't brought yet
-  shows as *not fetched*, in grey. It never changes a status.
-
-For the whole team, the same viewer runs from your git remote, behind a GitHub sign-in, with a
-Pull requests tab: see [Team dashboard](../../team/team-dashboard/).
-
 <Tabs>
-	<TabItem label="Main">
-	What landed on main and how: a status for each change, and a canvas of how it got there
-	(merge, squash, direct).
-
-	![Commits on this machine for acme/invoice-api: on main, pull request #118 landed as a squash merge and #121 as a merge commit, both explained by recorded sessions; the commit that turned on team mode has no record](/wisdom-docs/screenshots/commits-main.png)
-	</TabItem>
 	<TabItem label="A commit and its session">
-	A commit from #118, the steps that made it, and that turn opened beside it: the request, the
-	edits, the test that failed and the run that passed. **◆** marks the commit's last point, t3.
+	<Shot name="commits-commit" alt="Commit 9c983e2, Email customers about overdue invoices every morning. Its two pieces, in src/overdue.ts and test/overdue.test.ts, were made by steps of session e084c001. Beside it, turn t2 is open: the request to take the lock out, the two edits, the passing test run and the reply." />
 
-	![Commit 9a1b2e8, Round invoice totals once: its piece in src/totals.ts was made by steps t2/c1 and t2/c4 of session 3f9c2a7. Beside it, turn t2 is open: the request fix it and add a test, two edits, a failed test run, a passing one and the reply. Turn t3, commit it, is marked as the commit's last point](/wisdom-docs/screenshots/commits-commit.png)
+	The steps that made commit `9c983e2`, and the turn behind two of them.
+	</TabItem>
+	<TabItem label="What landed on main">
+	<Shot name="commits-main" alt="main in the Commits viewer: 1 of 2 changes is explained by recorded sessions. On the canvas, the first commit landed directly with no record, and pull request #41 landed as a merge commit from the branch overdue-emails, with commit 9c983e2." />
+
+	A status for each change, and how it got to main: a merge, a squash or a direct commit.
 	</TabItem>
 </Tabs>
 
-Shown with the invoice-api example from these docs, built by Wisdom's own Commits builder.
+- **Live.** It checks every two seconds, so the open page updates as you or an agent commit, amend or
+  rebase.
+- **Only this machine.** It shows your branches, your recordings and, in team mode, the teammates'
+  sessions `wisdom team fetch` brought. It needs neither team mode nor a remote.
+- **Checked again, not trusted.** Each status is worked out from your recordings: a step's change must
+  still be in its session, and a guide must pass its check.
+
+For the whole team, the same viewer runs from your git remote, behind a GitHub sign-in: see
+[Team dashboard](../../team/team-dashboard/).
 
 ## What's in it
 
@@ -54,19 +43,12 @@ Shown with the invoice-api example from these docs, built by Wisdom's own Commit
 | main | What has landed and how, on a canvas with the oldest change on the left, and the commits that need a closer look. |
 | Active branches | Work not on main yet, from the last 90 days. |
 | A change | A merged or open pull request, or a branch's work: how it landed, its commits, and the sessions behind them. A line runs from each commit to its last point in the session. |
-| A commit | Its pieces and the step that made each, its guide, how its record was found, and its sessions turn by turn, with **◆ last point** on the turn to start reading from. |
+| A commit | Its pieces and the step that made each, its guide, how its record was found, and its sessions turn by turn. **◆ last point** marks [the turn to start reading from](../read-a-commit/#where-to-start-reading). |
 | People | Each person's recent changes and the sessions they recorded. |
-| Sessions | Every session a commit's record names, newest first; one opens in the panel with its turns. |
+| Sessions | Every session a commit's record names, newest first. |
 
-Choose a commit to see its pieces, then a step to open its turn beside it. A commit's
-[last point](../read-a-commit/#where-to-start-reading) is the last turn begun when it was made:
-everything before it is that commit's history. The team dashboard
-adds a [Pull requests](../../team/team-dashboard/#pull-requests) page.
-
-Sessions and their turns open in the panel on the right. Drag its left edge to make it wider or
-narrower, or press **Expand** to give it most of the screen for reading turns and their output;
-**Restore** brings it back, and a double-click on the edge resets it. Your browser remembers the
-width.
+Sessions and their turns open in the panel on the right. Drag its left edge to change its width, or press
+**Expand** to give it most of the screen; **Restore** brings it back.
 
 ## What the statuses mean
 
@@ -77,7 +59,8 @@ width.
 | **needs attention** | Evidence is missing or doesn't hold up. See below. |
 | **no record** | The commit has no record or link: made without Wisdom, or a merge, which carries no work of its own. |
 
-A status always comes with its reason. **Needs attention** means one of these:
+No status judges the code. It says only how well the recording explains it, and always comes with a
+reason. **Needs attention** means one of these:
 
 | Reason | What to do |
 | --- | --- |
@@ -87,10 +70,11 @@ A status always comes with its reason. **Needs attention** means one of these:
 | Tied by position only | A rebase merge paired two commits by their order, not by an identical change. Compare them yourself. |
 | A cited step changed | The session no longer holds that step as recorded, such as after a redaction. Read the step before relying on it. |
 
-No status judges the code. They say only how well the recording explains it.
+A teammate's session that `wisdom team fetch` hasn't brought yet shows as *not fetched*, in grey. It never
+changes a status.
 
 The same answers come from the terminal: [Read a commit](../read-a-commit/) shows
-`wisdom glance --commit`, what its labels mean, and how a commit's record and guide are kept.
+`wisdom glance --commit` and what its labels mean.
 
-Commits never affects recording. If it can't start, capture carries on and `wisdom doctor` says
+Commits never affects recording. If it can't start, recording carries on and `wisdom doctor` says
 why; see [Usage or Commits won't open](../../help/troubleshooting/#usage-or-commits-wont-open).

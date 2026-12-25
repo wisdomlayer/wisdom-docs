@@ -1,14 +1,12 @@
 ---
 title: Keep it healthy
-description: Check, repair, run the background service, and clean up old sessions.
+description: Check a project, repair its hooks, and run the background service.
 sidebar:
   order: 8
 ---
 
-import { Aside } from '@astrojs/starlight/components';
-
-Wisdom mostly runs on its own. When a session isn't recorded, or after you move Wisdom or
-change Node versions, start here.
+Wisdom runs on its own. If a session isn't recorded, or after you change Node versions, one command tells
+you what's wrong and how to fix it.
 
 ## Check
 
@@ -16,11 +14,9 @@ change Node versions, start here.
 wisdom doctor
 ```
 
-Checks the background service, Usage and Commits, each agent's hooks, skill and version, Codex
-hook trust, events waiting to be recorded, and `wisdom.yaml`. In team mode it also checks the team
-file, its trusted commands, whether `git pull` brings commit links, and links waiting to be sent.
-It changes nothing, prints the fix for each problem, and exits with code 1 when there is one. In a
-terminal it's coloured; piped or read by an agent, it's plain text (`NO_COLOR=1` turns colour off).
+It checks the background service, Usage and Commits, each agent's hooks, skill and version, events waiting
+to be recorded, and `wisdom.yaml`. In team mode it also checks the team file and its trusted commands. It
+changes nothing, prints the fix for each problem, and exits with code 1 when there is one.
 
 | Level | Meaning |
 | --- | --- |
@@ -32,12 +28,12 @@ A healthy project looks like this:
 
 ```txt title="Output" wrap
 Wisdom 0.12.0 · Node 26.13.0
-Project /home/maya/invoice-api
+Project /home/karan/billing
 
-ok       Daemon       running at http://127.0.0.1:7434 (PID 14144), 45 sessions
+ok       Daemon       running at http://127.0.0.1:7434 (PID 14144), 1 session
 ok       Usage        http://127.0.0.1:7435
 ok       Commits      http://127.0.0.1:7436
-note     Claude Code  hooks in place in the project's settings (your own login), skill installed, version 2.1.335, last tested with 2.1.317
+note     Claude Code  hooks in place in the project's settings (your own login), skill installed, version 2.1.358, last tested with 2.1.317
 note     Codex        hooks are not trusted yet (10 to review), so sessions are read from their files only
                       fix: codex, here: trust this project, then review Wisdom's hooks in /hooks
 ok       Pi           hooks in place in the project's settings (your own login), skill installed, version 1.2.0
@@ -92,11 +88,11 @@ the folders you don't need diffed with `recording.skipFolders` or `recording.ign
 
 ## Commit guides
 
-Each commit's record and guide are made by a background job after the commit. It writes one
-line to `.wisdom/jobs.log` when it ends:
+In team mode, or after `wisdom guide model on`, a background job makes each commit's record and
+[guide](../commit-guides/) after the commit. It writes one line to `.wisdom/jobs.log` when it ends:
 
 ```txt title=".wisdom/jobs.log" wrap
-2026-11-11T09:41:02.118Z a4c91e2b7f30 job · record kept · guide by claude-haiku-5-5 via Claude Code, reading the sessions back from their last points, check passed, writer 38.4 s, $0.0031 · 40 s
+2026-12-24T05:41:22.116Z 9c983e2e2552 job · record kept · guide by Wisdom, no model, check passed · 1 s
 ```
 
 A job that died is started again, up to three times; after that your next `git push` or
@@ -112,7 +108,7 @@ record says `record kept later`.
 ## Move or back up a project
 
 Stop the service first (`wisdom daemon stop`), then move or copy the whole folder. Recording
-carries on in the new place, and sessions recorded there get a `project-moved` gap, since their older
-records name the old folder. Codex asks you to approve the changed hook again in `/hooks`. For a backup, copy all of `.wisdom/`, and treat the copy like a
+carries on in the new place. Older sessions get a `project-moved` gap there, since their records name the
+old folder. Codex asks you to approve the changed hook again in `/hooks`. For a backup, copy all of `.wisdom/`, and treat the copy like a
 password: it holds your sessions unredacted, secrets included. A project set up before 0.7.0 with
 `wisdom track` also has those agents' logins in it.

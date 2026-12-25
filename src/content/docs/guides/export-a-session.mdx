@@ -1,23 +1,23 @@
 ---
 title: Export as Markdown
-description: Turn a session into one Markdown document for a pull request, an issue or anyone without Wisdom.
+description: Turn a session into one Markdown file that anyone can read, with or without Wisdom.
 ---
 
-An export is one Markdown file that anyone can read, with or without Wisdom. Use it in a pull
-request description, an issue, or your own notes.
+Put a session in a pull request description, an issue or your own notes. An export is one Markdown file,
+and the reader doesn't need Wisdom.
 
 ```sh title="Terminal"
-wisdom export 3f9c2a71                        # saved in .wisdom/shared-out/
-wisdom export 3f9c2a71 --out session.md       # choose the file
-wisdom export 3f9c2a71 --redact --out -       # print it, to paste or pipe
+wisdom export e084c001                   # saved in .wisdom/shared-out/
+wisdom export e084c001 --out session.md  # choose the file
+wisdom export e084c001 --redact --out -  # print it, to paste or pipe
 ```
 
 With `--out -` only the document goes to standard output; every message goes to standard error. So
 you can pipe it:
 
 ```sh title="Terminal"
-wisdom export 3f9c2a71 --redact --out - | clip       # Windows
-wisdom export 3f9c2a71 --redact --out - | pbcopy     # macOS
+wisdom export e084c001 --redact --out - | clip       # Windows
+wisdom export e084c001 --redact --out - | pbcopy     # macOS
 ```
 
 ## What's in it
@@ -25,22 +25,22 @@ wisdom export 3f9c2a71 --redact --out - | pbcopy     # macOS
 Everything, in recorded order: each prompt and reply in full, each tool call as a folded block with
 its whole input and output, and each turn's changes as raw `diff` blocks. Gaps appear where they
 happened. Recorded thinking is folded too, and thinking the agent didn't record is named, not hidden.
-Nothing is summarized or cut, and there's no length limit.
+Nothing is summarised or cut, and there's no length limit.
 
 This is how one starts:
 
-````md title="3f9c2a71.md" wrap
-# totals are off by a cent on some invoices, find out why · claude-code session 3f9c2a71
+````md title="e084c001.md" wrap
+# when an invoice is overdue, email them every morning at 9 until they pay. and lo · claude-code session e084c001
 
-claude-code 2.1.319 · 2026-12-02 16:53Z · 3 turns · 9 tool calls · 1 failed · 3 changes · 320,104 tokens
+claude-code 2.1.358 · 2026-12-24 05:40Z · 3 turns · 13 tool calls · 2 failed · 4 changes · 352,405 tokens
 
-Session `3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90`, read at version 38. Recorded evidence in recorded order: nothing below is summarized or reworded.
+Session `e084c001-3edf-42c0-b440-1180a8ccc37c`, read at version 244. Recorded evidence in recorded order: nothing below is summarized or reworded.
 
-## t1 · totals are off by a cent on some invoices, find out why
+## t1 · when an invoice is overdue, email them every morning at 9 until they pay. and lo
 
 **Prompt**
 
-> totals are off by a cent on some invoices, find out why
+> when an invoice is overdue, email them every morning at 9 until they pay. and lock their account once they're 14 days late
 
 <details><summary>t1/c1 · Bash · ok</summary>
 
@@ -48,7 +48,8 @@ Session `3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90`, read at version 38. Recorded evi
 
 ```
 {
-  "command": "rg -n \"round(\" src"
+  "command": "git ls-files; git log --stat | head -40",
+  "description": "List tracked files and recent history"
 }
 ```
 ````

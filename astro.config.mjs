@@ -30,6 +30,8 @@ export default defineConfig({
 	redirects: {
 		'/guides/share-with-your-team': '/wisdom-docs/team/set-up/',
 		'/guides/team-dashboard': '/wisdom-docs/team/team-dashboard/',
+		// Its limits now stand on the pages they belong to.
+		'/help/limitations': '/wisdom-docs/concepts/what-gets-recorded/',
 	},
 	integrations: [
 		flagsStayWhole,
@@ -54,7 +56,7 @@ export default defineConfig({
 				starlightLlmsTxt({
 					projectName: 'Wisdom',
 					// A picture has a light and a dark copy (Shot.astro): name it once. Nor are heading links text.
-					customSelectors: { all: ['.light\\:sl-hidden', '.sl-anchor-link'] },
+					customSelectors: { all: ['.light\\:sl-hidden', '.sl-anchor-link', '.drawing'] },
 					description: 'Wisdom records Claude Code, Codex and Pi sessions on your own machine, links each commit to the steps that made it, and lets people and agents read them: in the terminal, in the browser, through a skill, and in team mode through your own git remote.',
 					details: [
 						'- Install: `npm install -g @wisdomlayer/wisdom` (Node.js 24 or newer; before 0.7.0 the package was `@oqura/wisdom`). Then run `wisdom connect` in a project and start the agent as usual.',
@@ -98,9 +100,11 @@ export default defineConfig({
 					{ label: 'Getting started', items: [{ autogenerate: { directory: 'getting-started' } }] },
 					{ label: 'Record and read', items: [
 						'guides/record-sessions',
+						'guides/find-out-why',
 						'guides/read-a-session',
 						'guides/search-sessions',
 						'guides/read-a-commit',
+						'guides/commit-guides',
 						'guides/agents-read-sessions',
 					] },
 					{ label: 'In your browser', items: [
@@ -127,12 +131,34 @@ export default defineConfig({
 						'guides/keep-it-healthy',
 						'guides/delete-sessions',
 						'help/troubleshooting',
-						'help/limitations',
+						'help/upgrade-notes',
 					] },
 				] },
 				{ label: 'Enterprise', items: [
-					{ label: 'Start here', items: ['enterprise'] },
-					{ label: 'Work together', items: ['enterprise/review-a-pull-request'] },
+					{ label: 'Start here', items: [
+						'enterprise',
+						'enterprise/how-it-works',
+						'enterprise/move-from-open-source',
+					] },
+					{ label: 'Set up', items: [
+						'enterprise/set-up-the-server',
+						'enterprise/github-sign-in',
+						'enterprise/connect-repositories',
+						'enterprise/ci',
+					] },
+					{ label: 'Work together', items: [
+						'enterprise/review-a-pull-request',
+						'enterprise/decisions',
+						'enterprise/sessions',
+						'enterprise/handoffs',
+						'enterprise/search',
+					] },
+					{ label: 'Run it', items: [
+						'enterprise/people-and-access',
+						'enterprise/security',
+						'enterprise/backups-and-updates',
+					] },
+					{ label: 'Reference', items: ['enterprise/commands'] },
 				] },
 			],
 		}),

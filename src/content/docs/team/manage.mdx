@@ -7,6 +7,8 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
+Everyday upkeep for a repository [in team mode](../set-up/).
+
 ## Commands the team file runs
 
 `check` and `guides.command` in `wisdom-team.yaml` are commands Wisdom runs on every teammate's
@@ -22,7 +24,7 @@ allow it, an untrusted `check` keeps sessions home and an untrusted `guides.comm
 guide, so CI flags the commit. Only the command's text is compared, not a script it runs:
 review changes to such scripts as you would the team file.
 
-It asks the same about the team's own [read filters](../../guides/agents-read-sessions/#filters), the
+It asks the same about the team's own [read filters](../../reference/read-filters/), the
 files under `filters.files`, and yours in `.wisdom/filters/`. A filter file is allowed by its whole
 content, so any change to it is asked about again. Until you allow one, `wisdom open` reads
 without it and says it isn't trusted. `wisdom connect` and `wisdom doctor` name only
@@ -41,25 +43,24 @@ wisdom guide model on
 A model then reads each commit's sessions, back from where the commit was made, and explains it.
 Your `git push` waits for a guide still being written, up to five minutes. `wisdom guide model off`
 goes back to the plain guide. It only changes your own clone. For one commit, before you push it:
-`wisdom guide <commit> --model`. See [model guides](../../guides/read-a-commit/#model-guides).
+`wisdom guide <commit> --model`. See [model guides](../../guides/commit-guides/#a-model-guide).
 
-Everything else about guides is the same for the whole team: the model, how long and how many
-steps it may take, and any extra words come from `guides` in
-[`wisdom-team.yaml`](../../reference/files-and-config/#wisdom-teamyaml), and a person's own
-`wisdom.yaml` can't change them. There, `guides.command` names another writer for everyone
+Everything else about guides is the same for the whole team, and comes from `guides` in
+[`wisdom-team.yaml`](../../reference/files-and-config/#wisdom-teamyaml): the model, how long and how
+many steps it may take, and any extra words. A person's own `wisdom.yaml` can't change them. There, `guides.command` names another writer for everyone
 (Codex, an API key, a local model).
 
 ## Remove a session
 
 ```sh title="Terminal"
-wisdom team delete 3f9c2a71
+wisdom team delete e084c001
 ```
 
 Name it by its ID, its first 8 characters or more, or `<recorder>/<session-id>` when two machines
 recorded sessions under one ID. Wisdom shows the session, then asks:
 
 ```txt title="Output" wrap
-  eea80269-52d6-4afe-a2db-8fa51d8de3c6/3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90  yours, claude-code, started 2026-11-11, pushed 2026-11-11
+  eea80269-52d6-4afe-a2db-8fa51d8de3c6/e084c001-3edf-42c0-b440-1180a8ccc37c  yours, claude-code, started 2026-12-24, pushed 2026-12-25
 This session to remove from the team's store for everyone, and onto the deletion list so no clone pushes it back. Teammates' copies go at their next wisdom team fetch. Recordings on machines stay.
 ? Remove this session for the whole team? It cannot be undone. (y/N, recommended: no) y
 ```
@@ -67,7 +68,7 @@ This session to remove from the team's store for everyone, and onto the deletion
 A share of the session that a teammate imported by hand stays too. Their fetch says so:
 
 ```txt title="Output" wrap
-The team deleted session 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90; your share 5b2e8c47 of it stays: wisdom import --remove 5b2e8c47
+The team deleted session e084c001-3edf-42c0-b440-1180a8ccc37c; your share 43a615ee of it stays: wisdom import --remove 43a615ee
 ```
 
 To remove old sessions as a habit, set `retentionDays` in `wisdom-team.yaml` and run

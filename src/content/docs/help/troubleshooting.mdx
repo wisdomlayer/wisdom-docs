@@ -66,7 +66,7 @@ Your agent keeps working in all of these. Wisdom never blocks it.
 | `Cannot run Claude Code (…)` | Wisdom couldn't find the agent. Put it on your `PATH`, or pass `--claude-bin` (`--codex-bin`, `--pi-entry`). |
 | `--… is not valid for …` | The option belongs to another command. See [CLI](../../reference/cli/#options). |
 | `Unknown command: start. Did you mean: wisdom daemon start?` | Service commands start with `daemon`. |
-| `wisdom … is gone` or `wisdom … is now: …` | The command was removed or renamed in 0.7.0. The message names what to use; the whole list is under [Upgrading](../../getting-started/installation/#upgrading-from-oqurawisdom). |
+| `wisdom … is gone` or `wisdom … is now: …` | The command was removed or renamed in 0.7.0. The message names what to use; the whole list is under [Upgrading](../upgrade-notes/#upgrading-from-oqurawisdom). |
 | `--from is now --source for handoff` | Use `--source <session-id>`. `--from` is still the paging option of `glance` and `open`. |
 | Every agent shows hook errors in every project | Wisdom was removed with `npm uninstall` before `wisdom uninstall`, so the hooks point to nothing. Install it again, run `wisdom uninstall`, then remove the package. |
 | PowerShell refuses to run `wisdom` | Scripts are blocked: use `wisdom.cmd` and `npm.cmd`. |
@@ -98,7 +98,7 @@ Your agent keeps working in all of these. Wisdom never blocks it.
 | You see | What to do |
 | --- | --- |
 | `not trusted yet` | Read the team file's commands, then `wisdom team trust`. |
-| `wisdom-team.yaml names store: …` | That store isn't part of Wisdom, so nothing of Wisdom's was sent. A `git push` still sends your code. Take the `store` line out of `wisdom-team.yaml` to use your git remote. |
+| `wisdom-team.yaml names store: …` | Nothing of Wisdom's was sent, though a `git push` still sends your code. For `wisdom-server`, your team uses Wisdom Enterprise: [install its package](../../enterprise/connect-repositories/#set-up-a-laptop). For any other name, take the `store` line out of `wisdom-team.yaml` to use your git remote. |
 | `held back …; it is tried again at each push` | The team's `check` refused that session, or couldn't run here. |
 | `agent work without a guide` in CI | The commit has no guide; the reason follows. `wisdom guide <commit>`, then push. |
 | `session … is not on origin` in CI | Whoever made the commit runs `wisdom team push`. |

@@ -1,6 +1,6 @@
 ---
 title: Share a session
-description: Send a session to a teammate as one file, and read one you received.
+description: Send a session to a teammate as one file, after a secret check, and read one you received.
 sidebar:
   order: 6
 ---
@@ -8,8 +8,8 @@ sidebar:
 import { Aside } from '@astrojs/starlight/components';
 import Flow from '../../../components/Flow.astro';
 
-Recordings never leave your machine on their own. These commands send one session by hand,
-and each one checks for secrets first. To share with every push instead, see
+Send a session as one file, and your teammate's agents can read it, clone it or carry it on. Wisdom checks
+it for secrets before anything is written. To share with every push instead, see
 [Set up team mode](../../team/set-up/).
 
 <Flow
@@ -25,8 +25,8 @@ and each one checks for secrets first. To share with every push instead, see
 ## Share
 
 ```sh title="Terminal"
-wisdom share 0f3c8a1e
-wisdom share 0f3c8a1e 01a1aca0 --out a.wisdom-share
+wisdom share e084c001
+wisdom share e084c001 9f00aa12 --out overdue.wisdom-share
 ```
 
 This writes one file with the sessions' records, diffs and transcript copies. It never holds
@@ -34,14 +34,13 @@ logins. By default it goes to `.wisdom/shared-out/`, which git ignores.
 
 ## The secret check
 
-Before writing anything, Wisdom lists every value that looks like a secret (API keys, tokens,
-private keys, `PASSWORD=` and similar) or a personal detail such as an email address, masked,
-with where it appears:
+Before writing anything, Wisdom lists every value that looks like a secret or a personal detail, masked,
+with where it appears. For example:
 
 ```txt title="Output" wrap
 Found 2 possible secrets:
   1  openai-key         sk-pro…3456       t1 · Bash output  (and 2 other places)
-  2  secret-assignment  hu…               t1 · patch of notes.txt
+  2  secret-assignment  hu…               t1 · transcript
 
 Redact all and share? [r] redact all  [c] choose one by one  [k] keep all  [x] cancel:
 ```
@@ -79,7 +78,7 @@ The check finds the shapes it knows and will miss others. Look through what you 
 ## Import
 
 ```sh title="Terminal"
-wisdom import 0f3c8a1e-20261106-1402.wisdom-share
+wisdom import e084c001-20261225-0519.wisdom-share
 ```
 
 Each session in the file becomes a **share**: a read-only copy with an ID of its own, 8
@@ -87,10 +86,10 @@ characters, kept in `.wisdom/shared/` and never mixed into your recordings. `wis
 prints each share's ID:
 
 ```txt title="Output" wrap
-Shared with you from shop-api, shared 2026-11-06 14:02Z, 1 share, each named by its share ID:
-  7f3a91c2  claude-code  3 turns, session 0f3c8a1e-…
+Shared with you from billing, shared 2026-12-25 05:19Z, 1 share, each named by its share ID:
+  43a615ee  claude-code  3 turns, session e084c001-3edf-42c0-b440-1180a8ccc37c
 The sender redacted 2 values.
-Read-only, as recorded on the sender's machine. Read it with: wisdom glance 7f3a91c2 · remove it with: wisdom import --remove 7f3a91c2
+Read-only, as recorded on the sender's machine. Read it with: wisdom glance 43a615ee · remove it with: wisdom import --remove 43a615ee
 ```
 
 You can also drop the file into `.wisdom/shared/`, and the service imports it within a few
@@ -108,22 +107,22 @@ Name it by its share ID. `wisdom glance` lists shares after your own sessions:
 ```txt title="Output" wrap
 shared with you · 1 share, read-only, each named by its share ID
 
-7f3a91c2  claude-code  2026-11-06 10:00Z  3 turns  session 0f3c8a1e-…  from shop-api, shared 2026-11-06 14:02Z
+43a615ee  claude-code  2026-12-24 05:40Z  3 turns  session e084c001-3edf-42c0-b440-1180a8ccc37c  from billing, shared 2026-12-25 05:19Z
 ```
 
 A glance of it says where it came from, what the sender redacted, and how to remove it:
 
 ```txt title="Output" wrap
-session 0f3c8a1e-… · claude-code 2.1.318 · closed · version 24
-shared copy from shop-api, shared 2026-11-06 14:02Z · read-only, as recorded on the sender's machine
-redacted by sender ×2 · patches edited by redaction: notes.txt
-share 7f3a91c2 · session 0f3c8a1e-… · yours: clone or hand off from it; remove it with wisdom import --remove 7f3a91c2
+session e084c001-3edf-42c0-b440-1180a8ccc37c · claude-code 2.1.358 · closed (session-ended: other) · version 244
+shared copy from billing, shared 2026-12-25 05:19Z · read-only, as recorded on the sender's machine
+redacted by sender ×2
+share 43a615ee · session e084c001-3edf-42c0-b440-1180a8ccc37c · yours: clone or hand off from it; remove it with wisdom import --remove 43a615ee
 ```
 
 The share keeps the session ID its agent gave it, so the evidence is never rewritten. Read it
 like any session. You can't resume someone else's recording. To carry the work on,
 [clone it](../clone-a-session/), or start a new session that reads it:
-`wisdom handoff claude --source 7f3a91c2`.
+`wisdom handoff claude --source 43a615ee`.
 
 The session ID works too. It opens your own recording if you have one, then the team's copy if
 [team mode](../../team/how-sharing-works/#what-a-teammate-gets) brought it, then the share. When
@@ -132,11 +131,11 @@ several shares hold it, Wisdom lists them, each by its share ID, and opens none.
 ## Remove a share
 
 ```sh title="Terminal"
-wisdom import --remove 7f3a91c2
+wisdom import --remove 43a615ee
 ```
 
 ```txt title="Output" wrap
-Removed share 7f3a91c2 of session 0f3c8a1e-77b2-4c10-9a5e-2d81c6f04b3a.
+Removed share 43a615ee of session e084c001-3edf-42c0-b440-1180a8ccc37c.
 ```
 
 The session ID works when only one share holds it. If the file held several sessions, only that

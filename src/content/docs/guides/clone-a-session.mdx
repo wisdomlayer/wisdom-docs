@@ -1,16 +1,16 @@
 ---
 title: Clone a session
-description: Carry a session on as a new one that already holds its conversation, one you imported or your own.
+description: Carry a session on in a new one that already remembers all of it.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 import Flow from '../../../components/Flow.astro';
 
-A clone is a **new** session of the same agent that already holds another session's conversation.
-The agent carries on as if it had done that work itself. The original is never changed.
+A clone is a new session that already holds another session's conversation. The agent carries on as if it
+had done that work itself, and the original is never changed.
 
 ```sh title="Terminal"
-wisdom clone 3f9c2a71
+wisdom clone e084c001
 ```
 
 <Flow
@@ -46,14 +46,14 @@ After [`wisdom share`](../share-a-session/) on their machine and `wisdom import`
 share by the share ID `wisdom import` printed:
 
 ```sh title="Terminal"
-wisdom import 3f9c2a71-20261111-1402.wisdom-share
-wisdom clone 5b2e8c47
+wisdom import e084c001-20261225-0519.wisdom-share
+wisdom clone 43a615ee
 ```
 
 ```txt title="Output" wrap
-Cloned claude-code session 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 (shared from invoice-api), 3 turns, into new session 3bc87174-4faa-44d9-9860-2d2f81a20c60.
+Cloned claude-code session e084c001-3edf-42c0-b440-1180a8ccc37c (shared from billing), 3 turns, into new session 3bc87174-4faa-44d9-9860-2d2f81a20c60.
 Wisdom records it from here on. The cloned turns stay readable in the original.
-Note: 2 files differ on disk from what this session remembers: src/totals.ts, test/totals.test.ts.
+Note: 2 files differ on disk from what this session remembers: src/overdue.ts, test/overdue.test.ts.
 ```
 
 Then the agent opens in your terminal, with the conversation in place. If the agent can't start,
@@ -81,13 +81,13 @@ attempt and the original left alone. There's nothing to share or import. Use the
 
 ```sh title="Terminal"
 wisdom glance    # find it
-wisdom clone 3f9c2a71
+wisdom clone e084c001
 ```
 
 ```txt title="Output" wrap
-Cloned claude-code session 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90, 3 turns, into new session bd19c3f3-17e2-4563-8e2d-bcccd636dae3.
+Cloned claude-code session e084c001-3edf-42c0-b440-1180a8ccc37c, 3 turns, into new session bd19c3f3-17e2-4563-8e2d-bcccd636dae3.
 Wisdom records it from here on. The cloned turns stay readable in the original.
-Note: 1 file differs on disk from what this session remembers: src/totals.ts.
+Note: 1 file differs on disk from what this session remembers: src/overdue.ts.
 ```
 
 ## How a clone is recorded
@@ -95,14 +95,14 @@ Note: 1 file differs on disk from what this session remembers: src/totals.ts.
 A clone's glance says where it came from:
 
 ```txt title="Output" wrap
-session bd19c3f3-17e2-4563-8e2d-bcccd636dae3 · claude-code 2.1.319 · closed (idle) · version 53
-resume with: claude --resume bd19c3f3-17e2-4563-8e2d-bcccd636dae3 (in /home/maya/invoice-api)
+session bd19c3f3-17e2-4563-8e2d-bcccd636dae3 · claude-code 2.1.358 · closed (idle) · version 259
+resume with: claude --resume bd19c3f3-17e2-4563-8e2d-bcccd636dae3 (in /home/karan/billing)
 …
-cloned from 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90 (claude-code) at version 38 · 3 turns
+cloned from e084c001-3edf-42c0-b440-1180a8ccc37c (claude-code) at version 244 · 3 turns
 …
-not recorded  history-cloned:The first 3 turns happened in 3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90; their file changes were made there, not here. (seq 3)
+not recorded  history-cloned:The first 3 turns happened in e084c001-3edf-42c0-b440-1180a8ccc37c; their file changes were made there, not here. (seq 3)
 
-t1  in        now do the same for credit notes
+t1  in        now add the grace period for northwind
 ```
 
 - **Only prompts after the clone are its turns.** The copied ones are read in the original.
@@ -129,7 +129,6 @@ otherwise `wisdom clone` writes nothing and says `Run: wisdom connect`.
   long session, a [handoff](../hand-off-work/) starts lighter.
 - **It needs the agent's transcript.** A session Wisdom holds no transcript copy of can't be cloned;
   Wisdom says so and suggests reading it or handing off.
-- **Another login is not confirmed yet.** Claude Code signs its thinking and Codex encrypts its
-  reasoning, and whether a clone resumes under a different login than the one that recorded it hasn't
-  been tested. Claude Code, Codex and Pi all find and open a clone; Pi was resumed in full with a
-  scripted model.
+- **A clone of a teammate's session may not open under your login.** Claude Code signs its thinking and
+  Codex encrypts its reasoning, and this hasn't been tested between two logins yet. If it doesn't open,
+  use a [handoff](../hand-off-work/).

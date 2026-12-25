@@ -1,0 +1,95 @@
+---
+title: Commit guides
+description: A short account of each commit for its reviewer, written from the sessions behind it.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+A guide sits under a commit and says which sessions are behind it and where to start reading. By
+default Wisdom writes it from the record, with no model and at no cost. If you want it to say why the
+change was made, a model can write it.
+
+You see a commit's guide at the end of [`wisdom glance --commit`](../read-a-commit/), and in
+[Commits](../commits/). Only commits with agent work get one.
+
+## Which guide you get
+
+| Guide | How you get it | Written by |
+| --- | --- | --- |
+| Plain | The default. In local mode, built each time you read a commit with a kept record. In team mode, or with `wisdom guide <commit>`, written once and kept in the record. | Wisdom, with no model |
+| Model (beta), for one commit | `wisdom guide <commit> --model` | Claude Haiku 5.5 through your Claude Code, or `guides.model` in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml) (in team mode, [`wisdom-team.yaml`](../../reference/files-and-config/#wisdom-teamyaml)) |
+| Model (beta), for every commit | `wisdom guide model on`. `wisdom guide model off` goes back to the plain guide. | The same |
+
+Read any guide as a summary, not as evidence. Wisdom checks that it covers every session and that each
+turn it cites exists, but not that it's right.
+
+## A plain guide
+
+```txt title="Output" wrap
+    ## Sessions
+    - session e084c001 · claude-code · last point t3
+      Start at [t3 e084c001] and read back.
+```
+
+It names each session with its last point, and any part of the commit that no recording explains.
+
+## A model guide
+
+A model starts at each session's last point and reads back, because the reason for a change often sits
+in an earlier turn. Then it writes what each session did for the commit, and why. For commit
+`9c983e2`, which sends the overdue emails:
+
+```sh title="Terminal"
+wisdom guide 9c983e2 --model
+```
+
+```txt title="Output" wrap
+guide · written by claude-haiku-5-5 via Claude Code, reading the sessions back from their last points, 2026-12-24 05:43Z · derived, not evidence · Wisdom checked that it covers every item and that its citations exist, not that it is right
+    ## Summary
+    Customers with overdue invoices get one email every morning at 9, until they pay.
+
+    ## Sessions
+    - session e084c001 · claude-code · last point t3
+      You asked for a daily email, and for accounts to be locked after 14 days [t1 e084c001]. You then had the lock taken out, because Northwind pays three weeks late every month and is the biggest customer [t2 e084c001].
+
+    ## Beyond the edits
+    Departed from the request: none found in what was read.
+    Reasons from other turns: no account is locked for paying late [t2 e084c001].
+    Tests run: npm test, all 5 passed [t2 e084c001].
+    Read back to: t1 [t1 e084c001].
+```
+
+Each citation is a turn you can open, so a reviewer can check every sentence against the recording.
+**Beyond the edits** covers what a diff can't show: where the agent didn't do what was asked, reasons
+given in other turns, the tests it ran, and how far back the model read.
+
+If the model leaves a session out, Wisdom fills that entry from the record, marked
+`From the record, no model:`. A guide that doesn't pass Wisdom's check is asked for once more.
+
+<Aside title="In beta">
+A model can be wrong. Open the turns a guide cites before you rely on it.
+</Aside>
+
+### What it costs, and what it sends
+
+- **Cost.** In Wisdom's first tests, when guides read less of each session, one cost $0.0013 to $0.0081
+  at API prices. A long session costs more. On a subscription, it comes from your plan. For guides
+  written after a commit, `.wisdom/jobs.log` shows the cost of each.
+- **What it sends.** The session text it reads goes to the model's provider through your Claude Code
+  login, as in any Claude Code session.
+- **What it needs.** The sessions must still be here. If one the commit names was deleted,
+  `wisdom guide` says so and writes nothing.
+
+## Good to know
+
+- `wisdom guide model on` adds one git hook, `post-commit`. It doesn't change your commit messages and
+  never pushes anything. If your repository tracks its hooks folder (Husky's `.husky/`), Wisdom prints
+  the line to add instead.
+- In team mode, `guides.command` in the team file can name another writer for everyone. See
+  [Manage team mode](../../team/manage/#have-a-model-write-guides).
+- A guide kept before 0.11.0 has an entry per turn (`## Turns`) or per piece (`## Items`), and is still
+  read and checked as it was.
+- Your agents run `wisdom guide` only when you ask, and add `--model` only when you ask for a model.
+
+If a guide is missing or failed, see [Commit guides](../keep-it-healthy/#commit-guides) in Keep it
+healthy.

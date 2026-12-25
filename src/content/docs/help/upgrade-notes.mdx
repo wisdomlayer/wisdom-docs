@@ -1,0 +1,109 @@
+---
+title: Upgrade notes
+description: What changes for you when you update Wisdom, version by version.
+sidebar:
+  order: 2
+---
+
+To update, stop the service, install the new version and connect again:
+
+```sh title="Terminal"
+wisdom daemon stop                    # in each project
+npm install -g @wisdomlayer/wisdom@latest
+wisdom connect                        # in each project
+```
+
+Your recorded sessions are kept. Read the notes from your version upwards. The
+[releases on GitHub](https://github.com/wisdomlayer/wisdom/releases) list every change.
+
+## Upgrading from 0.11.0
+
+Nothing you recorded changes, and there's nothing to convert.
+
+- **Deleting for the team** now asks first. `wisdom team delete` and `wisdom team prune` list what goes
+  and wait for a yes, so a script that runs them needs
+  [`agents: trusted` and `--yes`](../../guides/delete-sessions/#let-your-agents-delete).
+- **New:** [`wisdom delete`](../../guides/delete-sessions/), and deleting several sessions at once in
+  Usage.
+
+## Upgrading from 0.10.0
+
+Nothing you recorded changes, and there's nothing to convert.
+
+- **Reading a commit** now shows each session's [last point](../../guides/read-a-commit/#where-to-start-reading),
+  where to start reading back from. The plain guide has one entry per session. Guides already kept
+  stay as they are.
+- **In a team**, update together if you can. An older Wisdom doesn't know the new guides, so
+  [Commits](../../guides/commits/) on that machine marks those commits *needs attention*, and so does a
+  team dashboard whose CI file still [pins an older version](../../team/ci/).
+
+## Upgrading from 0.8.1
+
+Nothing you recorded changes, and there's nothing to convert. What 0.10.0 added is opt-in:
+[read filters](../../reference/read-filters/), which leave the passing lines out of a
+test run an agent reads.
+
+- **On Windows**, stop the service in each project first, as above. npm can't replace files a running
+  service is using, and fails with `EBUSY`.
+- **In a team**, 0.8.1 and 0.10.0 work side by side: what a push sends has the same format. 0.8.1
+  ignores a `filters` section in `wisdom-team.yaml`, so a teammate still on it gets no filters.
+- **In CI**, a file that pins 0.8.1 keeps working. [Change the pin](../../team/ci/) when your team
+  moves.
+
+## Upgrading from 0.7.0
+
+Nothing you recorded changes. Two things are new:
+
+- **Sessions shared with you** are now [shares](../../guides/share-a-session/#read-a-share), each
+  named by a share ID of its own. `wisdom glance` lists them by it.
+- **With a team dashboard**, its new [Pull requests tab](../../team/team-dashboard/#pull-requests)
+  needs two updates. Until then the dashboard works as before, without the tab:
+  - **The CI file.** Run `wisdom commits deploy` again, or [edit it by hand](#an-older-ci-file).
+  - **The sign-in app.** The same deploy, keeping the app, says where to give it read access to
+    pull requests, checks and issues, and the repository's owner approves that on GitHub.
+
+## Upgrading from `@oqura/wisdom`
+
+Until 0.6.2, Wisdom was published as `@oqura/wisdom`; from 0.7.0 it's `@wisdomlayer/wisdom`.
+Both install the command `wisdom`, so remove the old package first:
+
+```sh title="Terminal"
+wisdom daemon stop                    # in each project
+npm uninstall -g @oqura/wisdom
+npm install -g @wisdomlayer/wisdom
+wisdom connect                        # in each project
+```
+
+`wisdom connect` points each project's hooks at the new copy. Nothing is lost in between: an
+event a hook can't deliver waits in `.wisdom/spool/` and is recorded once Wisdom runs again.
+`wisdom doctor` names any hook still pointing at the old copy.
+
+0.7.0 also made setup simpler, and some commands are gone or renamed. Each old name now fails
+with a message that names the new one:
+
+| Before 0.7.0 | From 0.7.0 |
+| --- | --- |
+| `wisdom init`, `wisdom team init` | `wisdom connect`, which also asks about team mode |
+| `wisdom track claude` (or `codex`, `pi`) | Start `claude`, `codex` or `pi` as usual after `wisdom connect` |
+| `wisdom resume <id>` | The agent's own resume: `claude --resume <id>`, `codex resume <id>`, `pi --session <id>` |
+| `wisdom usage`, `wisdom dashboard` | `wisdom view usage` |
+| `wisdom commits` | `wisdom view commits` |
+| `wisdom handoff … --emit` | `wisdom ask` |
+| `wisdom handoff --from` | `--source` |
+| `wisdom guide model enable` / `disable` | `wisdom guide model on` / `off` |
+| `wisdom check --range` | `wisdom team check --range` |
+| `wisdom team hooks on` / `off` | Gone: team mode's git hooks are always on, and `wisdom disconnect` removes them |
+
+Sessions recorded with `wisdom track`, in the agent's own home inside `.wisdom/`, stay readable.
+`wisdom handoff` and `wisdom clone` still continue them. `wisdom doctor` notes an agent set up
+only that way; `wisdom connect` records it with your own login from then on.
+
+## An older CI file
+
+A `.github/workflows/wisdom.yml` written by an earlier Wisdom keeps working as it is.
+
+| Written by | What to change |
+| --- | --- |
+| 0.8.1 or 0.10.0 | `wisdom-version`, when your team updates. From 0.11.0 a commit's guide has a new form, which a dashboard built by an older version marks *needs attention*. The check on pull requests still passes them. |
+| 0.7.0 | It names `@v1` and lacks `issues: read`, so there's no Pull requests tab. Run `wisdom commits deploy` again, or change `@v1` to `@v2` and add `issues: read` under `permissions`. |
+| 0.6.0 or earlier | Wisdom's repository moved. Change `uses: Oqura-ai/wisdom/…` to `wisdomlayer/wisdom/…`. |

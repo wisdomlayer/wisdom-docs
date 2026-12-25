@@ -1,69 +1,65 @@
 ---
 title: Search sessions
-description: Find the turns where something was done or said, across every session in the project.
+description: Find where something was done, said or decided, across every session in the project.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-"Where did we do this?" used to take a glance per session. Search reads every session in the
-project at once, including ones shared with you, and returns the turns that hold your words,
-each with the position that opens it.
+Search reads every session in the project at once, including ones shared with you. It returns the
+turns that hold your words, each with the position that opens it.
 
 ```sh title="Terminal"
-wisdom glance --search "round once"
-wisdom open t2 --capture 3f9c2a71        # read the result that looks right
+wisdom glance --search "lock account"
+wisdom open t2 --capture e084c001  # read the result that looks right
 ```
 
-An example, for the session from the [home page](/wisdom-docs/):
+```txt frame="terminal" title="~/billing" wrap
+❯ wisdom glance --search "lock account" --search "northwind"
+search · "lock account", "northwind" · 3 turns with all the words, best first · version 244
+To read one, open its position, such as {"capture":"e084c001","open":"t2"}. A result says where the words are, not that it answers the question.
 
-```txt frame="terminal" title="~/invoice-api" wrap
-❯ wisdom glance --search "round once"
-search · "round once" · 2 turns with all the words, 1 with some, best first · version 412
-To read one, open its position, such as {"capture":"3f9c2a71","open":"t2"}. A result says where the words are, not that it answers the question.
+t2 in e084c001  claude-code  2026-12-24 05:40Z · 4 tool calls · 1 failed · changed src/overdue.ts, test/overdue.test.ts
+    in        take the lock out. northwind pays 3 weeks late every single month and they're our biggest customer
+    match     reply: The lock is gone for every customer, and so are the lines about it in the emails. Nothing in the job touches accounts now…
 
-t2 in 3f9c2a71  claude-code  2026-11-11 09:20Z · 5 tool calls · 1 failed · changed src/totals.ts, test/totals.test.ts
-    in        fix it and add a test
-    match     reply: Totals now round once, after the sum. A new test covers a 40-line invoice.
+t3 in e084c001  claude-code  2026-12-24 05:41Z · 1 tool call · no changes
+    in        good. commit it to a branch called overdue-emails and push
+    match     reply: …Before this goes live: - **Northwind:** they'll get a reminder every morning they're late, about 21 a month, unless you want the grace…
 
-t3 in 3f9c2a71  claude-code  2026-11-11 09:39Z · 1 tool call · no changes
-    in        commit it
-    match     reply: Committed as a4c91e2 "fix: round invoice totals once".
-
-t1 in 3f9c2a71  claude-code  2026-11-11 09:12Z · 6 tool calls · no changes
-    in        totals are off by a cent on some invoices, find out why
-    match     reply (some of the words): Each line item is rounded before the sum, so cents drift on long invoices.
+t1 in e084c001  claude-code  2026-12-24 05:40Z · 8 tool calls · 1 failed · changed src/overdue.ts, test/overdue.test.ts
+    in        when an invoice is overdue, email them every morning at 9 until they pay. and lock their account once they're 14 days late
+    match     reply: …This starts the day after the due date and stops once they've paid. - **Lock:** the account locks at the 9am run once any…
 
 
 complete · 15 lines
 ```
 
-Each result names its turn and session, what happened in it, your prompt, and where the words
-are: `input`, `reply`, `command` or `changed file`. A match only says where the words are. Open
-the turn to see whether it answers your question.
+Each result names its turn and session, your prompt, what happened, and where the words are: `input`,
+`reply`, `command` or `changed file`. Open the turn to see whether it answers your question.
 
-## Search with several phrasings
+## Phrase it several ways
 
-Search matches words, not meaning, so a question worded differently from the turn it's about can
-miss. Repeat `--search` with other ways of saying the same thing:
+Search matches words, not meaning. If the turn used other words, a single phrasing can miss it, so
+repeat `--search` with other ways of saying the same thing:
 
 ```sh title="Terminal" wrap
-wisdom glance --search "session naming" --search "rename session" --search "session title"
+wisdom glance --search "lock account" --search "late payment"
 ```
 
-For each phrasing, turns that hold all its words come first, then turns with some of them, and
-the rankings are merged. Leave out the question's own words, such as "where did we". English
-word endings don't matter: `round` also finds `rounded`. Misspelled words aren't found.
+For each phrasing, turns that hold all its words come first, then turns with some of them, and the
+rankings are merged. Leave out the question's own words, such as "where did we". English word endings
+don't matter: `lock` also finds `locked`. Misspelled words aren't found.
 
 ## Narrow it down
 
 | Option | What it keeps |
 | --- | --- |
-| `--file <path>` | Turns that changed that file, or a file in that folder. It matches whole parts of a path: `totals.ts` finds `src/totals.ts`, never `subtotals.ts`, and `src` finds everything under `src/`. It also works alone, newest first. |
+| `--file <path>` | Turns that changed that file, or a file in that folder. It matches whole parts of a path: `overdue.ts` finds `src/overdue.ts`, never `overdue.test.ts`, and `src` finds everything under `src/`. It also works alone, newest first. |
 | `--since <YYYY-MM-DD>` | Turns from that day on, counted from midnight in your time zone. The answer names that moment in UTC. |
 
 ```sh title="Terminal"
-wisdom glance --search "auth" --file src/auth --since 2026-11-01
-wisdom glance --file src/totals.ts    # the turns that changed it, newest first
+wisdom glance --search "email" --file src --since 2026-12-01
+wisdom glance --file src/overdue.ts  # the turns that changed it
 ```
 
 ## What is searched
@@ -72,13 +68,11 @@ wisdom glance --file src/totals.ts    # the turns that changed it, newest first
 | --- | --- |
 | Your prompts, every reply, shell commands, the names of changed files | Tool output, diffs, thinking, and commands that read Wisdom |
 
-It searches this project's sessions and the ones shared with you or fetched from your team. No
-model is used. Usage has no search box yet.
+It covers this project's sessions and the ones shared with you or fetched from your team. No model is
+used. Usage has no search box yet.
 
-The index lives in the background service's memory, never on disk. The first search after the
-service starts builds it, which takes seconds on a long history; later searches read only the
-turns that changed. Like any reading, a search names the version it read, so `--at` and `--from`
-page through a long answer without it changing under you.
+The first search after the background service starts builds an index in memory, which takes seconds on
+a long history. Later ones read only the turns that changed.
 
 ## Labels you may see
 
@@ -92,7 +86,7 @@ page through a long answer without it changing under you.
 | `No turn matches.` | Try other words, fewer words, or a file name. |
 
 <Aside title="For your agents">
-The reading skill teaches your agents to search before they glance session by session: to turn a
+The reading skill teaches your agents to search before they glance session by session: they turn a
 question into two to four short phrasings, send them together, and open the best results before
-answering. Ask in plain words, such as *Where did we decide how sessions are named?*
+answering. So ask in plain words, such as *Where did we decide not to lock accounts?*
 </Aside>

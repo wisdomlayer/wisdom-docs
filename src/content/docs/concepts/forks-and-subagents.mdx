@@ -5,8 +5,8 @@ sidebar:
   order: 3
 ---
 
-One agent session is one record. This page covers what happens when the work doesn't stay in one
-straight line.
+One agent session is one record. Work doesn't always stay in one straight line, so this page covers
+helpers, copies and worktrees.
 
 ## Subagents
 
@@ -14,8 +14,8 @@ A subagent belongs to the session that started it. A glance counts them, the cal
 points to it (`→ a1`), and `open` reads it like a turn:
 
 ```sh title="Terminal"
-wisdom open a1 --capture latest       # its task, calls, changes and report
-wisdom open a1/c2 --capture latest    # one of its calls, whole
+wisdom open a1 --capture latest     # its task, calls and report
+wisdom open a1/c2 --capture latest  # one of its calls, whole
 ```
 
 In Usage's Dev view, a subagent is nested under the call that started it. Claude Code's internal helpers

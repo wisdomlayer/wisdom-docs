@@ -1,131 +1,118 @@
 ---
 title: Read a session
-description: See a session at a glance, open the turn that matters, and read its labels.
+description: See what a session did at a glance, then open the turn that matters.
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
+import Diagram from '../../../components/Diagram.astro';
 
-Reading a session takes two moves: **glance** to see its shape, then **open** the part that
-matters. Your agents use the same two moves, through their skill.
+Reading takes two moves. **Glance** shows a session's shape: every turn, what you asked, and what
+happened. **Open** shows one part of it in full. Your agents read the same way, through their skill.
 
 ```sh title="Terminal"
-wisdom glance                          # every recorded session, newest first
-wisdom glance latest                   # one session: its shape and every turn
-wisdom open t2 --capture latest        # turn 2, whole
+wisdom glance                    # every recorded session, newest first
+wisdom glance latest             # one session: its shape and every turn
+wisdom open t2 --capture latest  # turn 2, whole
 ```
 
-Name a session by its full ID, by its first 8 or more characters, or as `latest` (the newest
-session with a turn). A short ID that fits several sessions is refused, with the list, so you
-can give more of it. A session shared with you is named by its
-[share ID](../share-a-session/#read-a-share). Every command finds `.wisdom/` from the folder you're
-in, like git finds `.git`.
+## Glance
 
-Not sure which session? [Search them all](../search-sessions/) with `wisdom glance --search`. To
-start from a commit instead, see [Read a commit](../read-a-commit/). In your browser,
-[Usage](../dashboard/) shows the same sessions as a chat or a tree of steps.
+```txt frame="terminal" title="~/billing" wrap
+❯ wisdom glance latest
+session e084c001-3edf-42c0-b440-1180a8ccc37c · claude-code 2.1.358 · closed (session-ended: other) · version 244
+resume with: claude --resume e084c001-3edf-42c0-b440-1180a8ccc37c (in /home/karan/billing)
+workspace /home/karan/billing
+started 2026-12-24 05:40Z · ended 2026-12-24 05:41Z
+3 turns · 13 tool calls · 2 failed · 4 changes · 0 subagents · 352,405 tokens · $0.4089 reported
+…
+t1  in        when an invoice is overdue, email them every morning at 9 until they pay. and lock their account once they're 14 days late
+    out       The reminder and lock logic is written and all 5 tests pass, but **it won't run in production yet**. Nothing in this repo calls `tick()`, and `sendEmail` only adds messages to an in-memory list. **What it does** (`src/overdue.ts`) - **Email…
+    8 tool calls · 1 failed · changed src/overdue.ts, test/overdue.test.ts
+
+t2  in        take the lock out. northwind pays 3 weeks late every single month and they're our biggest customer
+    out       The lock is gone for every customer, and so are the lines about it in the emails. Nothing in the job touches accounts now, however late a payment is. All 5 tests pass, including one that checks an account 28 days late stays unlocked. Nothin…
+    4 tool calls · 1 failed · changed src/overdue.ts, test/overdue.test.ts
+
+t3  in        good. commit it to a branch called overdue-emails and push
+    out       The overdue emails are committed and pushed to `overdue-emails` (commit `9c983e2`). It contains just the job, `src/overdue.ts`, and its tests, and `main` is unchanged. I haven't opened a pull request. Your repo's Wisdom hook also ran. It ad…
+    1 tool call · no changes
+```
+
+Your words are always shown whole. The agent's reply is cut to its start, and the last line of each
+turn counts what happened.
 
 ## Positions
 
-Everything in a session has a short address. A glance shows them; `open` takes them.
+Everything in a session has a short address. A glance shows them, and `open` takes them.
 
-![Glance, then open: wisdom glance latest lists a session's turns (t1, t2, t3), subagents (a1) and changes outside any turn. wisdom open t2 shows turn 2 in order: the prompt, each tool call, the reply and the diffs. wisdom open t2/c3 shows one call whole: its status, full input and full output.](../../../assets/session-positions.svg)
+<Diagram name="session-positions" label="Three commands, each one going deeper. wisdom glance latest lists the session's turns: t1, email overdue customers and lock accounts; t2, take the lock out; t3, commit it. wisdom open t2 shows turn 2 in order: the request, calls c1 to c4, the reply and the changes p1 and p2. wisdom open t2/c4 shows one call in full: npm test, passed, with all of its output." />
 
 | Position | What it opens |
 | --- | --- |
-| `t3` | Turn 3: your third prompt and everything the agent did until it answered |
-| `t3/c2` | The second tool call of turn 3, its full input and output |
+| `t3` | Turn 3: your third prompt, and everything the agent did until it answered |
+| `t3/c2` | The second tool call of turn 3, with its full input and output |
 | `a1` | The first subagent, laid out like a turn |
 | `a1/c2` | A tool call of that subagent |
 | `outside` | Calls and file changes outside any turn |
 
-`p1`, `p2`… label the file changes inside a turn. They aren't addresses: open the turn or the
-call to see them.
+`p1`, `p2` and so on label the file changes inside a turn. They aren't addresses: open the turn or
+the call to see them.
 
-## Opening a turn
+## Open a turn
 
-A turn comes back in recorded order: thinking, each call with its result, the reply, and then
-all the turn's file changes together, as diffs. An example:
+A turn comes back in the order it was recorded: thinking, each call with its result, the reply, then
+all of the turn's file changes together. This is t2, shortened where you see `…`:
 
-```txt frame="terminal" title="~/invoice-api" wrap
+```txt frame="terminal" title="~/billing" wrap
 ❯ wisdom open t2 --capture latest
-t2 · session 3f9c2a71 · version 412 · 168,204 tokens
-in        fix it and add a test
+t2 · session e084c001 · version 244 · 106,246 tokens
+in        take the lock out. northwind pays 3 weeks late every single month and they're our biggest customer
 
-thinking  redacted (it happened; its text was not recorded)
-c1  Edit src/totals.ts · ok · 12 ms · → p1
-    input and output repeat p1 · open t2/c1 to read them
-c2  Write test/totals.test.ts · ok · 9 ms · → p2
-    input and output repeat p2 · open t2/c2 to read them
-c3  Bash · failed · 1.8 s
-    input     {"command":"npm test -- totals"}
+thinking  redacted · 856 ms (it happened; its text was not recorded)
+c1  Bash · failed · result from transcript
+    …
+c2  Write /home/karan/billing/src/overdue.ts · ok · 29 ms · → p1
+    input and output repeat p1 · open t2/c2 to read them
+c3  Edit /home/karan/billing/test/overdue.test.ts · ok · 18 ms · → p2
+    input and output repeat p2 · open t2/c3 to read them
+c4  Bash · ok · 927 ms
+    input     {"command":"npm test 2>&1; git status --short","description":"Run the tests and show changed files"}
     output
-        Exit code 1
-        ✖ rounds a 40-line invoice once (2.1 ms)
-          expected 1204.37, received 1204.3656
-c4  Edit src/totals.ts · ok · 10 ms · → p3
-    input and output repeat p3 · open t2/c4 to read them
-c5  Bash · ok · 1.6 s
-    input     {"command":"npm test -- totals"}
-    output
-        {
-          "stdout": "✔ rounds a 40-line invoice once (1.9 ms)",
-          "stderr": "",
-          "interrupted": false,
-          "isImage": false,
-          "noOutputExpected": false
-        }
-reply     Totals now round once, after the sum. A new test covers a 40-line invoice.
+        …
+reply
+    The lock is gone for every customer, and so are the lines about it in the emails. Nothing in the job touches accounts now, however late a payment is. All 5 tests pass, including one that checks an account 28 days late stays unlocked. Nothing is committed.
 
-p1  src/totals.ts · modify · +1 −1 · observed during c1
-    --- src/totals.ts
-    +++ src/totals.ts
-    @@ -6,5 +6,5 @@
-     // Prices are in the invoice's currency.
+    **Northwind will still get the daily emails.** If they pay 3 weeks late every month, that's about 21 reminders in a row, every month. Do you want to treat them differently? …
 
-     export function invoiceTotal(lines: Line[]): number {
-    -  return lines.reduce((sum, l) => sum + round(l.qty * l.price), 0);
-    +  return lines.reduce((sum, l) => sum + l.qty * l.price, 0);
-     }
-p2  test/totals.test.ts · create · +8 −0 · observed during c2
-    --- /dev/null
-    +++ test/totals.test.ts
-    @@ -0,0 +1,8 @@
-    +import assert from 'node:assert/strict';
-    +import test from 'node:test';
-    +import { invoiceTotal } from '../src/totals.js';
-    +
-    +test('rounds a 40-line invoice once', () => {
-    +  const lines = Array.from({ length: 40 }, () => ({ qty: 3, price: 10.03638 }));
-    +  assert.equal(invoiceTotal(lines), 1204.37);
-    +});
-p3  src/totals.ts · modify · +2 −1 · observed during c4
-    --- src/totals.ts
-    +++ src/totals.ts
-    @@ -6,5 +6,6 @@
-     // Prices are in the invoice's currency.
+p1  src/overdue.ts · modify · +3 −13 · observed during c2
+    --- src/overdue.ts
+    +++ src/overdue.ts
+    @@ -1,16 +1,15 @@
+    -import { getAccount, lockAccount } from './accounts.ts';
+    +import { getAccount } from './accounts.ts';
+    …
+p2  test/overdue.test.ts · modify · +4 −6 · observed during c3
+    …
 
-     export function invoiceTotal(lines: Line[]): number {
-    -  return lines.reduce((sum, l) => sum + l.qty * l.price, 0);
-    +  const raw = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
-    +  return round(raw);
-     }
-
-complete · 61 lines
+complete · 104 lines
 ```
 
-Each piece of evidence is shown once. An edit's input *is* its diff, so the call points to
-`p1` instead of repeating it. A file the agent read is listed by size; open the call to read it.
+Each piece of evidence is shown once. An edit's input *is* its diff, so the call points to `p1`
+instead of repeating it. A file the agent read is listed by size; open the call to read it.
 
-## The same text everywhere
+The text is plain, uncoloured and unfolded, the same for you and for your agents. To keep a turn, send
+it to a file: `wisdom open t2 --capture latest > turn.txt`.
 
-The terminal prints the exact text your agents read: plain, uncoloured and unfolded. To keep a
-turn, send it to a file:
+## Name a session
 
-```sh title="Terminal"
-wisdom open t2 --capture latest > turn.txt
-```
+Use its full ID, its first 8 or more characters, or `latest` for the newest session with a turn. If a
+short ID fits several sessions, Wisdom lists them so you can give more of it. A session someone shared
+with you is named by its [share ID](../share-a-session/#read-a-share).
+
+Wisdom finds the project from the folder you're in, like git does. Not sure which session you want?
+[Search them all](../search-sessions/), or [start from a commit](../read-a-commit/).
 
 ## Reading the labels
 
@@ -133,25 +120,27 @@ These labels say how much the record can tell you:
 
 | Label | What it means |
 | --- | --- |
+| `ok` | The tool reported success. Not proof the code is right. |
 | `observed during c1` | The file changed while that call ran. Timing, not proof the call made it. |
 | `external-or-unknown` | The file changed while no tool was running: you, your editor, another process. |
 | `reported-by-harness` | The agent's own account of a change Wisdom didn't observe. |
 | `thinking  redacted` | The agent thought, but its text wasn't recorded (Claude Code omits it; Codex encrypts it). |
 | `not recorded` | A [gap in the recording](../../reference/recording-gaps/), with the reason. |
 | `no result recorded` | The call never reported back. Not the same as success. |
+| `pending` | The call has no result yet, and the session is still recording. |
 | `in (harness notice)` | The agent's own program woke it, such as a finished background command. Nobody asked this. |
 | `script step` | Codex's own scripting (`exec`, `wait`); the calls beside it are the real actions. |
-| `pending` | The call has no result yet, and the session is still recording. |
 | `in worktree bp3 (branch x)` | The path is inside that [git worktree](../../concepts/forks-and-subagents/#git-worktrees). |
 | `cloned from …`, `continues …` | The session is [a clone](../clone-a-session/), or [took a handoff](../hand-off-work/). Earlier work is in the other session. |
-| `share 7f3a91c2 · session …` | A [share](../share-a-session/#read-a-share): a session imported by hand, read-only, named by its share ID. |
+| `share 43a615ee · session …` | A [share](../share-a-session/#read-a-share): a session imported by hand, read-only, named by its share ID. |
 | `fetched for a commit · …` | The team's copy of a teammate's session, [brought for a commit](../../team/how-sharing-works/#what-a-teammate-gets). Read-only, never cloned or handed off from. |
-| `filtered by test-failures: …` | A [filter](../agents-read-sessions/#filters) left part of this item out, and says what. The same line gives the `--raw` request that shows it whole. |
-| `ok` | The tool reported success. Not proof the code is right. |
+| `filtered by test-failures: …` | A [filter](../../reference/read-filters/) left part of this item out, and says what. The same line gives the `--raw` request that shows it whole. |
+
+Every label is in the [vocabulary](../../reference/vocabulary/).
 
 <Aside title="Long answers">
 One answer holds at most 80,000 characters. A longer one ends with
 `limited · lines 1–1,950 of 41,230 · continue: {…}` and the exact way to get the rest: add
-`--from` and `--at` as shown. `--at` pins the version, so a session that's still recording
-can't change under you while you read.
+`--from` and `--at` as shown. `--at` pins the version, so a session that's still recording can't
+change under you while you read.
 </Aside>

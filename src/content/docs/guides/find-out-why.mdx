@@ -1,0 +1,99 @@
+---
+title: Find out why
+description: Go from a line of code to the request behind it, and to the reason it is the way it is.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Code shows what it does. A commit message says a little more. The reason usually sits in the session
+where the work was asked for. This page takes one real question from the code to its answer.
+
+**The question:** in Karan's `billing` project, customers who pay late get an email every morning,
+but their account is never locked. Is that a bug?
+
+## Ask your agent
+
+The quickest way is to ask in plain words, in any connected agent:
+
+```txt title="Prompt" wrap
+Why don't we lock accounts that pay late?
+```
+
+The agent searches the recorded sessions, opens the turn that decided it and answers with where it
+found it. [Let agents read sessions](../agents-read-sessions/) covers what it can do.
+
+## Find it yourself
+
+Three commands lead to the same turn.
+
+<Steps>
+
+1. **Find the commit behind the line.** Use `git blame`, as always:
+
+   ```sh title="Terminal"
+   git blame -L 23,25 src/overdue.ts
+   ```
+
+   ```txt title="Output" wrap
+   9c983e2e (Karan Mehta 2026-12-24 11:11:18 +0530 23)   for (const [accountId, invoices] of byAccount) {
+   9c983e2e (Karan Mehta 2026-12-24 11:11:18 +0530 24)     try {
+   9c983e2e (Karan Mehta 2026-12-24 11:11:18 +0530 25)       const account = getAccount(accountId);
+   ```
+
+2. **See which steps made that commit.**
+
+   ```sh title="Terminal"
+   wisdom glance --commit 9c983e2
+   ```
+
+   ```txt title="Output" wrap
+   src/overdue.ts · create · +41 −0
+       @@ -0,0 +1,41 @@  t1/c6, t2/c2 in session e084c001
+   ```
+
+   Two steps wrote this file: one in turn 1 and one in turn 2. So the file changed after the first
+   request.
+
+3. **Open the later turn.**
+
+   ```sh title="Terminal"
+   wisdom open t2 --capture e084c001
+   ```
+
+   ```txt title="Output" wrap
+   t2 · session e084c001 · version 244 · 106,246 tokens
+   in        take the lock out. northwind pays 3 weeks late every single month and they're our biggest customer
+   …
+   p1  src/overdue.ts · modify · +3 −13 · observed during c2
+       -const LOCK_AFTER_DAYS = 14;
+       …
+       -      const lock = invoices.some((invoice) => daysLate(invoice, now) >= LOCK_AFTER_DAYS);
+       -      if (lock) lockAccount(accountId);
+   ```
+
+</Steps>
+
+It isn't a bug. The lock was built, and taken out before the commit because the biggest customer
+always pays three weeks late. Nothing in the code or the commit message mentions it.
+
+## No commit to start from?
+
+Search by words or by file. Both read every session in the project.
+
+| You know… | Run |
+| --- | --- |
+| What it was about | `wisdom glance --search "lock account"` |
+| Which file it is in | `wisdom glance --file src/overdue.ts` |
+| Roughly when | Add `--since 2026-12-01` to either |
+
+[Search sessions](../search-sessions/) explains how matching works, and how to phrase a search that
+finds what you mean.
+
+## When there is no answer
+
+Wisdom shows what was recorded and never fills a gap. If a part of a commit says `not recorded`, it
+was made before Wisdom, or while nothing was recording. If the request itself gives no reason, read
+back from the commit's [last point](../read-a-commit/#where-to-start-reading): people often talk a
+change through for several turns before they say "go ahead".
+
+Next: [Read a session](../read-a-session/).

@@ -1,58 +1,28 @@
 ---
 title: Check pull requests in CI
-description: Check that each commit with agent work is explained, and link the commits GitHub makes at a merge.
+description: Check that every pull request's commits are explained, and keep records linked after a merge.
 sidebar:
   order: 3
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+CI can tell a reviewer how much of a pull request is explained by recorded sessions, and keep that link
+when GitHub squashes or rebases it. It needs no recordings, only the repository. Which files you
+need depends on the [team dashboard](../team-dashboard/):
 
-`wisdom team check` needs no recordings, only the repository. It runs in CI in one of two ways.
+- **You don't have it:** add [two small workflow files](#without-the-dashboard).
+- **You have it:** `wisdom commits deploy` already wrote [one file](#with-the-team-dashboard) that does all
+  of this.
 
-## With the team dashboard
+## What the check reports
 
-With the [team dashboard](../team-dashboard/), `wisdom commits deploy` writes one CI file that
-checks pull requests, links merges and builds the dashboard, by calling Wisdom's reusable
-workflow:
+`wisdom team check` fails when a commit with agent work has no guide (unless `requireGuides` is
+`false`), has one that didn't pass Wisdom's check, or names a session that isn't on the remote. A
+commit made without Wisdom isn't counted against you, and merge commits are skipped.
 
-```yaml title=".github/workflows/wisdom.yml, its job"
-jobs:
-  wisdom:
-    uses: wisdomlayer/wisdom/.github/workflows/wisdom.yml@v2
-    with:
-      main: "main"
-      wisdom-version: "0.12.0"
-      commits: true
-      vercel-org-id: "team_..."
-      vercel-project-id: "prj_..."
-    secrets:
-      VERCEL_TOKEN: ${{ secrets.WISDOM_VERCEL_TOKEN }}
-```
-
-The reusable workflow installs `@wisdomlayer/wisdom` for 0.7.0 and newer, and `@oqura/wisdom` for a
-pinned 0.6.x, so a file that pins an older version keeps working.
-
-The file's `permissions` grant what the called jobs ask for, and no more: GitHub refuses to start
-a called job that asks for more than its caller grants. With the dashboard they include
-`issues: read`, for the issues each pull request is linked to on the
-[Pull requests tab](../team-dashboard/#pull-requests).
-
-<Aside title="Written by 0.8.1 or 0.10.0?">
-Change `wisdom-version` when your team updates. From 0.11.0 a commit's guide has a new form, which a
-dashboard built by an older version doesn't know: it marks those commits *needs attention*. The check
-on pull requests still passes them.
-</Aside>
-
-<Aside title="Written by 0.7.0?">
-A file written by Wisdom 0.7.0 names `@v1` and lacks `issues: read`. It keeps working as it is,
-without the Pull requests tab. To get the tab, run `wisdom commits deploy` again, or change `@v1`
-to `@v2` and add `issues: read` under `permissions` yourself.
-</Aside>
-
-<Aside title="Written by 0.6.0 or earlier?">
-Wisdom's repository moved. If your file says `uses: Oqura-ai/wisdom/…`, change it to
-`wisdomlayer/wisdom/…`.
-</Aside>
+On the pull request it shows as a check run named **Wisdom**, with one line such as "3 of 4 commits
+explained by recorded sessions · 1 needs attention". Below it is each commit that needs attention,
+with why. A pull request from a fork can't get a check run, so its result is on the job's own summary
+page.
 
 ## Without the dashboard
 
@@ -113,13 +83,33 @@ jobs:
 Without it, merges made with GitHub's buttons stay unlinked until someone runs
 `wisdom team relink --range …`, which still works later.
 
-## What the check reports
+## With the team dashboard
 
-`wisdom team check` fails when a commit with agent work has no guide (unless `requireGuides` is
-`false`), has one that didn't pass Wisdom's check, or names a session that isn't on the remote. A
-commit made without Wisdom isn't counted against you, and merge commits are skipped.
+`wisdom commits deploy` writes one CI file that
+checks pull requests, links merges and builds the dashboard, by calling Wisdom's reusable
+workflow:
 
-On the pull request it shows as a check run named **Wisdom**, with one line such as "3 of 4 commits
-explained by recorded sessions · 1 needs attention", and each commit that needs attention, with
-why. A pull request from a fork can't get a check run, so its result is on the job's own summary
-page.
+```yaml title=".github/workflows/wisdom.yml, its job"
+jobs:
+  wisdom:
+    uses: wisdomlayer/wisdom/.github/workflows/wisdom.yml@v2
+    with:
+      main: "main"
+      wisdom-version: "0.12.0"
+      commits: true
+      vercel-org-id: "team_..."
+      vercel-project-id: "prj_..."
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.WISDOM_VERCEL_TOKEN }}
+```
+
+The reusable workflow installs `@wisdomlayer/wisdom` for 0.7.0 and newer, and `@oqura/wisdom` for a
+pinned 0.6.x, so a file that pins an older version keeps working.
+
+The file's `permissions` grant what the called jobs ask for, and no more: GitHub refuses to start
+a called job that asks for more than its caller grants. With the dashboard they include
+`issues: read`, for the issues each pull request is linked to on the
+[Pull requests tab](../team-dashboard/#pull-requests).
+
+Was your file written by an older Wisdom? It keeps working. [Upgrade notes](../../help/upgrade-notes/#an-older-ci-file)
+say what to change to get what's new.
