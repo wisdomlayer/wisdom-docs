@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLlmsTxt from 'starlight-llms-txt';
 
-/** Keeps `--flag` on one line in inline code: browsers break after a hyphen. Copied text is unchanged. */
+/** Keeps short inline code and each `--flag` on one line: browsers break after a space or a hyphen. Copied text is unchanged. */
 const flagsStayWhole = {
 	name: 'flags-stay-whole',
 	/** @param {any} options */
@@ -11,8 +11,9 @@ const flagsStayWhole = {
 		name: 'flags-stay-whole',
 		element: { filter: ['code'], /** @param {any} node */ visit(node) {
 			const text = node.children.length === 1 && node.children[0].type === 'text' ? node.children[0].value : '';
-			if (text.includes('\n') || !/--[a-z]/.test(text)) return;
-			return { ...node, children: text.split(/(--[a-z][a-z-]*)/).filter(Boolean).map(/** @param {string} value */ value => value.startsWith('--')
+			const whole = text.length <= 24;
+			if (!text || text.includes('\n') || !(whole ? /[ -]/ : /--[a-z]/).test(text)) return;
+			return { ...node, children: (whole ? [text] : text.split(/(--[a-z][a-z-]*)/)).filter(Boolean).map(/** @param {string} value */ value => whole || value.startsWith('--')
 				? { type: 'element', tagName: 'span', properties: { class: 'flag' }, children: [{ type: 'text', value }] }
 				: { type: 'text', value }) };
 		} },
@@ -42,11 +43,18 @@ export default defineConfig({
 			},
 			favicon: '/favicon.svg',
 			customCss: ['./src/styles/theme.css'],
-			components: { PageTitle: './src/components/PageTitle.astro' },
+			components: {
+				PageTitle: './src/components/PageTitle.astro',
+				Sidebar: './src/components/Sidebar.astro',
+				SiteTitle: './src/components/SiteTitle.astro',
+			},
+			routeMiddleware: './src/routeData.ts',
 			// /llms.txt, /llms-full.txt and /llms-small.txt: these docs as plain text for coding agents.
 			plugins: [
 				starlightLlmsTxt({
 					projectName: 'Wisdom',
+					// A picture has a light and a dark copy (Shot.astro): name it once. Nor are heading links text.
+					customSelectors: { all: ['.light\\:sl-hidden', '.sl-anchor-link'] },
 					description: 'Wisdom records Claude Code, Codex and Pi sessions on your own machine, links each commit to the steps that made it, and lets people and agents read them: in the terminal, in the browser, through a skill, and in team mode through your own git remote.',
 					details: [
 						'- Install: `npm install -g @wisdomlayer/wisdom` (Node.js 24 or newer; before 0.7.0 the package was `@oqura/wisdom`). Then run `wisdom connect` in a project and start the agent as usual.',
@@ -55,6 +63,7 @@ export default defineConfig({
 						'- To find the turns where something was done or said, across sessions, run `wisdom glance --search "words"` (0.7.0 and newer).',
 						'- To find which recorded step made each part of a git commit, run `wisdom glance --commit <commit>` (0.6.0 and newer).',
 						'- In the browser, `wisdom view` prints two local pages: Usage, which starts from sessions, and Commits, which starts from git. Both update live.',
+						'- Any page as Markdown: its address without the last slash, plus `.md`.',
 						"- Team mode (opt-in, per repository) sends each commit's record and sessions to your own git remote on `git push`; `wisdom team fetch` brings teammates' sessions, and `wisdom commits deploy` sets up the team dashboard.",
 					].join('\n'),
 				}),
@@ -62,7 +71,7 @@ export default defineConfig({
 			head: [
 				{ tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
 				{ tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: true } },
-				{ tag: 'link', attrs: { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap' } },
+				{ tag: 'link', attrs: { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap' } },
 			],
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/wisdomlayer/wisdom' },
@@ -75,46 +84,55 @@ export default defineConfig({
 				themes: ['github-dark-default', 'github-light-default'],
 				defaultProps: { frame: 'code' },
 				styleOverrides: {
-					borderRadius: '1rem',
+					borderRadius: 'var(--wisdom-radius)',
 					borderColor: 'var(--sl-color-gray-5)',
-					codeFontFamily: "'JetBrains Mono', ui-monospace, Consolas, monospace",
-					uiFontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
+					codeBackground: 'var(--wisdom-code)',
+					codeFontFamily: 'var(--sl-font-mono)',
+					uiFontFamily: 'var(--sl-font)',
+					frames: { terminalBackground: 'var(--wisdom-code)', terminalTitlebarBackground: 'var(--wisdom-code)' },
 				},
 			},
+			// Two parts, each a tab in the header (src/routeData.ts): Open source first, then Enterprise.
 			sidebar: [
-				{ label: 'Getting started', items: [{ autogenerate: { directory: 'getting-started' } }] },
-				{ label: 'Record and read', items: [
-					'guides/record-sessions',
-					'guides/read-a-session',
-					'guides/search-sessions',
-					'guides/read-a-commit',
-					'guides/agents-read-sessions',
+				{ label: 'Open source', items: [
+					{ label: 'Getting started', items: [{ autogenerate: { directory: 'getting-started' } }] },
+					{ label: 'Record and read', items: [
+						'guides/record-sessions',
+						'guides/read-a-session',
+						'guides/search-sessions',
+						'guides/read-a-commit',
+						'guides/agents-read-sessions',
+					] },
+					{ label: 'In your browser', items: [
+						'guides/dashboard',
+						'guides/commits',
+						'team/team-dashboard',
+					] },
+					{ label: 'Carry on and share', items: [
+						'guides/resume-a-session',
+						'guides/hand-off-work',
+						'guides/share-a-session',
+						'guides/clone-a-session',
+						'guides/export-a-session',
+					] },
+					{ label: 'Team', items: [
+						'team/set-up',
+						'team/how-sharing-works',
+						'team/ci',
+						'team/manage',
+					] },
+					{ label: 'Concepts', items: [{ autogenerate: { directory: 'concepts' } }] },
+					{ label: 'Reference', items: [{ autogenerate: { directory: 'reference' } }] },
+					{ label: 'Help', items: [
+						'guides/keep-it-healthy',
+						'guides/delete-sessions',
+						'help/troubleshooting',
+						'help/limitations',
+					] },
 				] },
-				{ label: 'In your browser', items: [
-					'guides/dashboard',
-					'guides/commits',
-					'team/team-dashboard',
-				] },
-				{ label: 'Carry on and share', items: [
-					'guides/resume-a-session',
-					'guides/hand-off-work',
-					'guides/share-a-session',
-					'guides/clone-a-session',
-					'guides/export-a-session',
-				] },
-				{ label: 'Team', items: [
-					'team/set-up',
-					'team/how-sharing-works',
-					'team/ci',
-					'team/manage',
-				] },
-				{ label: 'Concepts', items: [{ autogenerate: { directory: 'concepts' } }] },
-				{ label: 'Reference', items: [{ autogenerate: { directory: 'reference' } }] },
-				{ label: 'Help', items: [
-					'guides/keep-it-healthy',
-					'guides/delete-sessions',
-					'help/troubleshooting',
-					'help/limitations',
+				{ label: 'Enterprise', items: [
+					{ label: 'Start here', items: ['enterprise'] },
+					{ label: 'Work together', items: ['enterprise/review-a-pull-request'] },
 				] },
 			],
 		}),

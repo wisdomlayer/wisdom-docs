@@ -1,10 +1,13 @@
 ---
 /** The page title, with the sidebar group it belongs to above it and its description below,
  * as product docs commonly lay out a page's head. Replaces Starlight's PageTitle. */
+import { isEnterprise } from '../routeData';
+
 // Starlight links its skip link and table of contents to this ID.
 const PAGE_TITLE_ID = '_top';
 
-const { entry, sidebar } = Astro.locals.starlightRoute;
+const { entry, id, sidebar } = Astro.locals.starlightRoute;
+const markdown = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${id}.md`;
 
 type Entry = (typeof sidebar)[number];
 /** The label of the group that holds the current page, searched depth-first. */
@@ -21,27 +24,70 @@ const group = section(sidebar);
 ---
 
 <header class="page-head">
-	{group && <p class="section">{group}</p>}
+	<div class="line">
+		{group && <p class="section">{group}</p>}
+		{entry.id !== '404' && <button type="button" class="copy print:hidden" data-copy-page={markdown} data-pagefind-ignore aria-live="polite">Copy page</button>}
+	</div>
 	<h1 id={PAGE_TITLE_ID}>{entry.data.title}</h1>
 	{entry.data.description && <p class="lede">{entry.data.description}</p>}
+	{isEnterprise(id) && id !== 'enterprise' && <p class="plan" title="Part of Wisdom Enterprise">Enterprise</p>}
 </header>
+
+<script>
+	const button = document.querySelector<HTMLButtonElement>('[data-copy-page]');
+	button?.addEventListener('click', async () => {
+		try {
+			// A promise inside the item, not awaited before: Safari only lets a click copy at once.
+			const text = fetch(button.dataset.copyPage!).then(async (page) => {
+				if (!page.ok) throw new Error(page.statusText);
+				return new Blob([await page.text()], { type: 'text/plain' });
+			});
+			await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text })]);
+			button.textContent = 'Copied';
+		} catch {
+			button.textContent = 'Could not copy';
+		}
+		setTimeout(() => (button.textContent = 'Copy page'), 2000);
+	});
+</script>
 
 <style>
 	.page-head {
 		margin-top: 0.5rem;
 	}
+	.line {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 0.5rem;
+	}
 	.section {
-		margin: 0 0 0.5rem;
+		margin: 0;
 		font-size: var(--sl-text-sm);
 		font-weight: 500;
-		color: var(--sl-color-accent);
+		color: var(--sl-color-gray-3);
+	}
+	.copy {
+		margin-inline-start: auto;
+		padding: 0.25rem 0.65rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: var(--wisdom-radius);
+		background: none;
+		color: var(--sl-color-gray-2);
+		font: 500 var(--sl-text-xs) / 1.5 var(--sl-font);
+		cursor: pointer;
+	}
+	.copy:hover {
+		color: var(--sl-color-white);
+		background: var(--wisdom-hover);
 	}
 	h1 {
 		margin: 0;
-		font-size: 1.875rem;
-		font-weight: 700;
+		font-size: 2rem;
+		font-weight: 600;
 		line-height: 1.2;
-		letter-spacing: -0.02em;
+		letter-spacing: -0.025em;
 		color: var(--sl-color-white);
 	}
 	.lede {
@@ -49,5 +95,15 @@ const group = section(sidebar);
 		font-size: 1.125rem;
 		line-height: 1.6;
 		color: var(--sl-color-gray-3);
+	}
+	.plan {
+		width: fit-content;
+		margin: 0.9rem 0 0;
+		padding: 0.1rem 0.55rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: var(--wisdom-radius);
+		font-size: var(--sl-text-xs);
+		font-weight: 500;
+		color: var(--sl-color-gray-2);
 	}
 </style>

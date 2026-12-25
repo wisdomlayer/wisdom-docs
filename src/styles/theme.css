@@ -1,51 +1,56 @@
-/* Wisdom docs theme, laid out like modern product docs (Mintlify, as on portkey.ai/docs):
- * one cyan accent on cool neutral greys, Inter at a relaxed line height, no divider lines
- * between the sidebar, the page and its table of contents.
+/* Wisdom docs theme. The same type and neutral greys as Wisdom's dashboard and wisdomlayer.com:
+ * IBM Plex, one small radius, no divider lines between the sidebar, the page and its contents.
+ * One slate blue, for links and focus only; what is selected is marked in grey.
  * Starlight's dark theme is :root, its light theme [data-theme='light']. Its own styles sit in
  * cascade layers, so these win without extra specificity. */
 
 :root {
-	--sl-font: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-	--sl-font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
-	--sl-line-height: 1.75;
+	--sl-font: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+	--sl-font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+	--sl-line-height: 1.7;
 	--sl-sidebar-width: 17.5rem;
+	--wisdom-radius: 0.5rem;
 
 	/* dark */
-	--sl-color-accent-low: #0c2a33;
-	--sl-color-accent: #22b8d9;
-	--sl-color-accent-high: #7dd6ea;
-	--sl-color-white: #f3f7f8;
-	--sl-color-gray-1: #dee2e3;
-	--sl-color-gray-2: #c4c9ca;
-	--sl-color-gray-3: #9ea2a3;
-	--sl-color-gray-4: #707475;
-	--sl-color-gray-5: #252929;
-	--sl-color-gray-6: #171b1c;
-	--sl-color-black: #090c0e;
+	--sl-color-accent-low: #1b222c;
+	--sl-color-accent: #86aee6;
+	--sl-color-accent-high: #a9c6ee;
+	--sl-color-white: #f4f4f5;
+	--sl-color-gray-1: #e4e4e7;
+	--sl-color-gray-2: #cfcfd3;
+	--sl-color-gray-3: #9f9fa2;
+	--sl-color-gray-4: #6f6f77;
+	--sl-color-gray-5: #26272b;
+	--sl-color-gray-6: #1a1b1f;
+	--sl-color-black: #101012;
 
-	--sl-color-bg-inline-code: #171b1c;
+	--sl-color-bg-inline-code: #1f2024;
+	--wisdom-code: #141518;
 	--wisdom-hover: #ffffff0a;
+	--wisdom-selected: #ffffff12;
 	--wisdom-claude-code: #e8b69f;
 	--wisdom-codex: #a3d2ae;
 	--wisdom-pi: #bcaee6;
 }
 
 :root[data-theme='light'] {
-	--sl-color-accent-low: #e7f6fa;
-	--sl-color-accent: #0891b2;
-	--sl-color-accent-high: #0e7490;
-	--sl-color-white: #171b1c;
-	--sl-color-gray-1: #252929;
-	--sl-color-gray-2: #3e4243;
-	--sl-color-gray-3: #505455;
-	--sl-color-gray-4: #707475;
-	--sl-color-gray-5: #dee2e3;
-	--sl-color-gray-6: #eef2f3;
-	--sl-color-gray-7: #f3f7f8;
+	--sl-color-accent-low: #f1f5fb;
+	--sl-color-accent: #3a6cb4;
+	--sl-color-accent-high: #2f5a99;
+	--sl-color-white: #1c1c1f;
+	--sl-color-gray-1: #27272a;
+	--sl-color-gray-2: #3f3f46;
+	--sl-color-gray-3: #5f5f69;
+	--sl-color-gray-4: #8b8b94;
+	--sl-color-gray-5: #e4e4e7;
+	--sl-color-gray-6: #f4f4f5;
+	--sl-color-gray-7: #fafafa;
 	--sl-color-black: #ffffff;
 
-	--sl-color-bg-inline-code: #eef2f3;
-	--wisdom-hover: #f3f7f8;
+	--sl-color-bg-inline-code: #f4f4f5;
+	--wisdom-code: #fafafa;
+	--wisdom-hover: #f4f4f5;
+	--wisdom-selected: #efeff1;
 	--wisdom-claude-code: #a2664c;
 	--wisdom-codex: #4f8160;
 	--wisdom-pi: #7462a3;
@@ -93,30 +98,40 @@
 	font-weight: 600;
 }
 
-/* Links: strong text with an accent underline. */
+/* Links: blue and a little heavier, underlined under the pointer. */
 .sl-markdown-content a:not(:where(.not-content *, .sl-link-card *)) {
-	color: var(--sl-color-white);
-	font-weight: 600;
+	color: var(--sl-color-accent);
+	font-weight: 500;
 	text-decoration: none;
-	border-bottom: 1px solid var(--sl-color-accent);
 }
 .sl-markdown-content a:hover:not(:where(.not-content *, .sl-link-card *)) {
-	color: var(--sl-color-white);
-	border-bottom-width: 2px;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
 }
 
 /* Inline code: small, tinted, no border. */
 .sl-markdown-content code:not(:where(.not-content *)) {
-	padding: 0.15em 0.4em;
-	border-radius: 0.375rem;
-	font-size: 0.85em;
+	padding: 0.12em 0.35em;
+	border-radius: 0.25rem;
+	font-size: 0.875em;
 	color: var(--sl-color-white);
+}
+.sl-markdown-content a code:not(:where(.not-content *)) {
+	color: inherit;
 }
 .sl-markdown-content .flag {
 	white-space: nowrap;
 }
 
 /* ---------- header and sidebar ---------- */
+
+.social-icons a {
+	color: var(--sl-color-gray-3);
+}
+.social-icons a:hover {
+	color: var(--sl-color-white);
+	opacity: 1;
+}
 
 .content-panel:first-child {
 	padding-top: 2.5rem;
@@ -149,8 +164,8 @@
 	margin-top: 0.125rem;
 }
 .sidebar-content a {
-	padding: 0.4rem 0.75rem;
-	border-radius: 0.75rem;
+	padding: 0.35rem 0.75rem;
+	border-radius: var(--wisdom-radius);
 	font-size: 0.9rem;
 	color: var(--sl-color-gray-3);
 }
@@ -161,9 +176,9 @@
 .sidebar-content a[aria-current='page'],
 .sidebar-content a[aria-current='page']:hover,
 .sidebar-content a[aria-current='page']:focus {
-	color: var(--sl-color-accent);
-	background: var(--sl-color-accent-low);
-	font-weight: 600;
+	color: var(--sl-color-white);
+	background: var(--wisdom-selected);
+	font-weight: 500;
 }
 
 /* Table of contents: quiet until current. */
@@ -177,18 +192,18 @@
 	color: var(--sl-color-gray-3);
 }
 .right-sidebar-panel a[aria-current='true'] {
-	color: var(--sl-color-accent);
-	font-weight: 600;
+	color: var(--sl-color-white);
+	font-weight: 500;
 }
 
 /* Previous and next: small, like the links they are. */
 .pagination-links a {
 	box-shadow: none;
-	border-radius: 0.75rem;
+	border-radius: var(--wisdom-radius);
 	padding: 0.875rem 1rem;
 }
 .pagination-links a:hover {
-	border-color: var(--sl-color-accent);
+	border-color: var(--sl-color-gray-4);
 }
 .pagination-links .link-title {
 	font-size: 1rem;
@@ -222,7 +237,7 @@
 }
 .hero h1 {
 	font-size: clamp(2.25rem, 1.2rem + 2.6vw, 3rem);
-	font-weight: 700;
+	font-weight: 500;
 	letter-spacing: -0.03em;
 	line-height: 1.1;
 }
@@ -239,8 +254,13 @@
 	max-width: 40rem;
 }
 .hero .actions a {
-	border-radius: 0.75rem;
-	font-weight: 600;
+	border-radius: var(--wisdom-radius);
+	font-weight: 500;
+}
+.hero .actions .primary {
+	color: var(--sl-color-black);
+	background: var(--sl-color-white);
+	border-color: var(--sl-color-white);
 }
 [data-has-hero] .sl-markdown-content .sl-heading-wrapper.level-h2 {
 	margin-top: 2.5rem;
@@ -257,7 +277,7 @@
 
 .starlight-aside {
 	border: 1px solid var(--sl-color-asides-border);
-	border-radius: 1rem;
+	border-radius: var(--wisdom-radius);
 	padding: 1rem 1.25rem;
 }
 .starlight-aside--note,
@@ -278,13 +298,12 @@
 }
 
 starlight-tabs [role='tab'][aria-selected='true'] {
-	color: var(--sl-color-accent);
-	border-color: var(--sl-color-accent);
-	font-weight: 600;
+	--sl-tab-color-border: var(--sl-color-white);
+	font-weight: 500;
 }
 
 .sl-markdown-content img {
-	border-radius: 1rem;
+	border-radius: var(--wisdom-radius);
 	border: 1px solid var(--sl-color-gray-5);
 }
 
@@ -323,11 +342,8 @@ starlight-tabs [role='tab'][aria-selected='true'] {
 
 /* A code block's title is a quiet label ("Terminal", "Output"), not an editor tab. */
 .expressive-code .frame.has-title:not(.is-terminal) .header {
-	background: var(--sl-color-gray-7);
+	background: var(--wisdom-code);
 	border-bottom: 1px solid var(--sl-color-gray-5);
-}
-:root[data-theme='dark'] .expressive-code .frame.has-title:not(.is-terminal) .header {
-	background: var(--sl-color-gray-6);
 }
 .expressive-code .frame.has-title:not(.is-terminal) .header .title {
 	background: none;
@@ -344,7 +360,7 @@ starlight-tabs [role='tab'][aria-selected='true'] {
 
 /* Link cards: one per row, title without the link underline. */
 .sl-link-card {
-	border-radius: 0.75rem;
+	border-radius: var(--wisdom-radius);
 	border-color: var(--sl-color-gray-5);
 	box-shadow: none;
 }
@@ -379,11 +395,11 @@ starlight-tabs [role='tab'][aria-selected='true'] {
 	border-top: none;
 }
 .sl-markdown-content details:first-of-type {
-	border-radius: 0.75rem 0.75rem 0 0;
+	border-radius: var(--wisdom-radius) var(--wisdom-radius) 0 0;
 	margin-top: 1rem;
 }
 .sl-markdown-content details:last-of-type {
-	border-radius: 0 0 0.75rem 0.75rem;
+	border-radius: 0 0 var(--wisdom-radius) var(--wisdom-radius);
 }
 .sl-markdown-content details summary {
 	padding: 0.85rem 1.1rem;

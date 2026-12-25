@@ -1,0 +1,14 @@
+---
+import Default from '@astrojs/starlight/components/SiteTitle.astro';
+import Tabs from './Tabs.astro';
+---
+
+<Default />
+<div class="sl-hidden md:sl-flex"><Tabs /></div>
+
+<style>
+	div {
+		align-items: center;
+		margin-inline-start: 1.25rem;
+	}
+</style>

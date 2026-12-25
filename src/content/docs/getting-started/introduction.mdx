@@ -1,6 +1,6 @@
 ---
 title: What is Wisdom?
-description: An open-source recorder for coding agents, and the way you and your agents read what it recorded.
+description: Keep the intent behind the code your agents write.
 sidebar:
   label: Introduction
   order: 1
@@ -9,79 +9,73 @@ sidebar:
 import { LinkCard } from '@astrojs/starlight/components';
 import Agents from '../../../components/Agents.astro';
 
-Wisdom records your coding agent's sessions on your own machine: what you asked, what the
-agent ran, which files it changed, and what it said it did. At each commit it records which step
-made each change. You read it by session or by commit, in the terminal or in your browser, and
-your agents read it through a skill, so the next agent starts from what actually happened. In
-[team mode](../../team/set-up/), your team reads it too, through your own git remote.
+Wisdom records your agent sessions and connects every commit to the requests behind it. When someone
+asks why the code is the way it is, you or your agent can look it up, weeks or months later.
 
-It works with:
+It is free, open source and runs on your own machine. It works with:
 
 <Agents />
 
 ```sh title="Terminal"
 npm install -g @wisdomlayer/wisdom    # Node.js 24 or newer
 cd your-project
-wisdom connect                  # then start your agent here as usual
+wisdom connect                        # then start your agent here as usual
 ```
 
-That's the whole setup. [Quick start](../quick-start/) walks through it and reads your first
-session back.
+That's the whole setup. The [quick start](../quick-start/) walks through it.
 
-## What you can do with it
+## Find out why
 
-- Review an agent's work against the request behind it, not only against its final reply.
-- See the test that failed before the fix, and the approach the agent tried and dropped.
-- Hand unfinished work to another agent, even a different one, that reads the session first.
-- Go on in [the same session](../../guides/resume-a-session/), with the agent's own resume, or in
-  [a copy of it](../../guides/clone-a-session/), yours or a teammate's.
-- Review a teammate's pull request with the session behind each commit, in
-  [team mode](../../team/set-up/).
-- Find where something was done weeks later, by [searching every session](../../guides/search-sessions/)
-  or [starting from its commit](../../guides/read-a-commit/), in the terminal, in
-  [Commits](../../guides/commits/) or from any agent.
+Karan asks Claude Code to email customers who pay late, and to lock their accounts after 14 days.
+Then Karan changes the plan, and the lock never reaches a commit. Later, a teammate wonders why
+late accounts are never locked. The code can't say, so they ask which turns shaped the file:
 
-A diff shows what changed. The session shows why, and it's gone once the terminal closes
-unless something records it.
+```txt frame="terminal" title="~/billing" wrap
+❯ wisdom glance --file src/overdue.ts
+search · changed "src/overdue.ts" · 2 turns, newest first · version 244
+To read one, open its position, such as {"capture":"e084c001","open":"t2"}. A result says where the words are, not that it answers the question.
 
-## Ways to read it
+t2 in e084c001  claude-code  2026-12-24 05:40Z · 4 tool calls · 1 failed · changed src/overdue.ts, test/overdue.test.ts
+    in        take the lock out. northwind pays 3 weeks late every single month and they're our biggest customer
+    match     changed the file
 
-Every reader works from the same record. Pick the one that fits the question.
+t1 in e084c001  claude-code  2026-12-24 05:40Z · 8 tool calls · 1 failed · changed src/overdue.ts, test/overdue.test.ts
+    in        when an invoice is overdue, email them every morning at 9 until they pay. and lock their account once they're 14 days late
+    match     changed the file
 
-| Reader | Starts from | Open it with |
-| --- | --- | --- |
-| [The terminal](../../guides/read-a-session/) | A session, a [search](../../guides/search-sessions/) or a [commit](../../guides/read-a-commit/) | `wisdom glance` |
-| [Usage](../../guides/dashboard/) | Your sessions on this machine, live: chat and step views, tokens and cost | `wisdom view usage` |
-| [Commits](../../guides/commits/) | Your commits and branches on this machine, live: each commit's pieces, guide and sessions | `wisdom view commits` |
-| [Team dashboard](../../team/team-dashboard/) | The team's git remote: main, pull requests with their checks, branches and everyone's sessions, behind a GitHub sign-in | `wisdom view commits --team` |
-| [Your agents](../../guides/agents-read-sessions/) | Any question you ask them, through the skill `wisdom connect` installs | Ask Claude Code, Codex or Pi |
+
+complete · 11 lines
+```
+
+There is the reason, in the words it was decided in. `wisdom open t2 --capture e084c001` shows the
+rest of that turn: every command, every edit and the agent's reply. You can also just ask your
+agent, which reads the same record.
+
+## What you can do
+
+- **Start from a commit.** [`wisdom glance --commit`](../../guides/read-a-commit/) lists each change
+  with the step that made it.
+- **Search every session.** Find where something was [done or said](../../guides/search-sessions/),
+  by words or by file.
+- **Let your agents read.** They get [a skill](../../guides/agents-read-sessions/) for it, so the
+  next one starts from what really happened.
+- **Carry work on.** [Hand it](../../guides/hand-off-work/) to another agent,
+  [resume](../../guides/resume-a-session/) it, or continue in [a copy](../../guides/clone-a-session/).
+- **Read in your browser.** [Usage](../../guides/dashboard/) starts from your sessions, and
+  [Commits](../../guides/commits/) from your git history. Both update as you work.
+- **Share with your team.** In [team mode](../../team/set-up/), each `git push` takes the sessions
+  behind your commits to your own git remote.
 
 ## How it works
 
 ![How Wisdom works: Claude Code and Codex send events through hooks, and Pi through an extension, to a local daemon on 127.0.0.1 that never blocks the agent. It saves them in the project's .wisdom folder: SQLite, diffs and transcript copies. At each commit, Wisdom keeps a record in your repository's .git that links each change to the step that made it. Usage and Commits in the browser, the CLI (glance, open, glance --commit) and the agent skill read it. In team mode, which is opt-in, git push sends records and sessions to your own git remote for teammates and CI.](../../../assets/how-it-works.svg)
 
-1. Your agent's own hooks send each event (a prompt, a tool call, its result) to a small
-   background service on `127.0.0.1`.
-2. The service saves it in the project's `.wisdom/` folder, together with a byte-for-byte copy
-   of the agent's transcript and a diff of every file change it observed.
-3. You read it in the terminal or in your browser. Your agents read it through a skill Wisdom
-   gives them.
-4. When you commit, Wisdom keeps a record in your repository's `.git` that links each change
-   to the step that made it. In [team mode](../../team/set-up/), your
-   `git push` shares those records and their sessions with your team.
+1. Your agent's own hooks send each prompt, tool call and result to a small service on your machine.
+2. The service saves it in the project's `.wisdom/` folder, with a diff of every file change it saw.
+3. When you commit, Wisdom links each change to the step that made it.
 
-More detail in [How it works](../../concepts/how-it-works/).
-
-## Where to start
-
-<LinkCard title="Installation" description="Node.js 24 and one npm command." href="../installation/" />
-<LinkCard title="Quick start" description="Record your first session and read it back, in about five minutes." href="../quick-start/" />
-<LinkCard title="Record sessions" description="How Wisdom records each agent with your own login." href="../../guides/record-sessions/" />
-<LinkCard title="Set up team mode" description="Share the sessions behind every commit, through the git remote you already push to." href="../../team/set-up/" />
-
-For coding agents, these docs are also published as plain text:
-[`llms.txt`](/wisdom-docs/llms.txt) is the index, and
-[`llms-full.txt`](/wisdom-docs/llms-full.txt) has every page in one file.
+Nothing is summarized, and gaps are marked where they happen. [How it works](../../concepts/how-it-works/)
+has the details.
 
 ## Common questions
 
@@ -106,27 +100,27 @@ sets one up, copies what was pushed to its Vercel project. See [Privacy](../../c
 <details>
 <summary>Does it use a model, or cost tokens?</summary>
 
-Recording and search use no model and cost nothing. Nothing is summarized. When one of your agents reads
-a session, that reading counts toward your agent's own usage, like any other command output.
+Recording and search use no model and cost nothing. When one of your agents reads a session, that
+reading counts toward the agent's own usage, like any other command output.
 
-The one place a model writes anything is a [commit guide](../../guides/read-a-commit/#guides),
-and only when you ask for one (`wisdom guide <commit> --model`) or turn model guides on
-(`wisdom guide model on`). Otherwise a commit's guide is plain, written from its record with no
-model. A model guide runs through your own Claude Code, and is in beta.
+A model writes something in one place only: a [commit guide](../../guides/read-a-commit/#guides), and
+only when you ask for one or turn model guides on. They are in beta and run through your own Claude
+Code.
 </details>
 
 <details>
-<summary>Do I need to change how I start my agent?</summary>
+<summary>Does it change my agent, or my global settings?</summary>
 
-No. After `wisdom connect`, you start `claude`, `codex` or `pi` as usual, with your own login.
-See [Record sessions](../../guides/record-sessions/) for the one rule each agent has.
+No. After `wisdom connect`, you start `claude`, `codex` or `pi` as usual, with your own login. Wisdom
+never edits `~/.claude`, `~/.codex` or `~/.pi/agent`. It writes only to the project's own settings,
+keeps them out of git, and `wisdom disconnect` removes exactly that. Its one file outside your
+projects is `~/.wisdom-projects.json`, the list [`wisdom uninstall`](../installation/#uninstall) reads.
 </details>
 
-<details>
-<summary>Does it change my global agent settings?</summary>
+## Next
 
-No. Wisdom never edits `~/.claude`, `~/.codex` or `~/.pi/agent`. It writes only to the
-project's own settings, keeps them out of git, and `wisdom disconnect` removes exactly that.
-Its one file outside your projects is `~/.wisdom-projects.json`, the list
-[`wisdom uninstall`](../installation/#uninstall) reads.
-</details>
+<LinkCard title="Quick start" description="Record your first session and read it back, in about five minutes." href="../quick-start/" />
+<LinkCard title="Set up team mode" description="Share the sessions behind every commit, through the git remote you already push to." href="../../team/set-up/" />
+<LinkCard title="Wisdom Enterprise" description="Your team's sessions, pull request intents and decisions, on a server you run." href="../../enterprise/" />
+
+Reading these docs with an agent? Point it at [`llms.txt`](/wisdom-docs/llms.txt).

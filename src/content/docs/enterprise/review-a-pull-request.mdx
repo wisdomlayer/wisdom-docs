@@ -1,0 +1,164 @@
+---
+title: Review a pull request
+description: Read what a change was for before you read the diff, and open the turn behind any file.
+---
+
+import { Aside, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+A diff shows what changed. In Wisdom Enterprise, the pull request also shows what it was for: its
+intent, the sessions behind it, and the request that led to each file. You review the work with the
+same context its author had.
+
+<Shot name="enterprise/pull-intent" alt="The Overview of pull request #41, Email customers about overdue invoices. Its intent has a goal, three steps, one decision and an outcome. The decision reads: No account is locked for paying late, because Northwind, the biggest customer, pays three weeks late every month. It links to turn t2 of session e084c001." />
+
+## Before you start
+
+- The repository is connected to your Wisdom server, and you can read it on GitHub.
+- The author records with Wisdom. Their `git push` sends the sessions behind the commits, so there
+  is nothing extra to upload.
+
+## Review it
+
+<Steps>
+
+1. **Read the intent.** Open **Pull requests** and pick one. The intent comes first: the goal, what
+   happened, what was decided, and how it ended. Every step ends with a link such as
+   `[t2 e084c001]`, which is turn 2 of that session. Click it to read the request and everything
+   the agent did.
+
+2. **Check how much is recorded.** The label under the description says whether recorded sessions
+   explain the work. It says nothing about whether the work is right.
+
+   | Label | What it means |
+   | --- | --- |
+   | `all recorded` | Recorded steps explain every change. |
+   | `look closer` | No recorded step explains part of the change. |
+   | `no record` | Wisdom has no record of how it was made. |
+
+3. **Read the diff.** Under **Files changed**, each file has a **Why?** button for every turn that
+   changed it. No recorded step explains all of a file marked `not recorded` or `partly recorded`.
+   Someone may have changed it by hand, so give it a closer look.
+
+   <Shot name="enterprise/pull-files" alt="Files changed, with src/overdue.ts open. Three buttons beside the file name, Why? t1, Why? t2 and Why? t1, lead to the turns that changed it." />
+
+4. **Go back to GitHub to approve.** **Open on GitHub** is under the title. Wisdom only reads your
+   pull requests. Comments, approvals and merges stay on GitHub.
+
+</Steps>
+
+In this pull request, **Why? t2** opens on the request that changed the plan:
+
+> take the lock out. northwind pays 3 weeks late every single month and they're our biggest customer
+
+The code and the commit message never mention a lock. The turn does, with the reason, in the author's
+own words.
+
+## Write the intent
+
+Anyone can draft an intent, or ask an agent to. Only the pull request's author or one of its
+reviewers can accept it, so someone who knows the work stands behind what you read.
+
+<Tabs syncKey="intent">
+	<TabItem label="Ask your agent">
+
+In the repository, ask Claude Code or Codex:
+
+```txt title="Ask"
+Write the intent for pull request 41
+```
+
+The agent reads every session behind the pull request, drafts the intent and shows it to you. It
+sends the draft only after you say yes. It uses the `pr-intent` skill, which
+`wisdom-enterprise setup` adds to your clone.
+
+	</TabItem>
+	<TabItem label="In the browser">
+
+Open the pull request and click **Add an intent**, or **Edit** if it has one. The button shows only
+for the author and the reviewers.
+
+	</TabItem>
+	<TabItem label="From the terminal">
+
+```sh title="Terminal"
+wisdom-enterprise pr-intent 41 --file intent.md   # accept this text
+wisdom-enterprise pr-intent 41                    # print the current one
+wisdom-enterprise pr-intent 41 --clear            # remove it
+```
+
+	</TabItem>
+</Tabs>
+
+An intent has up to five sections, in this order. **Goal** and **Outcome** are always there, and the
+others only when they have something to say.
+
+```md title="intent.md" wrap
+## Goal
+Customers with overdue invoices hear from us every morning until they pay.
+
+## What happened
+1. Added a daily job at 9 that sends each customer one email about all their overdue invoices [t1 e084c001].
+2. Took out the account lock that came with it [t2 e084c001].
+3. Made the subject friendlier [t1 9f00aa12].
+
+## Decisions
+- No account is locked for paying late: Northwind, the biggest customer, pays three weeks late every month [t2 e084c001].
+
+## Outcome
+Two commits, 9c983e2 and 1f60b7e. All 5 tests pass.
+```
+
+The fifth is **Left open**, for what was put off on purpose. Every item under **What happened** and
+**Decisions** names the turns it rests on, as `[t2 e084c001]` or `[t2–t5 e084c001]`. The server
+checks that each one exists, so a reader can always follow it.
+
+If someone pushes more commits, the intent stays and the page says how many came after it.
+
+## Read it from the terminal
+
+You and your agents can read the same page without a browser, for any repository you can read, even
+one you haven't cloned.
+
+```sh title="Terminal"
+# its intent, checks, commits, files and sessions
+wisdom-enterprise pull 41
+
+# one turn, whole
+wisdom-enterprise pull 41 --session e084c001 --turn 2
+
+# commits with changes that no session explains
+wisdom-enterprise search --unexplained --in '#41'
+```
+
+Outside the repository, add `--repo acme/billing`. The files come with the turns that changed them:
+
+```txt title="Output"
+added  src/overdue.ts  +41 -0  by t1 e084c001, t2 e084c001, t1 9f00aa12
+added  test/overdue.test.ts  +65 -0  by t1 e084c001, t2 e084c001
+```
+
+## What counts as part of the pull request
+
+Each session has a **last point**: the last turn that had started when its newest commit in the pull
+request was made. Everything up to there is the pull request's history, including the discussion
+before any code was written. What came after isn't, and an intent can't cite it.
+
+Squash and rebase merges make new commits on GitHub. Wisdom follows them back to the originals, so a
+merged pull request keeps its sessions.
+
+## When the server refuses an intent
+
+The message says what to fix. These are the common ones:
+
+| Message | What to do |
+| --- | --- |
+| `this item cites no session range` | End the item with the turn it rests on, such as `[t3 e084c001]`. |
+| `goes past t3, session e084c001's last point in this pull request` | Cite an earlier turn. Later ones aren't part of this pull request. |
+| `is not on the server (its recorder has not pushed it)` | Ask the author to push, then try again. |
+| `only the pull request's author (karan) or a reviewer (priya) accepts its intent` | Send your draft to one of them. |
+
+<Aside type="note" title="Reviewers come from GitHub">
+A reviewer is anyone whose review was requested, or who has already reviewed. If you should be one,
+ask for a review request on GitHub.
+</Aside>
