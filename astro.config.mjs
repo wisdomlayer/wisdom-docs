@@ -49,6 +49,7 @@ export default defineConfig({
 				PageTitle: './src/components/PageTitle.astro',
 				Sidebar: './src/components/Sidebar.astro',
 				SiteTitle: './src/components/SiteTitle.astro',
+				ThemeSelect: './src/components/ThemeSelect.astro',
 			},
 			routeMiddleware: './src/routeData.ts',
 			// /llms.txt, /llms-full.txt and /llms-small.txt: these docs as plain text for coding agents.
