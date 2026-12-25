@@ -1,0 +1,118 @@
+---
+title: People and access
+description: Add your team, see who can read what, and keep the work when someone leaves.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+There are two roles. GitHub decides what each person can read, so there is little to manage here.
+
+| | Member | Admin |
+| --- | --- | --- |
+| Read a repository's commits, sessions and decisions | If GitHub lets them | If GitHub lets them |
+| Push, share, hand off, propose decisions | ✓ | ✓ |
+| Approve decisions | In folders they own | In folders they own |
+| See who is on the team | ✓ | ✓ |
+| Add, change and remove people | — | ✓ |
+| Connect repositories, make CI tokens, name folder owners | — | ✓ |
+| Read someone's private session | — | — |
+
+<Shot name="enterprise/team" alt="The Team page, as an Admin sees it. A table lists arjun, karan and mina as Members and priya as Admin, with how many sessions each has and how many repositories they read. Below are the connected repository acme/billing, CI tokens, and a line saying when the last backup was made." />
+
+## Add someone
+
+On the **Team** page, click **Add person** and give their name and GitHub username. Or:
+
+```sh title="Terminal"
+wisdom-enterprise team add ravi --github ravi-k
+```
+
+```txt title="Output" wrap
+Added ravi, who signs in at https://wisdom.acme.com as ravi-k on GitHub. They can read acme/billing.
+```
+
+Send them [Set up a laptop](../connect-repositories/#set-up-a-laptop). They sign in with GitHub, so there is no password or
+token to pass on.
+
+If it says they can read none of the connected repositories, check that it's the right GitHub account.
+
+## Who can read what
+
+- **A repository's work:** everyone on the team who can read that repository on GitHub. That covers its commits,
+  pull requests, decisions, and the sessions that went with commits.
+- **A session someone pushed on its own:** its owner, and the people they shared it with.
+- **A session a decision cites:** also everyone who can read the project, up to the last turn cited.
+- **A handoff:** the two people in it.
+- **Groups:** only the person who made them.
+
+The server asks GitHub again about every 10 minutes. When someone can no longer read a repository there, its
+sessions close to them here. Someone who can read none of the connected repositories can't open any session, not even
+their own.
+
+To let someone read less here than on GitHub, use **Change** and tick the repositories. You can only narrow what GitHub
+allows, never widen it.
+
+## Make someone an Admin
+
+```sh title="Terminal"
+wisdom-enterprise team change mina --admin
+```
+
+Have at least two. The server never lets the last Admin be removed or made a Member, and nobody can remove themselves.
+
+## A lost laptop
+
+Sign the person out everywhere. They can sign in again on the computers they still have:
+
+```sh title="Terminal"
+wisdom-enterprise team sign-out karan
+```
+
+This closes the server to the lost laptop. The recordings on it are ordinary files, so disk encryption is what protects
+those.
+
+## When someone leaves
+
+1. **Give them time to tidy up**, if you can. They keep access and are told they are marked as leaving:
+
+   ```sh title="Terminal"
+   wisdom-enterprise team leaving mina
+   ```
+
+2. **Remove them**, and say who owns their sessions from now on:
+
+   ```sh title="Terminal"
+   wisdom-enterprise team remove mina --to arjun
+   ```
+
+   ```txt title="Output" wrap
+   Removed mina. arjun now owns 3 sessions.
+   ```
+
+They lose access at once. None of their sessions is deleted, and Arjun gets them as a
+[handoff](../handoffs/) to sort. If different people should own the work of different repositories, the Team page lets
+you choose for each.
+
+<Aside type="caution" title="Their private sessions go too">
+The new owner can read every session the person left, including those never shared with anyone. Before you confirm, you see
+how many there are. The Team page then shows everyone who removed them and who owns the work now, also when an Admin chose
+themselves.
+</Aside>
+
+If they made CI tokens, those stop working. Make [new ones](../ci/#set-it-up).
+
+## See what was refused
+
+When someone says "it doesn't work", look here first:
+
+```sh title="Terminal"
+wisdom-enterprise failures --by arjun
+```
+
+```txt title="Output" wrap
+2026-12-25 05:34:14 UTC  arjun  not allowed (403)  POST /v1/repos/3c1f8a52-6d0e-4b7a-9e21-5f0c7ad4b913/proposals/3/approve
+```
+
+It lists requests that were refused or failed: who, when and on what, but never the content. If their request isn't there, it
+never reached the server. Lines are kept for 30 days.

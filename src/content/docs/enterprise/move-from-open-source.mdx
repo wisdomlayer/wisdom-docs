@@ -1,0 +1,89 @@
+---
+title: Move from open source
+description: Keep the sessions your team already recorded, and carry on with the same commands.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Wisdom Enterprise adds to open-source Wisdom. It doesn't replace it. Your team keeps the same
+recordings, the same `wisdom` commands and the same agents. What changes is where the team's sessions
+live: on your server instead of in your git remote.
+
+## What stays and what changes
+
+| | Before | After |
+| --- | --- | --- |
+| Recording on each machine | `wisdom connect` | The same |
+| Sending sessions | With `git push`, to the git remote | With `git push`, to your server |
+| Getting the team's sessions | `wisdom team fetch` | After each pull, by itself |
+| Reading them together | The team dashboard on Vercel | The dashboard on your server |
+| Who can read them | Anyone who can read the repository | The same people, checked with GitHub |
+| CI | Wisdom's shared workflow | [A workflow that knows your server](../ci/) |
+
+If each of you has used Wisdom alone so far, there is nothing to move.
+[Connect your repositories](../connect-repositories/) and start. What you recorded before stays on
+your machine, and you can [push any session](../sessions/#push-a-session) you want to keep on the server.
+
+## Move a team
+
+[The server](../set-up-the-server/) should be running, with the GitHub App installed on the repository.
+
+<Steps>
+
+1. **Switch the repository.** Add two lines to `wisdom-team.yaml` and merge them to the main branch.
+   Keep the same `repoId`:
+
+   ```yaml title="wisdom-team.yaml"
+   store: wisdom-server
+   server: https://wisdom.acme.com
+   ```
+
+   An Admin then [connects the repository](../connect-repositories/#connect-a-repository).
+
+2. **Set up each laptop.** Everyone installs the Enterprise package, signs in and runs
+   `wisdom-enterprise setup`, as in [Set up a laptop](../connect-repositories/#set-up-a-laptop).
+
+3. **Send what you already have.** Each person runs this once, on an up-to-date main branch:
+
+   ```sh title="Terminal"
+   git switch main && git pull
+   wisdom team push
+   ```
+
+   ```txt title="Output" wrap
+   session e084c001-3edf-42c0-b440-1180a8ccc37c: sent, unchanged here
+   1 commit record pushed to wisdom-server.
+   Ready: every session these records name is on the remote.
+   ```
+
+   It covers the last 2,000 commits of the branch you are on. Work on another branch goes with that
+   branch's next push.
+
+4. **Replace the CI files.** In `.github/workflows/`, delete `wisdom-relink.yml` and put
+   [the workflow for your server](../ci/) in `wisdom.yml`.
+
+</Steps>
+
+## What comes along
+
+- **Commit records** come from anyone who has them, with their guides.
+- **Sessions** come only from the person who recorded them, and only while the recording is still on
+  their machine. Until then, `wisdom team check` says `is not on wisdom-server`.
+
+So ask everyone to do step 3 before they delete old recordings or change laptops. Nothing is removed
+from your git remote. What you can't send stays there, where it was.
+
+<Aside type="note" title="While some have moved and some haven't">
+Someone without the Enterprise package can still push code. Their `git push` says what is missing, and
+their sessions go with the first push after they install it.
+</Aside>
+
+## The old team dashboard
+
+A dashboard you deployed with `wisdom commits deploy` keeps showing what is in the git remote, so it
+stops growing after the switch. Once your team uses the new one, you can delete its Vercel project.
+
+## Go back
+
+Take the two lines out of `wisdom-team.yaml` and merge that. New work goes to your git remote again, and
+sessions on the server stay there until you delete them.

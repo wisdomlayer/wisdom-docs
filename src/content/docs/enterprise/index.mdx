@@ -5,6 +5,7 @@ sidebar:
   label: Overview
 ---
 
+import { LinkButton } from '@astrojs/starlight/components';
 import Shot from '../../../components/Shot.astro';
 
 Wisdom Enterprise keeps your team's agent sessions on your own server, next to the commits and pull
@@ -14,19 +15,25 @@ teammate or their agent can still find out why the code is the way it is.
 It is built on [open-source Wisdom](../getting-started/introduction/). Everyone keeps recording on
 their own machine, with the agents they use today.
 
+<LinkButton href="https://cal.com/swaraj-biswal-tqg9a2/talk-to-us">Talk to us</LinkButton>
+<LinkButton href="./how-it-works/" variant="secondary">See how it works</LinkButton>
+
+A 30-minute call with the founders. We show you Enterprise and answer your questions.
+
 <Shot name="enterprise/pull-window" alt="Pull request #41, Email customers about overdue invoices, in Wisdom Enterprise. Its intent comes first: the goal, three steps, one decision and the outcome, each step linked to the session turn behind it. Beside it are the two sessions behind the pull request and its passed checks." />
 
 ## What your team can do
 
 - **[Review with the intent](./review-a-pull-request/).** A pull request opens with its goal, what
-  happened and what was decided. Each step links to the turn where it was asked for.
-- **Keep decisions.** Write down what the team decided and why, with the turn it came from. The
+  happened and what was decided. Each step links to the turn behind it: one request, and everything the
+  agent did for it.
+- **[Keep decisions](./decisions/).** Write down what the team decided and why, with the turn it came from. The
   people who own that part of the project approve it, and agents look it up before they change code.
-- **Share sessions.** A session you push is private until you share it. Pick who reads it, or give
+- **[Share sessions](./sessions/).** A session you push is private until you share it. Pick who reads it, or give
   someone a copy that ends at the turn you choose.
-- **Hand over work.** Give a teammate a whole piece of work, with every session behind it. When
+- **[Hand over work](./handoffs/).** Give a teammate a whole piece of work, with every session behind it. When
   someone leaves, their sessions get a new owner, so nothing is lost.
-- **Search everything.** Find pull requests, commits, sessions, turns, code changes and decisions
+- **[Search everything](./search/).** Find pull requests, commits, sessions, turns, code changes and decisions
   at once, in the browser or by asking your agent.
 
 ## Where it runs
@@ -37,6 +44,9 @@ decisions and backups stay on your machines. The server runs no model and sends 
 People sign in with GitHub, or with GitHub Enterprise Server. They can read a project's sessions
 only while GitHub lets them read the repository, which the server checks again about every ten
 minutes. Nobody can open someone else's private session in Wisdom, Admins included.
+
+[How it works](./how-it-works/) shows what goes where, and [Security and privacy](./security/) has the details for whoever
+approves it.
 
 ## Open source or Enterprise
 
@@ -59,7 +69,11 @@ Enterprise adds the server, and what a team needs around it.
 | Hand work to a teammate, or take over when someone leaves | — | ✓ |
 | Audit log and daily backups | — | ✓ |
 
-## Get Wisdom Enterprise
+## Where to go next
 
-[Book a demo](https://cal.com/swaraj-biswal-tqg9a2/talk-to-us) to see it. When you join, you get the
-server and the package your team installs.
+| You are… | Start with |
+| --- | --- |
+| New to Wisdom | [Record your first session](../getting-started/quick-start/) with the open-source version. It takes about five minutes, and everything you learn carries over. |
+| Using open-source Wisdom already | [Move from open source](./move-from-open-source/). Your team keeps its recordings and commands. |
+| Deciding for your company | [Security and privacy](./security/): where your data is, who can read it, and a checklist to approve it by. |
+| Ready to install | [Set up the server](./set-up-the-server/), with the files you get when you join. |

@@ -1,0 +1,124 @@
+---
+title: Backups and updates
+description: The server backs itself up every day. Try a restore, know how to bring one back, and update safely.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Run every command here in the `server` folder, on the server's machine.
+
+## What a backup is
+
+The server makes one every day and keeps each for 14 days. Each is complete, but takes up only the space of what is new. The
+**Team** page tells Admins when the last one was made, or that one failed and why.
+
+- **A backup holds everything,** private sessions included. Guard the folder as you guard the server.
+- **It keeps deleted work until it expires.** A session someone deletes today is in backups for up to 14 more days. Tell your team.
+- **It doesn't hold `.env` or `secrets/`.** Keep copies of those somewhere safe, or you will have to make a new GitHub App
+  secret and key.
+
+To keep them for longer or shorter, set `WISDOM_BACKUP_DAYS` in `.env`.
+
+```sh title="Terminal"
+# make one now
+docker compose exec wisdom node src/admin.ts backup
+
+# list them
+docker compose exec wisdom node src/admin.ts backups
+
+# is everything on the server whole?
+docker compose exec wisdom node src/admin.ts check
+```
+
+## Try a restore
+
+Do this on the first day, and again every few months. It changes nothing on the server, and checks every file in the backup:
+
+```sh title="Terminal" wrap
+docker compose run --rm wisdom node src/admin.ts \
+  restore latest --into /tmp/try
+```
+
+Look for `Everything is there, and every file is what it should be.` The lines after it are for a real
+restore.
+
+## Restore a backup
+
+On a new machine, first do steps 1 to 3 of [Set up the server](../set-up-the-server/#start-it). Then, there or on the old machine:
+
+<Steps>
+
+1. **Stop the server:**
+
+   ```sh title="Terminal"
+   docker compose down
+   ```
+
+2. **Name a new volume** in `.env`. The old data stays where it was:
+
+   ```ini title=".env"
+   WISDOM_DATA_VOLUME=wisdom-data-2
+   ```
+
+3. **Restore into it.** In place of `latest`, you can use any name that `backups` lists:
+
+   ```sh title="Terminal" wrap
+   docker compose run --rm wisdom node src/admin.ts \
+     restore latest --into /data
+   ```
+
+4. **Remove again whoever left since that backup,** because they are on the team in it. Do this before the server starts:
+
+   ```sh title="Terminal" wrap
+   docker compose run --rm wisdom node src/admin.ts \
+     remove mina --to arjun
+   ```
+
+5. **Start it:**
+
+   ```sh title="Terminal"
+   docker compose up -d
+   ```
+
+</Steps>
+
+The server is now as it was at that moment, and everyone signs in again. Some things that changed since are back too, so go through
+them:
+
+- shares that people had stopped
+- sessions that people had deleted
+- CI tokens that you had ended, and, on a server without GitHub, people's old tokens
+
+Work pushed since the backup isn't in it. Each person can send theirs again from their laptop, with `wisdom team push` for what
+went with commits and `wisdom-enterprise push` for the rest.
+
+## Update
+
+A new version comes as a new `server` folder and a new package file.
+
+<Steps>
+
+1. **Make a backup:**
+
+   ```sh title="Terminal"
+   docker compose exec wisdom node src/admin.ts backup
+   ```
+
+2. **Put the new `server` folder in place** of the old one. Keep your `.env`, `secrets/` and `Caddyfile`.
+
+3. **Start the new version:**
+
+   ```sh title="Terminal"
+   docker compose up -d --build
+   ```
+
+4. **Update the laptops and CI.** Everyone installs the new package. In each repository, replace
+   `.github/wisdom-enterprise.tgz`:
+
+   ```sh title="Terminal" wrap
+   npm install -g @wisdomlayer/wisdom@0.12.0 ./wisdom-enterprise.tgz
+   ```
+
+</Steps>
+
+The skills in each clone update by themselves, the next time someone runs a `wisdom-enterprise` command there.

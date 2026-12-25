@@ -1,0 +1,181 @@
+---
+title: Record decisions
+description: Write down what the team decided and why, with the turn it came from, so people and agents can look it up.
+sidebar:
+  label: Decisions
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+Karan took the account lock out because Northwind, the biggest customer, pays three weeks late every month.
+Six months later, someone asks an agent to lock late accounts. A decision is how that agent finds out first.
+
+A decision answers one question in a few points. Each point says how things are from now on, why, and which
+turn it came from.
+
+<Shot name="enterprise/decision" alt="Decision D-1, What happens when a customer pays late? It is current, by karan, approved by priya. Two points: they get one email every morning at 9 until the invoice is paid, and their account is never locked for paying late, because Northwind pays three weeks late every month. Turn t2 is open beside it, with the request that led to the second point." />
+
+## How a decision is made
+
+Anyone who can read the project can propose one. It holds only once an owner approves it.
+
+| State | What it means |
+| --- | --- |
+| `proposed` | Someone suggests it. Nobody should act on it yet. |
+| `current` | An owner approved it. It holds now. |
+| `replaced` | A later decision took its place, and it says which. |
+
+To change a decision, you propose a change to it. Once approved, that becomes its next version, and the older
+ones stay readable.
+
+## Propose one
+
+The easiest way is to ask your agent, in the session where you decided it:
+
+```txt title="Ask"
+Propose this as a decision: late customers are never locked out
+```
+
+It looks for a decision that already covers the question, finds the turn where you said it, writes the
+draft and shows it to you. It sends it only after you say yes.
+
+By hand:
+
+<Steps>
+
+1. **Start a draft.**
+
+   ```sh title="Terminal"
+   # a new one
+   wisdom-enterprise decision draft late-payers.md
+
+   # a change to D-1
+   wisdom-enterprise decision draft D-1 late-payers.md
+   ```
+
+2. **Write it.** One question, and points that make sense on their own. Give the reason in the words it
+   was given in, or leave the line out.
+
+   ```md title="late-payers.md" wrap
+   ---
+   folder: customers
+   ---
+   # What happens when a customer pays late?
+
+   - They get one email every morning at 9 until the invoice is paid.
+     Source: e084c001 t1
+   - Their account is never locked for paying late.
+     Why: Northwind, our biggest customer, pays three weeks late every month.
+     Source: e084c001 t2
+   ```
+
+3. **Check it.** This sends nothing. It lists decisions close to yours, and sessions that would open:
+
+   ```sh title="Terminal"
+   wisdom-enterprise decision propose late-payers.md --check
+   ```
+
+4. **Send it.**
+
+   ```sh title="Terminal"
+   wisdom-enterprise decision propose late-payers.md
+   ```
+
+</Steps>
+
+<Aside type="caution" title="The sessions you cite go with it">
+Everyone who can read the project can then read each cited session, from its first turn up to the last one
+you cite. It asks you before it opens a private one. If you don't want that, confirm the decision in a new,
+short session and cite that instead.
+</Aside>
+
+## When another decision is close
+
+You can't add a decision that quietly contradicts another. If one has many words in common with yours, the
+server asks what it is to yours:
+
+```txt title="Output" wrap
+Close to it, and not said yet what each is to it:
+D-1@1  What happens when a customer pays late?
+    (1) They get one email every morning at 9 until the invoice is paid.
+```
+
+Read it, then say so when you propose, with the version you read:
+
+| Flag | When |
+| --- | --- |
+| `--replaces D-1@1` | It can't hold beside yours. |
+| `--relies-on D-1@1` | Yours makes sense only while it holds. |
+| `--conflicts-with "D-1@1=point 2 says the opposite"` | They disagree, and both stay for now. |
+| `--unrelated D-1@1` | It is about something else. |
+
+## Approve one
+
+Proposals that wait for you are under **Decisions → For you**, or in `wisdom-enterprise decisions --waiting`.
+
+<Shot name="enterprise/proposal" alt="The proposal How are invoice files named?, marked only proposed. Its one point is: After the invoice number, such as invoice-1042.pdf, because support keeps asking which invoice a file is. Priya asked whether this includes credit notes, with no answer yet. The buttons are Turn down and Approve." />
+
+- **Approve** it, and it holds from then on. You approve the draft you read, so a newer draft can't slip in.
+- **Ask a question** when something is missing. The answer stays with the proposal.
+- **Turn it down** with a reason, which is kept too.
+
+```sh title="Terminal" wrap
+# read it, and ask about it
+wisdom-enterprise decision P-2
+wisdom-enterprise decision ask P-2 "Does this include credit notes?"
+
+# approve its first draft, or turn it down
+wisdom-enterprise decision approve P-2@1
+wisdom-enterprise decision turn-down P-2 "Support uses the date"
+```
+
+### Approve it with the code
+
+If a pull request carries the decision out, add it to the draft:
+
+```md title="late-payers.md"
+## Links
+
+- carried-out-by #41
+```
+
+This works for your own pull request. When it merges, the decision is approved with it if an owner of the folder
+approved that code after you sent the draft. Otherwise the decision waits for an owner as usual. Code never waits
+for a decision.
+
+## Folders and owners
+
+Folders say who decides what. An Admin makes them and names the owners:
+
+```sh title="Terminal"
+# a folder, and who owns it
+wisdom-enterprise decision folder customers --owners priya
+
+# decisions in no folder
+wisdom-enterprise decision folder top --owners priya,karan
+
+# the folders, and who approves in each
+wisdom-enterprise decision folders
+```
+
+One owner's approval is enough. Until a folder has an owner, nothing in it can be approved.
+
+## Put them where your agents look
+
+Agents search decisions before they change how something works, through the skill that
+`wisdom-enterprise setup` adds. To have them as files in each clone too, name a folder in the team file:
+
+```yaml title="wisdom-team.yaml"
+decisions: docs/decisions
+```
+
+Each pull then brings the current decisions there, one Markdown file each. Add the folder to `.gitignore`: if git
+keeps the files, a pull leaves them alone and `wisdom-enterprise decisions sync` updates them. The server's version is the one that
+counts: editing a file changes nothing until you propose it and an owner approves. `decisions status` lists what you
+edited, and `decisions restore D-1` drops your edit.
+
+## Bring in what you already have
+
+Are your team's rules in a wiki or an `AGENTS.md`? Ask your agent "Bring our rules in as decisions". It sorts them
+into questions and folders in one file. An Admin sends it, and someone who owns every folder in it approves it once.

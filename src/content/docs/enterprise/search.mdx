@@ -1,0 +1,90 @@
+---
+title: Search everything
+description: Find the pull request, session, turn or decision behind anything your team did, in one search.
+sidebar:
+  label: Search
+---
+
+import Shot from '../../../components/Shot.astro';
+
+Why don't we lock late accounts? Someone knew, and said so to an agent. One search looks through every pull request,
+commit, session, turn, code change and decision you can read.
+
+<Shot name="enterprise/search" alt="Results for lock account. First is pull request #41 with the turns and the change that match inside it. Turn 2, take the lock out, is open beside the results with the matching words marked. Decision D-1, What happens when a customer pays late?, comes next." />
+
+## In the dashboard
+
+Type in the box at the top of any page, or press `/` first. Results are grouped: a pull request shows the best matches
+inside it, so you see the turn as well as the work it belongs to. Click one to read it beside the results. Your words are
+marked.
+
+Narrow it down with the level, project, time, person and file above the results.
+
+## Ask your agent
+
+This is the quickest way to an answer, not just a list:
+
+```txt title="Ask"
+Why don't we lock accounts that pay late?
+```
+
+Your agent searches in a few wordings, opens the turns it finds, and answers with the pull request, session and turn it
+rests on. It also searches decisions before it changes how something works, so it doesn't undo one by accident.
+
+## In the terminal
+
+```sh title="Terminal"
+wisdom-enterprise search lock account
+wisdom-enterprise search late customers --level decision
+
+# exactly these words
+wisdom-enterprise search '"take the lock out"'
+```
+
+```txt title="Output" wrap
+decision  D-1  What happens when a customer pays late?
+           2026-12-25 · karan · current
+           says: …Their account is never locked for paying late. Northwind, our biggest customer, pays three weeks late every month.
+```
+
+It searches the project you are in. `--repo acme/billing` names another, and `--all` searches every project you can read.
+
+### Without any words
+
+Filters also work alone. They list the newest first:
+
+| Search | What it finds |
+| --- | --- |
+| `search --file src/overdue.ts` | Every recorded change to a file or folder |
+| `search --failed --in '#41'` | Turns in a pull request where a command or tool call failed |
+| `search --unexplained --in '#41'` | Commits with changes that no recorded step made |
+| `search --by karan --since 2026-12-20` | One person's work from that day on |
+
+Put `'#41'` in quotes, or your shell takes it for a comment.
+
+### Go on from a result
+
+`links` shows what a result belongs to, what it holds, and what came before and after:
+
+```sh title="Terminal"
+wisdom-enterprise links e084c001/t2
+```
+
+For a turn, that is its session and commit, its code changes, and the turns beside it. It works for `'#41'`, a commit, a
+session, one step such as `e084c001/t2/c2`, and a decision such as `D-1`.
+
+## Search well
+
+- **Use the words of the work, not of the question.** Two to five words are enough. Try what someone would have typed when
+  they asked for it.
+- **It matches words, not meaning.** "Auth failure" doesn't find a turn that says "login bug". Before you decide something
+  isn't there, try two or three wordings.
+- **Names in code work.** `tokenExpiry` finds that name, and `token expiry` finds it too.
+- **Name what you know.** `#41`, a commit or a session comes first in the results.
+
+## What it can find
+
+Only what you can read at that moment, so two people can get different results. What you can't read isn't shown and isn't
+counted. Results are what was recorded: no model writes or summarises them.
+
+Searches aren't kept as text. When a search shows you the content of a session, the log says which session was read.

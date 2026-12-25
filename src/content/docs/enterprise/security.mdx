@@ -1,0 +1,100 @@
+---
+title: Security and privacy
+description: Where your data is, who can read it, what is logged, and what you should know before you start.
+---
+
+Agent sessions hold code, commands and sometimes customers' names. This page is for the person who has to decide whether
+that is all right.
+
+## Where your data is
+
+Everything is on the machine you run: sessions, commit records, decisions, the log and the people. It is a folder of files
+in a Docker volume, with backups where you put them.
+
+The server connects to one place, GitHub, to ask who can read what and to show commits and pull requests. Caddy also asks a
+public certificate authority for your certificate, unless you bring your own. Nothing is sent to us: there is no telemetry, and
+the server uses no AI model.
+
+It runs as an ordinary user in its container, and only Caddy can reach it. Caddy serves it over HTTPS.
+
+## What is in a session
+
+| Recorded | Not recorded |
+| --- | --- |
+| Requests, replies, tool calls and their output | The logins of your agents |
+| Code the agent read, wrote or changed | Anything outside a recorded session |
+| Commands, and what they printed | |
+
+Before a session leaves a laptop, Wisdom looks for things such as keys, tokens and email addresses, and replaces them in
+what it sends. The check is basic and can miss some. It doesn't replace names, prices or plans, because it can't know that they
+are sensitive. To add a stricter one, set
+[`check`](../../reference/files-and-config/#wisdom-teamyaml) in the team file. It runs your own command on each session that goes
+with a commit, and can stop it.
+
+## Who can read it
+
+- **On the server,** GitHub decides for each repository, and owners decide for their private sessions.
+  [People and access](../people-and-access/#who-can-read-what) has the whole list.
+- **Admins** can't open someone's private session. They see how many there are. When they remove a person, they choose who
+  owns that person's sessions next, and the whole team sees the choice.
+- **Whoever runs the machine** can read its disk and its backups. Choose those people as you would for your git server, and turn
+  on disk encryption.
+
+## Signing in
+
+- People sign in with GitHub, so your company's rules there, such as single sign-on and two-factor, apply here too.
+- A browser stays signed in for a week, with a cookie that scripts can't read.
+- A command line has its own token, made when the person types a code in the browser. It ends when they run
+  `wisdom-enterprise logout`, or when an Admin signs them out everywhere.
+- The server keeps only hashes of tokens, so a copy of its data doesn't let anyone sign in.
+- A CI token reads one repository's team data and adds links. It can do nothing else.
+
+## What the server may do on GitHub
+
+It has [read-only permissions](../github-sign-in/#register-the-app) on the repositories you choose, and no write permission. It can't
+push, comment, approve or merge. It stores none of the code it shows from GitHub.
+
+## The audit log
+
+The server writes one line for each thing that changes who can read what, or what the team holds. Lines are only ever added. Among
+them:
+
+- signing in and out, people added, changed or removed
+- repositories connected or disconnected, CI tokens made or ended
+- sessions pushed, shared, unshared, copied, handed over, deleted, and read through a commit
+- decisions proposed, approved, turned down or deleted, without their words
+- which sessions a search showed, without the words searched for
+
+An Admin reads it through the API, one day at a time. The token is the one `wisdom-enterprise login` saved in
+`~/.wisdom-enterprise/credentials.json` on their computer:
+
+```sh title="Terminal"
+curl -H "Authorization: Bearer $WISDOM_TOKEN" \
+  "https://wisdom.acme.com/v1/audit?day=2026-12-25"
+```
+
+The answer is JSON, with the events of that day and the list of days there are.
+
+## Deleting
+
+- **A session its owner deletes** is gone from the server at once, with every version.
+- **Backups** still hold it until they expire, 14 days unless you change it.
+- **Copies** given to someone are theirs, and stay.
+- **Laptops** keep their own recordings. Each person [deletes those](../../guides/delete-sessions/) there.
+- **Sessions that went with commits** belong to the team. `wisdom team delete`
+  [removes one for everyone](../../team/manage/#remove-a-session).
+
+Taking away access stops what someone can read from then on. It can't recall what they already downloaded.
+
+## Before you start
+
+A short list for whoever approves it:
+
+- Disk encryption is on, for the data and the backups.
+- Only the people who run your servers can log in to the machine.
+- The GitHub App is installed only on the repositories that use Wisdom.
+- There are two Admins.
+- Someone has [tried a restore](../backups-and-updates/#try-a-restore).
+- The team knows that sessions behind commits are open to everyone who can read the repository.
+
+Do you need something that isn't here, for a security review? [Talk to us](https://cal.com/swaraj-biswal-tqg9a2/talk-to-us).

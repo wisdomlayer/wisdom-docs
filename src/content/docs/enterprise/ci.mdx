@@ -1,0 +1,111 @@
+---
+title: Check pull requests in CI
+description: Show how much of a pull request is explained by sessions, and keep that link after a squash or rebase.
+sidebar:
+  label: CI
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+One GitHub Actions job does two things:
+
+- **On a pull request,** it checks that recorded sessions explain the commits, and adds a check named
+  **Wisdom** with the result.
+- **After a merge,** it links the new commits to the sessions behind the old ones. GitHub makes new
+  commits when it squashes or rebases, and without this link they would look unexplained.
+
+## Set it up
+
+You need an Admin who can read the repository, and permission to add repository secrets on GitHub.
+
+<Steps>
+
+1. **Make a token.** On the **Team** page, under **CI tokens**, click **New token** and choose the
+   repository. It is shown once. In the terminal:
+
+   ```sh title="Terminal" wrap
+   wisdom-enterprise ci token \
+     --repo acme/billing --name "GitHub Actions"
+   ```
+
+2. **Keep it as a secret** of the repository, named `WISDOM_SERVER_TOKEN`:
+
+   ```sh title="Terminal"
+   gh secret set WISDOM_SERVER_TOKEN --repo acme/billing
+   ```
+
+3. **Add the package** to the repository, as `.github/wisdom-enterprise.tgz`. It isn't on npm, so the job
+   installs it from there.
+
+4. **Add the workflow.** If your team used open-source Wisdom, replace its `wisdom.yml` and delete
+   `wisdom-relink.yml`. Those two don't know your server:
+
+   ```yaml title=".github/workflows/wisdom.yml" wrap
+   name: wisdom
+   on:
+     push:
+       branches: [main]
+     pull_request:
+   permissions:
+     contents: read
+     pull-requests: read
+     checks: write
+   jobs:
+     wisdom:
+       # A pull request from a fork gets no secrets, so it is not checked.
+       if: >-
+         github.event_name == 'push' ||
+         github.event.pull_request.head.repo.full_name == github.repository
+       runs-on: ubuntu-latest
+       env:
+         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+         WISDOM_SERVER_TOKEN: ${{ secrets.WISDOM_SERVER_TOKEN }}
+       steps:
+         - uses: actions/checkout@v4
+           with: { fetch-depth: 0 }
+         - uses: actions/setup-node@v4
+           with: { node-version: 24 }
+         - run: npm install -g @wisdomlayer/wisdom@0.12.0 ./.github/wisdom-enterprise.tgz
+         - if: github.event_name == 'pull_request'
+           run: wisdom team check --range "origin/${{ github.base_ref }}..HEAD"
+         - if: github.event_name == 'push'
+           run: wisdom team relink --range "${{ github.event.before }}..${{ github.sha }}"
+   ```
+
+</Steps>
+
+If your main branch has another name, change `main` under `branches`. GitHub's own machines have to
+reach your server. If they can't, use a
+[self-hosted runner](https://docs.github.com/en/actions/concepts/runners/self-hosted-runners) inside your
+network.
+
+## Read the result
+
+The job prints one block for each commit:
+
+```txt title="Output" wrap
+1 commits · all good
+
+9c983e2e2552  Email customers about overdue invoices every morning
+    agent work · guide by Wisdom, no model · 1 sessions
+```
+
+It fails when a commit with agent work has no guide, or names a session that isn't on the server. A
+commit made without Wisdom doesn't fail it.
+
+| What it says | What to do |
+| --- | --- |
+| `session e084c001 is not on wisdom-server` | Ask its author to push again, then re-run the job. |
+| `Not signed in to https://wisdom.acme.com` | The secret `WISDOM_SERVER_TOKEN` is missing, or the token was ended. |
+| `The Wisdom server cannot be reached` | The runner can't reach your network. Use one inside it. |
+
+[What the check reports](../../team/ci/#what-the-check-reports) has more about its rules.
+
+## What the token can do
+
+It reads one repository's team data and adds links to it. It can't open private sessions, handoffs or
+the team, and it can't change or remove anything.
+
+It works only while the Admin who made it can read the repository, and it goes when that person is removed
+from the team. The **Team** page lists the tokens and says when one doesn't work. To end one, click **End**, or
+run `wisdom-enterprise ci end <id>`.

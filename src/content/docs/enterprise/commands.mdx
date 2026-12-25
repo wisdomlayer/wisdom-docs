@@ -1,0 +1,145 @@
+---
+title: Command reference
+description: Every wisdom-enterprise command, what it does and who can use it.
+sidebar:
+  label: Commands
+---
+
+`wisdom-enterprise` talks to your server. The [`wisdom` command](../../reference/cli/) keeps recording and reading sessions on
+your own machine. Every command below starts with `wisdom-enterprise`.
+
+- **A session** can be written as its first 8 characters or more, such as `e084c001`. Someone else's is
+  `karan/e084c001`.
+- **The project** is the repository you are in. Elsewhere, add `--repo acme/billing`.
+- **For scripts,** most commands that read take `--json`.
+- **Before it deletes, removes or accepts something,** a command asks. Where nobody can answer, such as in an agent or a script, it
+  stops and needs `--yes`.
+
+`wisdom-enterprise --help` prints all of this for the version you have.
+
+## Sign in and set up
+
+| Command | What it does |
+| --- | --- |
+| `login <server-url>` | Sign in through the browser. `--with-token` takes a token instead. |
+| `logout` | Sign this computer out. |
+| `whoami` | Who you are signed in as, and where. |
+| `setup` | In a repository: bring the team's data after each pull, and add the skills for your agents. `--yes` or `--no` answers the question. |
+| `sync on`, `sync off` | Change that choice. `sync` alone says which it is. |
+
+## Your sessions
+
+| Command | What it does |
+| --- | --- |
+| `push <session>…` | Keep sessions on the server, private to you. `--name` names it, `--replace` makes this computer's version the latest, and `--keep-secrets` sends possible secrets as they are. |
+| `push --changed` | Every session you pushed before that has more now. |
+| `status` | This repository's sessions: in step, more here, more on the server, or never pushed. |
+| `sessions` | Yours on the server. `--shared`: shared with you. `--in-commits` and `--in-decisions`: yours that went with those. `--group`, `--ungrouped` and `--tag` narrow it. |
+| `read <owner>/<session> [t2]` | Every turn, short, or one turn whole. |
+| `get <owner>/<session>` | Download one, to read it with `wisdom glance`. `--version 1` for an older one. |
+| `clone <owner>/<session>` | Carry it on here, as a new session of yours. |
+| `name <session> "<text>"` | Name it. `--reset` goes back to its first request. |
+| `tag <session>` | `--add a,b`, `--remove a,b` or `--set a,b`. |
+| `intent <session>` | Print its intent. `--file` sets it, `--clear` removes it. |
+| `delete <session>` | Take it off the server. |
+
+## Share, copy and group
+
+These take several sessions, or `--group <name>`, `--ungrouped` or `--tag <tag>` in their place.
+
+| Command | What it does |
+| --- | --- |
+| `share <session>… --with mina,priya` | Let these people read them. |
+| `unshare <session>… --with mina` | Stop that. |
+| `copy <session>… --to arjun` | Give a copy, for good. `--turn t2` ends it there, for one session. |
+
+To see who you can share with, and keep your own sessions in order:
+
+| Command | What it does |
+| --- | --- |
+| `teammates` | Who can read this repository, so you can share with them. |
+| `groups` | Your groups. Only you see them. |
+| `group create <name>` | Make one. Also `group edit` and `group delete`. |
+| `file <session> --group <name>` | Put a session in a group. `--none` takes it out. |
+
+## Commits and pull requests
+
+| Command | What it does |
+| --- | --- |
+| `pulls` | A project's pull requests. `--state open`, `merged` or `closed`. |
+| `pull 41` | One pull request: commits, files, turns and sessions. |
+| `pr-intent 41` | Print its intent. `--file` accepts one, `--clear` removes it. For its author and reviewers. |
+| `commits` | Its commits, with the sessions behind each. `--branch` for another branch. |
+| `commit 9c983e2` | One commit: its files, the turns behind each, and its guide. |
+| `branches`, `branch <name>` | Its branches, or what one has that the main branch doesn't. |
+
+`pull`, `commit` and `branch` take `--session <id>` for the turns of one session, and `--turn 2` for one turn whole. Lists take
+`--page` and `--per`.
+
+## Search
+
+| Command | What it does |
+| --- | --- |
+| `search <words>` | Search everything you can read in this project. `--all` for every project. |
+| `search` with filters only | Newest first. `--file`, `--failed`, `--unexplained`, `--in`, `--since`, `--until`, `--by`, `--level`. |
+| `links <ref>` | What a result leads to: up, down, earlier and later. |
+
+`--level` is `pull`, `commit`, `session`, `turn`, `change` or `decision`. More in [Search everything](../search/).
+
+## Decisions
+
+| Command | What it does | Who |
+| --- | --- | --- |
+| `decisions` | What holds now. `--state proposed`, `replaced` or `all`, `--folder`, `--by`, `--waiting`. | Everyone |
+| `decision D-1` | One decision, with its sources and history. `decision P-2` for a proposal. | Everyone |
+| `decision draft [D-1] [file]` | A file to edit: empty, or with what the decision says now. | Everyone |
+| `decision propose <file>` | Send it. `--check` sends nothing and says what is close. | Everyone |
+| `decision ask P-2 "<question>"` | Ask its proposer. | Everyone |
+| `decision answer P-2 q1 "<answer>"` | Answer. | Its proposer |
+| `decision take-back P-2` | Take it back. | Its proposer |
+| `decision approve P-2@1` | Approve the draft you read. | Folder owners |
+| `decision turn-down P-2 "<reason>"` | Turn it down. | Folder owners |
+| `decision move D-1 --to <folder>` | Move it. | Owners of both folders |
+| `decision folders` | The folders, and who approves in each. | Everyone |
+| `decision folder <name> --owners priya` | Make a folder, or name its owners. | Admins |
+| `decision import <file>` | Bring in what the team has decided already. | Admins |
+| `decision delete D-1` | Delete it, with its history. | Admins |
+| `decisions sync`, `status`, `restore D-1` | Work with the [decisions folder](../decisions/#put-them-where-your-agents-look). | Everyone |
+
+## Handoffs
+
+| Command | What it does |
+| --- | --- |
+| `handoff` | Yours, given and received. |
+| `handoff offer <session>… --to mina` | Offer work, with `--name` and `--note`. `--all` takes a whole project, and `--private` also what nobody else has seen. |
+| `handoff show <id>` | The work in it. `--pulls` or `--time` changes the order. |
+| `handoff accept <id>`, `decline <id>` | Answer one you were offered. |
+| `handoff withdraw <id>` | Take back one you offered. |
+| `handoff sort <id> <session>… --into <section>` | Sort the work you took over. `--none` takes it out of its section. |
+| `handoff rename-section`, `delete-section` | Change a section. Its work stays. |
+
+## Team, repositories and CI
+
+| Command | What it does | Who |
+| --- | --- | --- |
+| `team` | Who is on the team. | Everyone |
+| `team removed` | Who was removed, by whom, and who owns their work now. | Everyone |
+| `team add <name> --github <username>` | Add someone. `--admin` makes them an Admin. | Admins |
+| `team change <name>` | `--admin`, `--member`, or `--repos` to narrow what they read. | Admins |
+| `team sign-out <name>` | Sign them out everywhere. | Admins |
+| `team leaving <name>` | Mark them as leaving. `--no` undoes it. | Admins |
+| `team remove <name> --to <name>` | Remove them. `--to` owns their sessions from then on. | Admins |
+| `team token <name>` | A new token, on a server without GitHub. | Admins |
+| `repo` | The connected repositories you can read. | Everyone |
+| `repo connect`, `repo disconnect` | Connect the one you are in, or one you name. Disconnecting deletes nothing. | Admins |
+| `ci`, `ci token`, `ci end <id>` | List, make and end tokens for CI jobs. | Admins |
+| `failures` | Requests that were refused or failed. `--since` and `--by`. | Admins |
+
+## Settings
+
+| Variable | What it does |
+| --- | --- |
+| `WISDOM_SERVER_TOKEN` | Use this token instead of your sign-in, as CI does. |
+| `WISDOM_SERVER_URL` | Use this server instead of the one in `wisdom-team.yaml`. |
+| `WISDOM_NO_BROWSER` | Don't open a browser at `login`. |
+| `NODE_EXTRA_CA_CERTS` | Your company's root certificate, if the server uses one. |

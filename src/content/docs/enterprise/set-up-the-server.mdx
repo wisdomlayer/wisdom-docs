@@ -1,0 +1,130 @@
+---
+title: Set up the server
+description: Run Wisdom Enterprise on one Linux machine with Docker, on your own address.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+For whoever runs your company's servers. You start two containers: the Wisdom server, and Caddy in
+front of it for HTTPS. Sessions contain code, and they stay on this machine.
+
+## Before you start
+
+- **A Linux machine with Docker.** 2 CPUs and 4 GB of memory are a comfortable start for a small
+  team. Turn on disk encryption, for the data and for the backups.
+- **An address for it**, such as `wisdom.acme.com`, that points at the machine. Open ports 80 and 443.
+- **A second disk or a network folder** for backups.
+- **Someone who can manage your organization's GitHub Apps.** They
+  [register one](../github-sign-in/), which takes a few minutes.
+- **The Wisdom Enterprise files**, which you get when you join. Run every command here in their
+  `server` folder.
+
+## Start it
+
+<Steps>
+
+1. **Fill in the settings.** Copy the example file:
+
+   ```sh title="Terminal"
+   cp settings.env.example .env
+   ```
+
+   Then set your address and where backups go:
+
+   ```ini title=".env"
+   WISDOM_DOMAIN=wisdom.acme.com
+   WISDOM_BACKUPS=/mnt/backups/wisdom
+   ```
+
+2. **Make the backup folder.** The server runs as user 1000, which has to be able to write there:
+
+   ```sh title="Terminal"
+   sudo mkdir -p /mnt/backups/wisdom
+   sudo chown 1000 /mnt/backups/wisdom
+   sudo chmod 700 /mnt/backups/wisdom
+   ```
+
+3. **Connect GitHub.** [Register the GitHub App](../github-sign-in/). Put its owner and Client ID in
+   `.env`, and its secrets in the `secrets` folder. Then let only the server read them:
+
+   ```sh title="Terminal"
+   sudo chown -R 1000 secrets && sudo chmod -R go= secrets
+   ```
+
+4. **Start the server**, then check that the App is set up right:
+
+   ```sh title="Terminal"
+   docker compose up -d --build
+   docker compose exec wisdom node src/admin.ts github
+   ```
+
+   ```txt title="Output" wrap
+   The App is installed on 1 repository.
+     acme/billing: 5 people can read it; in Wisdom team mode
+   It may read pull requests.
+   It may read checks.
+   GitHub should call: https://wisdom.acme.com/v1/host/events
+   Its callback address must be exactly: https://wisdom.acme.com/v1/sign-in/host/back
+   ```
+
+   A repository that isn't set up for Wisdom yet says `no wisdom-team.yaml`. That comes
+   [after this page](../connect-repositories/).
+
+5. **Add the first Admin**, with a name for them here and their GitHub username:
+
+   ```sh title="Terminal" wrap
+   docker compose exec wisdom node src/admin.ts \
+     add priya --admin --github priya-acme
+   ```
+
+</Steps>
+
+Priya opens `https://wisdom.acme.com` and signs in with GitHub. Next, they
+[connect the repositories](../connect-repositories/) and [add the team](../people-and-access/).
+
+## HTTPS
+
+Caddy gets a certificate for your address and renews it by itself. For that, the address has to be
+public.
+
+If only your own network knows the address, use your company's certificate instead:
+
+1. Put it in `secrets/certificate.pem`, and its key in `secrets/certificate-key.pem`.
+2. In `Caddyfile`, take the `#` off the line that starts with `tls`.
+3. On each laptop, set `NODE_EXTRA_CA_CERTS` to your company's root certificate file, so the
+   `wisdom-enterprise` command trusts it too.
+
+To use another proxy, let it pass answers on as they come, since pages update live. In nginx, set
+`proxy_buffering off` for `/v1/live`, and `proxy_read_timeout` above 25 seconds.
+
+## Settings
+
+All of them are in `.env`. None is a secret: those are files in `secrets`.
+
+| Setting | What it is |
+| --- | --- |
+| `WISDOM_DOMAIN` | The server's address, without `https://`. Required. |
+| `WISDOM_BACKUPS` | The folder for backups, on another disk than the machine's own. Required. |
+| `WISDOM_BACKUP_DAYS` | How many days a backup is kept. 14 unless you change it. |
+| `WISDOM_GITHUB_OWNER` | Your organization's name on GitHub. |
+| `WISDOM_GITHUB_CLIENT_ID` | The GitHub App's Client ID. |
+| `WISDOM_GITHUB_WEBHOOK` | `on` if GitHub can reach the server and call it when something changes. |
+| `WISDOM_GITHUB_URL` | Only for GitHub Enterprise Server: its address. |
+| `WISDOM_DATA_VOLUME` | The Docker volume that holds the data. Change it only to [restore a backup](../backups-and-updates/#restore-a-backup). |
+
+## If something is wrong
+
+`docker compose logs` says what the server and Caddy ran into.
+
+| What you see | What to do |
+| --- | --- |
+| `set WISDOM_DOMAIN in .env` | The setting is empty, or you are in another folder than `server`. |
+| The browser warns about the certificate | Check that the address points at this machine and that ports 80 and 443 are open. For an address only your network knows, see [HTTPS](#https). |
+| `The App is installed on 0 repositories.` | [Install the App](../github-sign-in/#install-it) on the repositories that use Wisdom. |
+| `Members: the App may not see the organization's members` | Give the App the **Members** permission, read-only. Then accept the change where it is installed. |
+| `The last backup failed` on the Team page | It says why. Most often, user 1000 can't write to the backup folder (step 2), or its disk is full. |
+
+<Aside type="tip" title="Try a restore on the first day">
+The server makes a backup every day. [Try one](../backups-and-updates/#try-a-restore) before you need
+it: it takes one command and changes nothing.
+</Aside>

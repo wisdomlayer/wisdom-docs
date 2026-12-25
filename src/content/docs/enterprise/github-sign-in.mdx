@@ -1,0 +1,120 @@
+---
+title: Sign in with GitHub
+description: Register a GitHub App your company owns, so people sign in with GitHub and read only what GitHub lets them.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+People sign in to Wisdom with their GitHub account. They can read a repository's sessions only while
+they can read that repository on GitHub, so there is no second list of permissions to keep up to date.
+
+For this the server needs a GitHub App. Your company registers and owns it. It only reads, and it has no
+write permission.
+
+## Register the App
+
+On GitHub, open your organization, then **Settings → Developer settings → GitHub Apps → New GitHub
+App**. It works the same on GitHub Enterprise Server.
+
+| Field | Value |
+| --- | --- |
+| GitHub App name | Anything, such as `Acme Wisdom` |
+| Homepage URL | `https://wisdom.acme.com` |
+| Callback URL | `https://wisdom.acme.com/v1/sign-in/host/back` |
+| Request user authorization during installation | Off |
+| Webhook, Active | On if GitHub can reach your server, otherwise off |
+| Webhook URL | `https://wisdom.acme.com/v1/host/events` |
+| Webhook secret | A long random text, such as what `openssl rand -hex 32` prints |
+| Where can this App be installed | Only on this account |
+
+Then give it these permissions, each **read-only**:
+
+| Permission | What the server uses it for |
+| --- | --- |
+| Repository: Metadata | To see who can read each repository |
+| Repository: Contents | To show commits, and to read `wisdom-team.yaml` when you connect a repository |
+| Repository: Pull requests | To show pull requests |
+| Repository: Checks, Commit statuses | To show whether CI is running, passed or failed |
+| Organization: Members | To see who reads a repository through the organization |
+
+With the webhook on, subscribe to **Push**, **Pull request**, **Create**, **Delete**, **Check run**,
+**Status** and **Repository**.
+
+<Aside type="caution" title="Don't leave out Members">
+Without it, GitHub leaves out everyone who reads a repository through the organization, its owners
+included. Wisdom then shuts them out.
+</Aside>
+
+## Install it
+
+On the App's page, choose **Install App**, then your organization, then **Only select repositories**.
+Pick the ones that use Wisdom. You can add more later.
+
+## Give it to the server
+
+On the App's page, note the **Client ID**, make a **client secret**, and generate a **private key**,
+which downloads as a `.pem` file. Then, in the `server` folder:
+
+```ini title=".env"
+WISDOM_GITHUB_OWNER=acme
+WISDOM_GITHUB_CLIENT_ID=Iv23liExampleClientId
+WISDOM_GITHUB_WEBHOOK=on
+```
+
+| File | What goes in it |
+| --- | --- |
+| `secrets/client-secret` | The client secret |
+| `secrets/private-key.pem` | The private key |
+| `secrets/webhook-secret` | The webhook secret, if the webhook is on |
+
+Never put these files in a repository or a chat. For GitHub Enterprise Server, also set
+`WISDOM_GITHUB_URL` to its address. Then carry on with
+[step 3 of the server's setup](../set-up-the-server/#start-it).
+
+## How often it asks GitHub
+
+**Who can read what:** about every 10 minutes. When someone loses access to a repository on GitHub,
+its sessions close to them here too.
+
+**What changed in a project:** a push, a merge or a check shows on an open page within seconds.
+
+- With the webhook, GitHub calls the server when something happens. The server still asks every two
+  minutes, in case a call was lost.
+- Without it, such as inside a private network, the server asks about every 10 seconds. It asks only
+  about projects someone has open.
+
+**If GitHub can't be reached,** its last answer holds for 30 minutes. After that, people can still
+read their own sessions, but not a repository's, until GitHub answers again.
+
+## Without GitHub
+
+You can run the server without a code host. Leave the GitHub settings empty, and give the first Admin
+access to every repository:
+
+```sh title="Terminal" wrap
+docker compose exec wisdom node src/admin.ts \
+  add priya --admin --repos '*'
+```
+
+It prints a token once. Priya [sets up a laptop](../connect-repositories/#set-up-a-laptop), signing in with
+`login --with-token`, and adds each person with the repositories they can read:
+
+```sh title="Terminal"
+wisdom-enterprise team add karan --repos all
+```
+
+It saves Karan's token in a file and says where. Give it to Karan privately, then delete the file.
+
+Sessions, handoffs and search work on such a server. Pages that come from GitHub, such as pull
+requests, don't.
+
+## If someone can't sign in
+
+| What they see | What to do |
+| --- | --- |
+| GitHub says the redirect address is wrong | The Callback URL has to be exactly the one `admin.ts github` prints. |
+| `GitHub does not let karan-m read any of this team's repositories, so sessions are closed to you.` | Give them access to a connected repository on GitHub, or check that their account here is the right one. |
+| `GitHub cannot be reached to check what you can read; try again soon` | Check the server's connection to GitHub with `admin.ts github`. |
+
+Open pages don't update by themselves? On GitHub, the App's page lists each call under
+**Advanced → Recent Deliveries**. An answer of 200 is right.

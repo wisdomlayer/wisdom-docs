@@ -1,0 +1,63 @@
+---
+title: How it works
+description: What stays on each laptop, what goes to your server, and who can read it.
+---
+
+import Diagram from '../../../components/Diagram.astro';
+
+Everyone keeps recording on their own machine, with open-source Wisdom. The Enterprise server adds one
+place where the team's part of that lives: the sessions behind your commits, the sessions people choose to
+share, and what the team decided.
+
+<Diagram name="enterprise-how-it-works" label="On each laptop, Wisdom records Claude Code, Codex and Pi, and the full recording stays there. A git push sends the code to GitHub as always, and the sessions behind it to the Wisdom server on your own machine. The server keeps sessions, records, decisions and handoffs, and makes a backup every day. It asks GitHub who can read each repository. Your team reads it in the dashboard, in the terminal and through their coding agents." />
+
+## From a request to a reviewer
+
+1. **Karan asks an agent for a change.** Wisdom records the session on Karan's laptop: each request, reply
+   and tool call, and the changes they made.
+2. **Karan commits.** Wisdom writes a record of the commit, on the same laptop. It says which step made each
+   part of the diff.
+3. **Karan pushes.** Git sends the code to GitHub. Wisdom sends the commit's record and the sessions
+   behind it to your server, with possible secrets replaced.
+4. **Priya reviews.** The server reads the pull request from GitHub and shows it with those sessions. Priya
+   opens the turn behind a line, and reads why it is there.
+5. **It merges.** After a squash or a rebase, a [CI job](../ci/) links the new commits to the same sessions.
+
+## The two ways a session reaches the server
+
+This is the part to know well, because each way has its own readers.
+
+| | With a commit | On its own |
+| --- | --- | --- |
+| How it gets there | By itself, with `git push` | You run `wisdom-enterprise push` |
+| Who can read it | Everyone who can read the repository | Only you, until you share it |
+| What it is for | Reviews, and finding out why later | Keeping your work, sharing it, handing it over |
+| In the dashboard | Under the commit, and **In your commits** | **Yours**, and **Shared with you** |
+
+A session that never went with a commit and that you never pushed stays on your laptop. Nobody else can
+see that it exists.
+
+There is one more way a private session opens: when you propose a [decision](../decisions/) that cites it. It
+asks you first, and opens only up to the turn you cite.
+
+## What the server keeps
+
+- **Commit records and links**, which tie commits to sessions.
+- **Sessions**, every version of each. A new version sends only what is new.
+- **Pull request intents, decisions, handoffs, groups and tags.**
+- **People and connected repositories**, and a log of who did what.
+
+It does not keep your code. Commits, diffs and pull requests come from GitHub when someone opens
+them. Sessions do contain code, though: whatever an agent read or wrote is part of its recording.
+
+Everything is plain files in one folder. There is no database to run, and the server uses no AI model.
+
+## Three ways to use it
+
+- **The dashboard**, at your server's address. Best for reviewing, sharing and managing the team.
+- **The terminal.** Nearly everything in the dashboard is also a
+  [`wisdom-enterprise` command](../commands/).
+- **Your coding agent.** It runs the same commands for you, as you. Ask it "What did we decide about late
+  payments?" or "Hand my billing work to Mina". It asks before it sends or changes anything.
+
+An agent can read only what you can read, because it uses your sign-in.

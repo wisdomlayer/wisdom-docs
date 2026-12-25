@@ -1,0 +1,99 @@
+---
+title: Hand work to a teammate
+description: Give someone the whole of a piece of work, every session and every turn, so they can carry on.
+sidebar:
+  label: Handoffs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+A summary leaves out what the next person turns out to need. A handoff gives them the work itself: the sessions,
+with every turn, sorted by the pull request they belong to.
+
+## Offer your work
+
+On the **Handoffs** page, click **Hand off work**, choose who it is for and pick the sessions. Or in the terminal:
+
+```sh title="Terminal" wrap
+wisdom-enterprise handoff offer e084c001 9f00aa12 --to mina \
+  --name "Overdue emails" \
+  --note "Start with the session on overdue invoice emails."
+```
+
+To hand over a whole project, use `--all` in its repository:
+
+```sh title="Terminal"
+wisdom-enterprise handoff offer --all --to mina
+```
+
+`--all` leaves out sessions nobody else has seen, and names them. To give those too, add `--private`.
+
+Nothing moves yet. Mina sees the note and the names of the sessions. Until they accept, you can take it back with
+`wisdom-enterprise handoff withdraw`.
+
+<Aside type="note" title="Push first">
+A handoff takes sessions from the server. If one is only on your laptop,
+[push it](../sessions/#push-a-session) first.
+</Aside>
+
+## Take over work
+
+Mina finds it under **Handoffs**, marked `1 for you`:
+
+<Shot name="enterprise/handoff" alt="The handoff Overdue emails, from karan to Mina, waiting for an answer. The note says: Start with the session on overdue invoice emails. The buttons are Decline and Accept and own it. Below are two sessions under Active pull requests, both marked #41 open." />
+
+**Accept and own it** makes the sessions Mina's. From then on:
+
+- Mina can read every turn, share them, and [continue any of them](../sessions/#read-or-continue-one).
+- Karan can still read them, until Mina stops sharing.
+- Each session still says who recorded it. That never changes.
+
+The work is listed by pull request, open ones first, so unfinished work is at the top. Mina can also sort it into
+sections, or read it in the order it happened:
+
+```sh title="Terminal" wrap
+# yours, given and received
+wisdom-enterprise handoff
+
+# one, oldest first
+wisdom-enterprise handoff show h-f7a258fe --time
+
+# put a session in a section
+wisdom-enterprise handoff sort h-f7a258fe 9f00aa12 --into Wording
+```
+
+Only the two of you see a handoff.
+
+## Let your agent catch you up
+
+This is where a handoff saves the most time. After you accept one, ask your agent:
+
+```txt title="Ask"
+I took over Karan's work on overdue emails. Where does it stand?
+```
+
+It reads the note and the sessions, starts with what isn't merged, and tells you what is done, what is open and what
+was decided, with the turn behind each. It also says what it didn't read.
+
+## When someone leaves
+
+An Admin [removes them](../people-and-access/#when-someone-leaves) and says who owns their sessions now. That person
+gets the work as a handoff they can sort, so nothing is deleted and nothing is left without an owner.
+
+## Handoff to a person, or to another agent
+
+Open-source Wisdom also has a `wisdom handoff` command. It is for something else:
+
+| | What it does |
+| --- | --- |
+| `wisdom-enterprise handoff` | Gives a teammate your sessions, on the server |
+| [`wisdom handoff`](../../guides/hand-off-work/) | Continues your work in another agent, on your own machine |
+
+## If something is refused
+
+| Message | What to do |
+| --- | --- |
+| `mina cannot read acme/billing, which some of these sessions' code comes from` | Give Mina access to the repository on GitHub first. |
+| `is already offered in another handoff: withdraw that one first` | A session can be in one open offer at a time. |
+| `nothing of yours to hand over in acme/billing, besides 2 that nobody else has seen` | Add `--private` to give those too. |

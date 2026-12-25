@@ -7,7 +7,8 @@ import { Aside, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
 import Shot from '../../../components/Shot.astro';
 
 A diff shows what changed. In Wisdom Enterprise, the pull request also shows what it was for: its
-intent, the sessions behind it, and the request that led to each file. You review the work with the
+intent, the sessions behind it, and the turn that led to each file. A turn is one request and everything
+the agent did for it. You review the work with the
 same context its author had.
 
 <Shot name="enterprise/pull-intent" alt="The Overview of pull request #41, Email customers about overdue invoices. Its intent has a goal, three steps, one decision and an outcome. The decision reads: No account is locked for paying late, because Northwind, the biggest customer, pays three weeks late every month. It links to turn t2 of session e084c001." />
@@ -37,8 +38,8 @@ same context its author had.
    | `no record` | Wisdom has no record of how it was made. |
 
 3. **Read the diff.** Under **Files changed**, each file has a **Why?** button for every turn that
-   changed it. No recorded step explains all of a file marked `not recorded` or `partly recorded`.
-   Someone may have changed it by hand, so give it a closer look.
+   changed it. A file marked `not recorded` or `partly recorded` has changes that no recorded step
+   explains. Someone may have made them by hand, so give it a closer look.
 
    <Shot name="enterprise/pull-files" alt="Files changed, with src/overdue.ts open. Three buttons beside the file name, Why? t1, Why? t2 and Why? t1, lead to the turns that changed it." />
 

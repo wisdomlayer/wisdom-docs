@@ -1,0 +1,133 @@
+---
+title: Keep and share sessions
+description: Put your sessions on the server, choose who reads them, and give someone a copy that ends where you say.
+sidebar:
+  label: Sessions and sharing
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+A session explains more than the commits it made: what you tried, what you ruled out and why. Push it to
+your server to keep it safe, read it from any computer, and show it to the people who need it.
+
+<Shot name="enterprise/sessions" alt="Karan's Sessions page, with four tabs: Yours, In your commits, In your decisions and Shared with you. Below are two session cards. Friendlier email subject is private and in the group Reminders. Overdue invoice emails is shared with two people and has two tags." />
+
+## Push a session
+
+In the repository where you recorded it:
+
+```sh title="Terminal"
+# one session, or several
+wisdom-enterprise push e084c001
+
+# every session you pushed before that has more now
+wisdom-enterprise push --changed
+
+# what is here, there, or in both
+wisdom-enterprise status
+```
+
+It is private to you. Pushing it again adds a version, and the older ones stay. If a session was continued
+on two computers, the push is refused, so nothing newer is replaced. `--replace` makes this computer's
+version the latest.
+
+Possible secrets are replaced in what is sent, never in your recording. The check is basic and can miss
+some, so read through a session before you share it.
+
+<Aside type="note" title="Sessions behind your commits are there already">
+They went with `git push`, and everyone who can read the repository can read them. Find them under **In
+your commits**. You can't change or unshare those.
+</Aside>
+
+## Share it
+
+Open the session, click **Share** and choose people, or:
+
+```sh title="Terminal"
+wisdom-enterprise share e084c001 --with mina,priya
+wisdom-enterprise unshare e084c001 --with mina
+```
+
+- They can read every version, and new ones you push, until you stop sharing.
+- You can share only with people who can read the session's repository, because it contains that
+  repository's code. `wisdom-enterprise teammates` lists them.
+- If someone loses access to the repository, they lose access to the session too.
+
+To share many at once, click **Select** on the Sessions page, or name a group or a tag in place of the
+sessions, such as `--group Reminders`.
+
+## Send a copy
+
+A copy is for when someone should have the session for good, or shouldn't see the end of it. Click **Send a
+copy** and choose the last turn, or:
+
+```sh title="Terminal"
+wisdom-enterprise copy e084c001 --to arjun --turn t2
+```
+
+```txt title="Output" wrap
+e084c001-3edf-42c0-b440-1180a8ccc37c  Overdue invoice emails: sent to arjun, up to t2.
+```
+
+| | Share | Copy |
+| --- | --- | --- |
+| They read | Every version, also later ones | Up to the turn you chose |
+| Whose it is | Yours | Theirs |
+| Can you take it back? | Yes, at any time | No |
+
+What came after the turn isn't hidden in the copy. It isn't in it at all.
+
+## Read or continue one
+
+Click a session to read it beside the list, or open its full page to see each turn with its steps and
+changes.
+
+<Shot name="enterprise/session" alt="The session Overdue invoice emails, shared with Priya. It lists who can read it and its three turns. Turn 2, take the lock out, is open and shows its four steps, one of them failed, and the files it changed." />
+
+In the terminal:
+
+```sh title="Terminal"
+# every turn, short
+wisdom-enterprise read karan/e084c001
+
+# one turn, whole
+wisdom-enterprise read karan/e084c001 t2
+
+# carry on from it here, as your own new session
+wisdom-enterprise clone karan/e084c001
+```
+
+`clone` works for any session shared with you or copied to you. The original doesn't change. See
+[Clone a session](../../guides/clone-a-session/) for what carries over.
+
+## Keep them tidy
+
+- **Name.** A session is called after its first request until you
+  [name it](../commands/#your-sessions).
+- **Tags.** Up to 20 on each. People you share a session with see them.
+- **Groups.** Yours alone, such as `Reminders`. A session is in one group at most, and nobody else sees
+  your groups.
+- **Intent.** A short summary of what the session was for, with the turns behind each point. Ask your agent
+  "Write the intent for this session". You accept it before it is saved.
+
+## Delete one
+
+```sh title="Terminal"
+wisdom-enterprise delete e084c001
+```
+
+It is gone from the server at once, for everyone you shared it with. It isn't gone from:
+
+- your laptop, where the recording stays
+- copies you gave people, which are theirs
+- [backups](../backups-and-updates/), for up to 14 more days
+- the commits it went with, if it went with any
+
+## If something is refused
+
+| Message | What to do |
+| --- | --- |
+| `arjun cannot read repository acme/billing, which this session's code comes from` | Give Arjun access on GitHub first. |
+| `the server has more of this session than you sent` | You continued it elsewhere. Read that version with `wisdom-enterprise get`, or push with `--replace`. |
+| `no such session` | It isn't on the server, or isn't yours to read. The answer is the same for both. |
