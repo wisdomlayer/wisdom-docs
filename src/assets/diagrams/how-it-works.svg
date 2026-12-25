@@ -1,0 +1,45 @@
+<svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect class="box" x="0" y="20" width="150" height="128" rx="6"/>
+<text x="16" y="44" class="t">Your agents</text>
+<text x="16" y="70" class="s">Claude Code</text>
+<text x="16" y="94" class="s">Codex</text>
+<text x="16" y="118" class="s">Pi</text>
+<path class="line" d="M150 84 L236 84"/>
+<path class="tip" d="M236 84 L229 88 L229 80 Z"/>
+<text x="193" y="74" class="mid">hooks</text>
+<rect class="soft" x="236" y="0" width="290" height="168" rx="6"/>
+<text x="252" y="24">Your machine</text>
+<rect class="box" x="252" y="40" width="258" height="40" rx="6"/>
+<text x="268" y="65" class="t">Wisdom service</text>
+<text x="494" y="65" class="q end">127.0.0.1</text>
+<path class="line" d="M316 80 L316 108"/>
+<path class="tip" d="M316 108 L320 101 L312 101 Z"/>
+<path class="line" d="M446 80 L446 108"/>
+<path class="tip" d="M446 108 L450 101 L442 101 Z"/>
+<rect class="box" x="252" y="108" width="126" height="44" rx="6"/>
+<text x="268" y="127" class="m">.wisdom/</text>
+<text x="268" y="143">sessions, diffs</text>
+<rect class="box" x="384" y="108" width="126" height="44" rx="6"/>
+<text x="400" y="127" class="m">.git</text>
+<text x="400" y="143">commit records</text>
+<path class="line" d="M526 84 L610 84"/>
+<path class="tip" d="M610 84 L603 88 L603 80 Z"/>
+<text x="568" y="74" class="mid">read</text>
+<rect class="box" x="610" y="20" width="150" height="128" rx="6"/>
+<text x="626" y="44" class="t">Whoever asks</text>
+<text x="626" y="70" class="s">You, in the terminal</text>
+<text x="626" y="94" class="s">Usage and Commits</text>
+<text x="626" y="118" class="s">Your agents</text>
+<path class="line opt" d="M381 168 L381 232"/>
+<path class="tip" d="M381 232 L385 225 L377 225 Z"/>
+<text x="393" y="204">git push, in team mode</text>
+<rect class="box" x="236" y="232" width="290" height="60" rx="6"/>
+<text x="252" y="257" class="t">Your git remote</text>
+<text x="252" y="277">records and sessions, secrets redacted</text>
+<path class="line opt" d="M526 262 L610 262"/>
+<path class="tip" d="M610 262 L603 266 L603 258 Z"/>
+<rect class="box" x="610" y="232" width="150" height="60" rx="6"/>
+<text x="626" y="257" class="t">Your team</text>
+<text x="626" y="277">teammates and CI</text>
+<text x="0" y="322">Dashed: only after you turn team mode on.</text>
+</svg>

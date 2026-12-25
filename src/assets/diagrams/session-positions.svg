@@ -1,0 +1,42 @@
+<svg viewBox="0 0 760 228" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<text x="0" y="16" class="t">The whole session</text>
+<text x="0" y="38" class="m">wisdom glance latest</text>
+<rect class="box" x="0" y="54" width="236" height="172" rx="6"/>
+<text x="262" y="16" class="t">One turn</text>
+<text x="262" y="38" class="m">wisdom open t2</text>
+<rect class="box" x="262" y="54" width="236" height="172" rx="6"/>
+<text x="524" y="16" class="t">One call</text>
+<text x="524" y="38" class="m">wisdom open t2/c4</text>
+<rect class="box" x="524" y="54" width="236" height="172" rx="6"/>
+<text x="20" y="86" class="a">t1</text>
+<text x="48" y="86" class="s">email them, lock accounts</text>
+<rect class="mark" x="8" y="102" width="220" height="30" rx="6"/>
+<text x="20" y="122" class="a">t2</text>
+<text x="48" y="122" class="s">take the lock out</text>
+<text x="20" y="158" class="a">t3</text>
+<text x="48" y="158" class="s">commit it and push</text>
+<text x="20" y="206">3 turns · 13 tool calls</text>
+<text x="282" y="79" class="a">in</text>
+<text x="312" y="79" class="s">take the lock out…</text>
+<text x="282" y="111" class="a">c2</text>
+<text x="312" y="111" class="s">Write src/overdue.ts</text>
+<text x="282" y="143" class="a">c3</text>
+<text x="312" y="143" class="s">Edit test/overdue.test.ts</text>
+<rect class="mark" x="270" y="156" width="220" height="28" rx="6"/>
+<text x="282" y="175" class="a">c4</text>
+<text x="312" y="175" class="s">Bash npm test</text>
+<text x="282" y="207" class="a">p1</text>
+<text x="312" y="207" class="s">the change, as a diff</text>
+<text x="540" y="82" class="a">c4</text>
+<text x="570" y="82" class="s">Bash · ok · 927 ms</text>
+<text x="540" y="112">input</text>
+<text x="540" y="130" class="m">npm test</text>
+<text x="540" y="158">output</text>
+<text x="540" y="176" class="m">✔ keeps emailing but</text>
+<text x="540" y="194" class="m">  never locks …</text>
+<text x="540" y="212" class="m">ℹ pass 5  ℹ fail 0</text>
+<path class="line" d="M228 117 L262 117"/>
+<path class="tip" d="M262 117 L255 121 L255 113 Z"/>
+<path class="line" d="M490 170 L524 170"/>
+<path class="tip" d="M524 170 L517 174 L517 166 Z"/>
+</svg>

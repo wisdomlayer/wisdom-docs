@@ -1,0 +1,37 @@
+<svg viewBox="0 0 760 338" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect class="box" x="0" y="146" width="190" height="122" rx="6"/>
+<text x="16" y="172" class="t">Each laptop</text>
+<text x="16" y="200" class="s">Claude Code, Codex, Pi</text>
+<text x="16" y="224" class="s">Wisdom records them</text>
+<text x="16" y="248" class="s">The full recording stays</text>
+<rect class="box" x="280" y="0" width="200" height="72" rx="6"/>
+<text x="296" y="28" class="t">GitHub</text>
+<text x="296" y="52" class="s">code and pull requests</text>
+<rect class="soft" x="256" y="112" width="248" height="226" rx="6"/>
+<text x="272" y="136">Your own machine</text>
+<rect class="box" x="272" y="152" width="216" height="94" rx="6"/>
+<text x="288" y="178" class="t">Wisdom server</text>
+<text x="288" y="204" class="s">sessions and records</text>
+<text x="288" y="228" class="s">decisions, handoffs</text>
+<path class="line" d="M380 246 L380 278"/>
+<path class="tip" d="M380 278 L384 271 L376 271 Z"/>
+<rect class="box" x="272" y="278" width="216" height="44" rx="6"/>
+<text x="288" y="305" class="t">Daily backups</text>
+<rect class="box" x="570" y="146" width="190" height="122" rx="6"/>
+<text x="586" y="172" class="t">Your team</text>
+<text x="586" y="200" class="s">The dashboard</text>
+<text x="586" y="224" class="s">The terminal</text>
+<text x="586" y="248" class="s">Their coding agents</text>
+<path class="line" d="M95 146 L95 36 L280 36"/>
+<path class="tip" d="M280 36 L273 40 L273 32 Z"/>
+<text x="107" y="60">git push: the code</text>
+<path class="line" d="M190 207 L272 207"/>
+<path class="tip" d="M272 207 L265 211 L265 203 Z"/>
+<text x="223" y="197" class="mid">sessions</text>
+<path class="line" d="M420 72 L420 152"/>
+<path class="tip" d="M420 152 L424 145 L416 145 Z"/>
+<text x="432" y="96">who can read what</text>
+<path class="line" d="M488 207 L570 207"/>
+<path class="tip" d="M570 207 L563 211 L563 203 Z"/>
+<text x="537" y="197" class="mid">read</text>
+</svg>

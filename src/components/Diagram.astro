@@ -1,0 +1,48 @@
+---
+/** A drawing from src/assets/diagrams, inlined so it takes the page's font and follows its light
+ * and dark themes. `label` says what it shows, for screen readers and the Markdown copy. */
+const drawings = import.meta.glob<string>('../assets/diagrams/*.svg', { eager: true, import: 'default', query: '?raw' });
+interface Props { name: string; label: string }
+const { name, label } = Astro.props;
+const svg = drawings[`../assets/diagrams/${name}.svg`];
+if (!svg) throw new Error(`No drawing: src/assets/diagrams/${name}.svg`);
+---
+
+<figure class="diagram not-content">
+	<div class="drawing" set:html={svg} />
+	<p class="sr-only">{label}</p>
+</figure>
+
+<style is:global>
+	.diagram {
+		margin: 1.5rem 0;
+		padding: 1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: var(--wisdom-radius);
+		background: var(--wisdom-code);
+		overflow-x: auto;
+	}
+	.diagram svg {
+		display: block;
+		width: 100%;
+		min-width: 40rem;
+		overflow: visible;
+		height: auto;
+		font-family: var(--sl-font);
+		font-size: 13px;
+	}
+	.diagram .box { fill: var(--sl-color-black); stroke: var(--sl-color-gray-5); }
+	.diagram .soft { fill: none; stroke: var(--sl-color-gray-5); }
+	.diagram .mark { fill: var(--wisdom-selected); }
+	.diagram .line { fill: none; stroke: var(--sl-color-gray-4); }
+	.diagram .opt { stroke-dasharray: 4 4; }
+	.diagram .tip { fill: var(--sl-color-gray-4); }
+	.diagram text { fill: var(--sl-color-gray-3); }
+	.diagram .t { fill: var(--sl-color-white); font-weight: 600; font-size: 14px; }
+	.diagram .s { fill: var(--sl-color-gray-2); }
+	.diagram .m { fill: var(--sl-color-white); font-family: var(--sl-font-mono); font-size: 12px; }
+	.diagram .q { font-family: var(--sl-font-mono); font-size: 12px; }
+	.diagram .a { fill: var(--sl-color-accent); font-family: var(--sl-font-mono); font-size: 12px; }
+	.diagram .mid { text-anchor: middle; }
+	.diagram .end { text-anchor: end; }
+</style>

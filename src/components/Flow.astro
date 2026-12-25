@@ -12,7 +12,7 @@ const { steps, label } = Astro.props;
 			{i > 0 && <div class="arrow" aria-hidden="true" />}
 			<div class="step">
 				<strong>{step.tone && <span class="dot" style={`background: ${step.tone}`} />}{step.title}</strong>
-				{step.note && <small set:html={step.note} />}
+				{step.note && <>{" "}<small set:html={step.note} /></>}
 			</div>
 		</>
 	))}

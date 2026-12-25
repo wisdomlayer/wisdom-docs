@@ -1,0 +1,36 @@
+<svg viewBox="0 8 760 234" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect class="box" x="0" y="40" width="250" height="180" rx="6"/>
+<text x="16" y="66" class="m">9c983e2</text>
+<text x="16" y="88" class="t">Email customers about</text>
+<text x="16" y="106" class="t">overdue invoices</text>
+<rect class="soft" x="12" y="124" width="226" height="34" rx="6"/>
+<text x="24" y="146" class="m">src/overdue.ts</text>
+<text x="226" y="146" class="q end">+41</text>
+<rect class="soft" x="12" y="166" width="226" height="34" rx="6"/>
+<text x="24" y="188" class="m">test/overdue.test.ts</text>
+<text x="226" y="188" class="q end">+65</text>
+<text x="0" y="22">A commit</text>
+<text x="420" y="22">The session behind it, e084c001</text>
+<rect class="box" x="420" y="40" width="340" height="60" rx="6"/>
+<text x="436" y="66" class="a">t1</text>
+<text x="466" y="66" class="s">email them every morning… and lock</text>
+<text x="466" y="84" class="s">their account</text>
+<text x="744" y="66" class="q end">c6  c7</text>
+<rect class="box" x="420" y="116" width="340" height="60" rx="6"/>
+<text x="436" y="142" class="a">t2</text>
+<text x="466" y="142" class="s">take the lock out. northwind pays</text>
+<text x="466" y="160" class="s">3 weeks late every single month</text>
+<text x="744" y="142" class="q end">c2  c3</text>
+<rect class="box" x="420" y="192" width="340" height="44" rx="6"/>
+<text x="436" y="218" class="a">t3</text>
+<text x="466" y="218" class="s">good. commit it</text>
+<text x="744" y="218" class="q end">last point</text>
+<path class="line" d="M250 141 L330 141 L330 62 L420 62"/>
+<path class="tip" d="M420 62 L413 66 L413 58 Z"/>
+<path class="line" d="M330 141 L420 141"/>
+<path class="tip" d="M420 141 L413 145 L413 137 Z"/>
+<path class="line" d="M250 183 L366 183 L366 84 L420 84"/>
+<path class="tip" d="M420 84 L413 88 L413 80 Z"/>
+<path class="line" d="M366 183 L366 160 L420 160"/>
+<path class="tip" d="M420 160 L413 164 L413 156 Z"/>
+</svg>

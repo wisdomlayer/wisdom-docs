@@ -253,11 +253,13 @@
 .hero .copy > * {
 	max-width: 40rem;
 }
-.hero .actions a {
+.hero .actions a,
+.sl-link-button {
 	border-radius: var(--wisdom-radius);
 	font-weight: 500;
 }
-.hero .actions .primary {
+.hero .actions .primary,
+.sl-link-button.primary {
 	color: var(--sl-color-black);
 	background: var(--sl-color-white);
 	border-color: var(--sl-color-white);
@@ -295,6 +297,11 @@
 	--sl-color-asides-text-accent: #8a6116;
 	--sl-color-asides-border: #f1dfb2;
 	background-color: #fffbeb;
+}
+
+/* Linked code in a note keeps enough contrast without its own background. */
+.starlight-aside a code {
+	background: none;
 }
 
 starlight-tabs [role='tab'][aria-selected='true'] {
@@ -380,6 +387,17 @@ starlight-tabs [role='tab'][aria-selected='true'] {
 }
 .sl-link-card .title {
 	font-size: var(--sl-text-base);
+}
+
+/* Buttons in a page are the size of the text around them. */
+.sl-markdown-content .sl-link-button {
+	padding: 0.5rem 1rem;
+	font-size: var(--sl-text-sm);
+	margin-inline-end: 0.5rem;
+}
+.sl-markdown-content .sl-link-button.secondary {
+	color: var(--sl-color-white);
+	border-color: var(--sl-color-gray-5);
 }
 
 /* Questions as expandable rows, one bordered group. */

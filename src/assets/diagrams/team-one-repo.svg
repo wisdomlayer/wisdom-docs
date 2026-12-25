@@ -1,0 +1,39 @@
+<svg viewBox="0 22 760 252" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect class="box" x="0" y="24" width="150" height="56" rx="6"/>
+<text x="16" y="48" class="t">Mina</text>
+<text x="16" y="67">Codex</text>
+<rect class="box" x="0" y="100" width="150" height="56" rx="6"/>
+<text x="16" y="124" class="t">Karan</text>
+<text x="16" y="143">Claude Code</text>
+<rect class="box" x="0" y="176" width="150" height="56" rx="6"/>
+<text x="16" y="200" class="t">Arjun</text>
+<text x="16" y="219">Pi</text>
+<path class="line" d="M150 52 L200 52 L200 128"/>
+<path class="line" d="M150 204 L200 204 L200 128"/>
+<path class="line" d="M150 128 L258 128"/>
+<path class="tip" d="M258 128 L251 132 L251 124 Z"/>
+<text x="229" y="118" class="mid">git push</text>
+<rect class="soft" x="258" y="24" width="244" height="208" rx="6"/>
+<text x="274" y="48" class="t">Your git remote, origin</text>
+<rect class="box" x="274" y="64" width="212" height="40" rx="6"/>
+<text x="290" y="89" class="s">branches</text>
+<text x="470" y="89" class="end">as always</text>
+<rect class="box" x="274" y="112" width="212" height="104" rx="6"/>
+<text x="290" y="136" class="m">refs/wisdom/</text>
+<text x="290" y="160" class="s">a record for each commit</text>
+<text x="290" y="180" class="s">the sessions behind it</text>
+<text x="290" y="202">hidden, secrets redacted</text>
+<path class="line" d="M502 92 L580 92"/>
+<path class="tip" d="M580 92 L573 96 L573 88 Z"/>
+<path class="line" d="M502 190 L580 190"/>
+<path class="tip" d="M580 190 L573 194 L573 186 Z"/>
+<rect class="box" x="580" y="56" width="180" height="72" rx="6"/>
+<text x="596" y="80" class="t">A teammate</text>
+<text x="596" y="100" class="m">wisdom team fetch</text>
+<text x="596" y="117">reads any commit</text>
+<rect class="box" x="580" y="154" width="180" height="72" rx="6"/>
+<text x="596" y="178" class="t">CI</text>
+<text x="596" y="198" class="m">wisdom team check</text>
+<text x="596" y="215">on every pull request</text>
+<text x="0" y="268">Nothing goes to us.</text>
+</svg>
