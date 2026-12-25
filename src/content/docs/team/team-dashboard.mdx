@@ -19,11 +19,12 @@ else only signs in with GitHub.
 Every status is one the remote can prove: on each build, Wisdom checks each step against its
 session and each guide again.
 
-![Pull request #118, Round invoice totals once, in the team dashboard: maya squash-merged 2 commits, both explained by recorded steps, and it is linked to issue #117. The new commit c37a8ab has no record of its own; a link from GitHub's pull request leads to the two commits it came from](/wisdom-docs/screenshots/commits-team-change.png)
+![Pull request #118, Round invoice totals once, in the team dashboard: maya squash-merged 2 commits, both explained by recorded steps, and it is linked to issue #117. The new commit c37a8ab has no record of its own; a link from GitHub's pull request leads to the two commits it came from. On the canvas below, both commits lead to the last of the three turns of session 3f9c2a7](/wisdom-docs/screenshots/commits-team-change.png)
 
 Above, pull request #118 from the invoice-api example: GitHub squashed its two commits into a new
 one with no record of its own, so a link from the pull request leads back to the two originals
-and the session behind them.
+and the session behind them. Each small box is a turn, and a line runs from each commit to its
+[last point](../../guides/read-a-commit/#where-to-start-reading), the turn to start reading from.
 
 ## Pull requests
 

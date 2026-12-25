@@ -16,9 +16,9 @@ Wisdom does around it.
   backup.
 - **After it.** A background job keeps the commit's record. If the commit has agent work, it
   also gets a guide, which Wisdom writes from the record. After
-  [`wisdom guide model on`](../manage/#have-a-model-write-guides), a model writes it
-  instead: Claude Haiku 5.5 through your own Claude Code, about $0.001 to $0.008 a guide in
-  Wisdom's tests. The commit doesn't wait for it.
+  [`wisdom guide model on`](../manage/#have-a-model-write-guides) (beta), a model writes it
+  instead: Claude Haiku 5.5 through your own Claude Code. The commit doesn't wait for it. See
+  [what one costs](../../guides/read-a-commit/#model-guides).
 - **An amend or a rebase.** git's own `post-rewrite` hook tells Wisdom the old and new commit,
   and Wisdom keeps a [link](#when-a-commit-gets-a-new-sha) between them.
 - **The push.** Your `git push` waits for any guide still being written, up to five minutes,

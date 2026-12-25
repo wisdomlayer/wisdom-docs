@@ -112,6 +112,9 @@
 	font-size: 0.85em;
 	color: var(--sl-color-white);
 }
+.sl-markdown-content .flag {
+	white-space: nowrap;
+}
 
 /* ---------- header and sidebar ---------- */
 
@@ -285,9 +288,15 @@ starlight-tabs [role='tab'][aria-selected='true'] {
 	border: 1px solid var(--sl-color-gray-5);
 }
 
-/* Tables: hairlines only. */
+/* Tables: hairlines only, as wide as the text. On a phone they scroll sideways (Starlight's own rule). */
 .sl-markdown-content table {
 	font-size: var(--sl-text-sm);
+}
+@media (min-width: 50rem) {
+	.sl-markdown-content table:not(:where(.not-content *)) {
+		display: table;
+		width: 100%;
+	}
 }
 .sl-markdown-content :is(th, td) {
 	border-color: var(--sl-color-gray-5);

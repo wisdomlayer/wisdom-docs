@@ -1,23 +1,81 @@
 ---
 title: Delete sessions
-description: Remove a recorded session for good, free up space, and what stays behind.
+description: Remove recorded sessions for good, in your browser or from the terminal, and choose whether your agents may.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-You delete sessions one by one in [Usage](../dashboard/); there's no command for that. Wisdom never deletes
+You delete sessions in [Usage](../dashboard/) or with `wisdom delete`. Both show exactly what goes
+and wait for a yes, and the project stays connected, so recording goes on. Wisdom never deletes
 anything on a schedule.
 
-## Delete one
+## In Usage
 
-Open the session in Usage and press **Delete**. A dialog lists what goes and how big it is.
-Nothing is deleted until you confirm.
+| To delete | Do this |
+| --- | --- |
+| One session | Open it and press **Delete**. |
+| Several | Press **Select** beside the session list's filters, tick the ones to go (or **All**), and use the **Delete…** button that appears. |
+| Old ones | On the overview, **Storage** shows the space used by each session, the database and each agent's home. **Clean up…** lists sessions not active for 30 days (change the number). |
 
-## Delete old ones
+A dialog then lists what goes and how big it is. Nothing is deleted until you confirm.
 
-On the Usage overview, **Storage** shows the space used by each session, the database and each
-agent's home. **Clean up…** lists sessions not active for 30 days (change the number). Pick some or
-choose all, and the same dialog then shows exactly what goes.
+## From the terminal
+
+```sh title="Terminal"
+wisdom delete 3f9c2a71 0f3c8a1e     # by ID, or its first 8 characters
+wisdom delete --empty               # sessions with no turn
+wisdom delete --before 2026-11-01   # last active before that day
+wisdom delete --pushed              # team mode: those the remote has in full
+wisdom delete --all --preview       # list them all, delete nothing
+```
+
+It lists each session, then asks:
+
+```txt title="Output" wrap
+  3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90  claude-code, 3 turns, last active 2026-11-11, 435 KB
+1 session, 435 KB: to delete from this machine for good. This project stays connected.
+Your agent keeps its own copy of 1 session (its resume needs it); --agent-copy deletes that too.
+? Delete this session? Sessions you have not pushed to a team cannot be brought back. (y/N, recommended: no) y
+Deleted 1 session.
+```
+
+- **Options narrow each other.** `--empty --before 2026-11-01` picks the empty sessions from before
+  that day. Name sessions or pick them with options, not both.
+- **`--pushed` asks the remote itself.** A session counts only when its latest version is there. One
+  that recorded more since its push, or was never pushed, is left out and counted, so you lose
+  nothing the team doesn't have.
+- **`--agent-copy`** also deletes the session's copy in your own agent's folder, like the tick box
+  in Usage.
+- **`--preview`** only lists.
+
+## Let your agents delete
+
+By default only you can confirm, by answering at a terminal. When an agent, a script or CI runs the
+command, it gets the list, deletes nothing, and is told what you should run:
+
+```txt title="Output" wrap
+Nothing deleted: deleting needs a yes from a person at a terminal. Run there: wisdom delete 3f9c2a71
+(For agents to confirm with --yes instead, a person sets agents: trusted in wisdom.yaml.)
+```
+
+To let an agent finish a delete you asked it for, change one line in
+[`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml):
+
+```yaml title="wisdom.yaml"
+agents: trusted      # manual is the default
+```
+
+`--yes` then confirms, after the same list. The reading skill tells your agents to delete only when
+you ask, and to show you the `--preview` list first.
+
+The setting also covers `wisdom disconnect --delete`, and
+[`wisdom team delete` and `wisdom team prune`](../../team/manage/#remove-a-session). `wisdom uninstall`
+always asks a person.
+
+<Aside>
+This stops an agent from deleting by mistake. It isn't a lock: an agent with a shell can edit
+`wisdom.yaml`, or remove files itself.
+</Aside>
 
 ## What goes and what stays
 
@@ -25,8 +83,8 @@ choose all, and the same dialog then shows exactly what goes.
 | --- | --- |
 | The session's record and evidence | Deleted. Its rows are overwritten inside the database, not only unlinked. |
 | Its transcript and own files in the project's agent home | Deleted. |
-| A connected session's copy in your own agent home (`~/.claude`, for example) | Kept, unless you tick the box. Ticked, the agent can no longer resume it. Left off, the agent still can, but Wisdom doesn't record it again. |
-| Prompt history all sessions share (`history.jsonl`, and Codex's `session_index.jsonl`) | Only this session's own lines go. In your own agent home, only with the box ticked. If the agent keeps writing to the file, Wisdom leaves it as it was and says so. |
+| A connected session's copy in your own agent home (`~/.claude`, for example) | Kept, unless you tick the box in Usage or pass `--agent-copy`. While it's there, the agent can still resume the session, but Wisdom doesn't record it again. |
+| Prompt history all sessions share (`history.jsonl`, and Codex's `session_index.jsonl`) | Only this session's own lines go. In your own agent home, only with the box or `--agent-copy`. If the agent keeps writing to the file, Wisdom leaves it as it was and says so. |
 | Codex's own databases | Never edited, so a Codex session's text can remain there. |
 | Sessions that continue it or were cloned from it | Kept. They now say they came from a deleted session. |
 | Other sessions' prompts and output | Not edited, so they may still mention its ID. |
@@ -37,25 +95,27 @@ again.
 
 <Aside type="caution">
 Deleting can't be undone. A session that is still recording can't be deleted until it ends. If another
-session that links to it is still recording, the dialog names it, because its agent may still be
+session that links to it is still recording, Wisdom names it first, because its agent may still be
 reading the one you delete.
 </Aside>
 
-## Before you delete: model guides
+## Before you delete: commit guides
 
-A [model guide](../read-a-commit/#guides) reads the sessions behind a commit. Once one of them is
-deleted, `wisdom guide <commit>` can't write it any more. The plain guide still works, without the
-quoted request of the deleted turn.
+`wisdom guide <commit>` reads the sessions behind a commit, so it can't write a
+[guide](../read-a-commit/#guides) once one of them is deleted. A guide already kept in the commit's
+record stays. Outside team mode, `wisdom glance --commit` still shows the plain guide, which needs
+only the record.
 
 ## Delete from the team's remote
 
-Deleting in Usage is local. To remove a session your pushes sent, see
-[Remove a session](../../team/manage/#remove-a-session). A share has no **Delete** button: take it
-out with [`wisdom import --remove <share-id>`](../share-a-session/#remove-a-share). A teammate's
+`wisdom delete` and Usage only delete from your machine. To remove a session your pushes sent, see
+[Remove a session](../../team/manage/#remove-a-session). A share isn't deleted this way either: take
+it out with [`wisdom import --remove <share-id>`](../share-a-session/#remove-a-share). A teammate's
 session that team mode fetched goes when the team deletes it and you run `wisdom team fetch`.
 
-## Delete everything
+## Delete everything and stop recording
 
-To remove all of a project's recordings for good, run `wisdom disconnect --delete` in it, at your
-own terminal. It stops recording there, asks first, and deletes `.wisdom/` and `wisdom.yaml`. An
-agent or a script can't delete this way: with no one to answer, the recordings are kept. To remove Wisdom from every project, see [Uninstall](../../getting-started/installation/#uninstall).
+Run `wisdom disconnect --delete` in the project. It stops recording there, then asks, and after a yes
+deletes `.wisdom/` and `wisdom.yaml`. When nobody can confirm, nothing changes and the project
+stays connected. To remove Wisdom from every project, see
+[Uninstall](../../getting-started/installation/#uninstall).

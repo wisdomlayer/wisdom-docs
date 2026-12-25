@@ -172,28 +172,26 @@ test/totals.test.ts · create · +8 −0
     @@ -0,0 +1,8 @@  t2/c2 in session 3f9c2a71
 
 sessions
-    3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90  claude-code  t2/c1, t2/c2, t2/c4 · window t1–t3
-    window: from the start of these sessions (no earlier commit of yours on this branch), up to this commit
+    3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90  claude-code  t2/c1, t2/c2, t2/c4 · last point t3
+    Everything before a last point is this commit's history: start there and read back.
 
 To read a step, open its position in its session, such as {"capture":"3f9c2a71","open":"t2/c1"}.
 
 guide · plain, built from the record now, no model · derived, not evidence · not stored; a model guide on request: wisdom guide a4c91e2b7f30 --model
     ## Summary
-    fix: round invoice totals once. Written by Wisdom from the commit's record, without a model: which recorded step made each piece and what was asked in that turn. It does not say why beyond those requests.
+    fix: round invoice totals once. Written by Wisdom from the commit's record, without a model: the sessions behind it, each with its last point, the last turn begun when the commit was made. It does not say why: everything before a last point is the history to read.
 
-    ## Items
-    - README.md (modify) · not recorded
-      No recording explains this change.
-    - src/totals.ts @@ -9,1 +9,2 @@ · t2/c1, t2/c4 in session 3f9c2a71
-      Made by [t2/c1 3f9c2a71] (claude-code). Asked in t2: "fix it and add a test". Made by [t2/c4 3f9c2a71] (claude-code).
-    - test/totals.test.ts @@ -0,0 +1,8 @@ · t2/c2 in session 3f9c2a71
-      Made by [t2/c2 3f9c2a71] (claude-code). Asked in t2: "fix it and add a test".
+    ## Sessions
+    - session 3f9c2a71 · claude-code · last point t3
+      Start at [t3 3f9c2a71] and read back.
+    - not recorded · 1 piece in README.md
+      No recording explains this.
 
-complete · 28 lines
+complete · 26 lines
 ```
 
-Each part of the commit points to the step that wrote it. See
-[Read a commit](/wisdom-docs/guides/read-a-commit/).
+Each part of the commit points to the step that wrote it, and each session to where to start
+reading. See [Read a commit](/wisdom-docs/guides/read-a-commit/).
 
 	</TabItem>
 </Tabs>

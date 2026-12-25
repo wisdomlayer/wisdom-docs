@@ -38,7 +38,6 @@ and who was behind a change made by another process. These are marked where they
 | A clone keeps its agent | To change agents, use a [handoff](../../guides/hand-off-work/). |
 | Clones under another login | Not confirmed yet. See [Clone a session](../../guides/clone-a-session/#limits). |
 | `wisdom ask` only reads | The work goes on when you resume that session with the agent's own command. Pi can't be asked. |
-| Delete one session only in Usage | There's no command for one session. `wisdom disconnect --delete` removes all of a project's. |
 
 ## Commits and team mode
 
@@ -46,7 +45,8 @@ and who was behind a change made by another process. These are marked where they
 | --- | --- |
 | Records are for commits Wisdom sees | Those you make while it runs. Others are worked out when you ask. Merges get no record. |
 | Huge commits | Thousands of files take minutes to record, and a model guide can run out of time. |
-| Model guides need their sessions | Once one is deleted, `wisdom guide` can't write it. |
+| Model guides are in beta | A model can be wrong, and on a long session it may not read back to the start; its guide says how far it read. |
+| Guides need their sessions | Once one is deleted, `wisdom guide` can't write the guide. |
 | GitHub first | Team mode is tested with GitHub, not yet GitLab. The [team dashboard](../../team/team-dashboard/) is GitHub and Vercel only. |
 | Deleting from a remote | A deleted session stays fetchable by its hash until the host cleans up, and there's no command to delete a commit record. |
 

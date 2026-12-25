@@ -31,7 +31,7 @@ terminal it's coloured; piped or read by an agent, it's plain text (`NO_COLOR=1`
 A healthy project looks like this:
 
 ```txt title="Output" wrap
-Wisdom 0.10.0 · Node 26.13.0
+Wisdom 0.12.0 · Node 26.13.0
 Project /home/maya/invoice-api
 
 ok       Daemon       running at http://127.0.0.1:7434 (PID 14144), 45 sessions
@@ -78,8 +78,8 @@ about 20 can run at once.
 
 ## Storage and delete
 
-The Usage overview shows how much space each session takes, and cleans up old ones. See
-[Delete sessions](../delete-sessions/).
+The Usage overview shows how much space each session takes, and cleans up old ones.
+`wisdom delete` does it from the terminal. See [Delete sessions](../delete-sessions/).
 
 ## A degraded session
 
@@ -96,7 +96,7 @@ Each commit's record and guide are made by a background job after the commit. It
 line to `.wisdom/jobs.log` when it ends:
 
 ```txt title=".wisdom/jobs.log" wrap
-2026-11-11T09:41:02.118Z a4c91e2b7f30 job · record kept · guide by claude-haiku-5-5 via Claude Code, reading the sessions' windows, check passed, writer 38.4 s, $0.0031 · 40 s
+2026-11-11T09:41:02.118Z a4c91e2b7f30 job · record kept · guide by claude-haiku-5-5 via Claude Code, reading the sessions back from their last points, check passed, writer 38.4 s, $0.0031 · 40 s
 ```
 
 A job that died is started again, up to three times; after that your next `git push` or
@@ -107,7 +107,7 @@ record says `record kept later`.
 | --- | --- |
 | `guide · none: no guide writer: Claude Code is not installed and wisdom-team.yaml names no guides.command` | Install and log in to Claude Code, or run `wisdom guide model off` for the plain guide. |
 | `guide · none: the guide writer failed: …` | The writer's own error follows. `wisdom guide <commit>` tries again. |
-| `No guide written: the guide must read session …, which is no longer recorded here` | That session was deleted, so a model guide can't be written. Outside team mode, `glance --commit` still shows the plain guide. |
+| `No guide written: the guide must read session …, which is no longer recorded here` | That session was deleted, or recorded on another machine, so the guide can't be written here. Outside team mode, `glance --commit` still shows the plain guide. |
 
 ## Move or back up a project
 

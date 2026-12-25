@@ -54,6 +54,9 @@ Your agent keeps working in all of these. Wisdom never blocks it.
 | `… is the team's copy, fetched for a commit` | A session team fetch brought is read through its commit, never cloned or handed off from. Ask its author to [share it](../../guides/share-a-session/), and use the share. |
 | `No share matches …` | `wisdom import --remove` takes a share ID. `wisdom glance` lists your shares. |
 | `… is recorded in this project, not imported` | `--remove` takes out a share, never your own recording. To delete your own, see [Delete sessions](../../guides/delete-sessions/). |
+| `Nothing deleted: deleting needs a yes from a person at a terminal` | An agent, a script or CI ran the delete. Run the command it prints yourself, or [let your agents delete](../../guides/delete-sessions/#let-your-agents-delete). |
+| `--yes counts only with agents: trusted in wisdom.yaml` | The same: only you can confirm, until you set that. |
+| `… still recording: not deleted` | End that session in its agent, then delete it. |
 | `… stays: it came with wisdom team fetch for a commit` | The team's copies go when the team deletes the session or a newer version replaces it, not by hand. |
 | `"…~1": copy numbers are gone since Wisdom 0.8.1` | Name a shared session by its share ID. `wisdom glance` lists them. |
 | `Nothing new from …` after `wisdom import` | That file was imported before, or its sessions are recorded in this project, where your own recording is what reads show. Each line says which. |
@@ -103,6 +106,7 @@ Your agent keeps working in all of these. Wisdom never blocks it.
 | `Commit links not sent` | They are retried in the background, and at your next commit and push. |
 | `(not fetched)` | A teammate's session that hasn't come here yet. Run `wisdom team fetch`. |
 | `(session not available)` | The session was deleted, or it was yours and is gone from this machine. |
+| The team dashboard says `the guide did not pass its check: … items missing` | Its CI file pins an older Wisdom than your team runs. [Change the pin](../../team/ci/). |
 | A merge shows no record | The [relink job](../../team/ci/#link-merges) didn't run. `wisdom team relink --range <base>..<head>` still works later. |
 
 ## Guides

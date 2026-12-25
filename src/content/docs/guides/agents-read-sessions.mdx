@@ -25,7 +25,9 @@ wisdom open t3 --capture latest  # turn 3, whole
 For a "where did we…?" question, the skill has the agent [search](../search-sessions/) with two
 to four phrasings instead of glancing session by session. It also teaches an agent to hand a bug
 or a follow-up to another session, in the background, with
-[`wisdom ask`](../hand-off-work/#ask-a-session).
+[`wisdom ask`](../hand-off-work/#ask-a-session). And it tells agents to delete recorded sessions only
+when you ask, with [you confirming](../delete-sessions/#let-your-agents-delete) unless you choose
+otherwise.
 
 Running `wisdom connect` again updates the skill to match your Wisdom version.
 `wisdom doctor` tells you if it's missing or old.
@@ -41,7 +43,8 @@ Ask in plain words. The agent finds the session and the turn on its own.
 - *Which session wrote the last commit, and did it do what I asked?*
 
 For the last one, the skill uses [`wisdom glance --commit`](../read-a-commit/). It also tells
-your agents not to run `wisdom guide` unless you ask, since that calls a model on your account.
+your agents to run `wisdom guide` only when you ask, and to add `--model`, which runs on your
+account, only when you ask for a model.
 
 Here an agent checks a change against the request behind it:
 

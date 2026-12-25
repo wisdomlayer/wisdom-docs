@@ -21,7 +21,7 @@ jobs:
     uses: wisdomlayer/wisdom/.github/workflows/wisdom.yml@v2
     with:
       main: "main"
-      wisdom-version: "0.10.0"
+      wisdom-version: "0.12.0"
       commits: true
       vercel-org-id: "team_..."
       vercel-project-id: "prj_..."
@@ -36,6 +36,12 @@ The file's `permissions` grant what the called jobs ask for, and no more: GitHub
 a called job that asks for more than its caller grants. With the dashboard they include
 `issues: read`, for the issues each pull request is linked to on the
 [Pull requests tab](../team-dashboard/#pull-requests).
+
+<Aside title="Written by 0.8.1 or 0.10.0?">
+Change `wisdom-version` when your team updates. From 0.11.0 a commit's guide has a new form, which a
+dashboard built by an older version doesn't know: it marks those commits *needs attention*. The check
+on pull requests still passes them.
+</Aside>
 
 <Aside title="Written by 0.7.0?">
 A file written by Wisdom 0.7.0 names `@v1` and lacks `issues: read`. It keeps working as it is,
@@ -66,7 +72,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm install -g @wisdomlayer/wisdom@0.10.0
+      - run: npm install -g @wisdomlayer/wisdom@0.12.0
       - run: wisdom team check --range origin/${{ github.base_ref }}..HEAD
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -82,7 +88,7 @@ The second job [links](../how-sharing-works/#when-a-commit-gets-a-new-sha) what 
 merge. `wisdom connect` offers to write it as `.github/workflows/wisdom-relink.yml` when you
 [turn team mode on](../set-up/) without the dashboard:
 
-```yaml title=".github/workflows/wisdom-relink.yml"
+```yaml title=".github/workflows/wisdom-relink.yml" wrap
 name: wisdom links
 on:
   push:
@@ -98,7 +104,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm install -g @wisdomlayer/wisdom@0.10.0
+      - run: npm install -g @wisdomlayer/wisdom@0.12.0
       - run: wisdom team relink --range "${{ github.event.before }}..${{ github.sha }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

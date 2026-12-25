@@ -36,21 +36,23 @@ it up. Before 0.7.0, `wisdom view usage` was
 	Every session across Claude Code, Codex and Pi, with tool usage, the most-changed files,
 	tokens, and disk space.
 
-	![Usage overview](../../../assets/screenshots/overview.webp)
+	![The Usage overview of a sample project, billing: one Claude Code session with 3 requests, 13 tool calls and 4 file changes, its tokens and cost, the tools it used, the most-changed files, and the disk space it takes](../../../assets/screenshots/overview.webp)
 	</TabItem>
 	<TabItem label="Chat view">
 	A session as a conversation: one box per request, with its steps folded (thinking, each tool
 	call, each change) and the response rendered as Markdown.
 
-	![Chat view: one request with its steps, a failed test run and the fix](../../../assets/screenshots/chat.webp)
+	![Chat view: the request "take the lock out. northwind pays 3 weeks late every single month" opened, with a command that failed, the two edits, the test run that passed, and the agent's reply](../../../assets/screenshots/chat.webp)
 	</TabItem>
 	<TabItem label="Dev view">
 	The record as a tree: request → tool calls → file changes, with subagents under the call
 	that started them. Select any node to inspect its input, output or diff.
 
-	![Dev view: the record tree with a diff in the inspector](../../../assets/screenshots/dev.webp)
+	![Dev view: the same request as a tree, with the change to src/overdue.ts selected and its diff in the inspector](../../../assets/screenshots/dev.webp)
 	</TabItem>
 </Tabs>
+
+Shown with a small sample project that has one recorded session.
 
 ## Also in Usage
 
@@ -62,7 +64,8 @@ it up. Before 0.7.0, `wisdom view usage` was
 | Linked sessions | Handoffs from both ends, and a clone's copied turns as a collapsed **Cloned history** block. |
 | Repair | **Repair…** rewrites broken hooks or an old skill. It backs up every file first, in `.wisdom/backups/`, and can restore each backup. |
 | Health | The same checks as `wisdom doctor`, at the top of every page. See [Keep it healthy](../keep-it-healthy/). |
-| Storage | Space per session, and [deleting](../delete-sessions/) old ones. |
+| Delete | One session from its page, or several with **Select** in the session list. See [Delete sessions](../delete-sessions/). |
+| Storage | The space each session takes, and **Clean up…** for old ones. |
 | Display | Light, Dark and Night themes and a text size, remembered per browser. |
 
 Usage never affects recording. If it can't start, capture carries on and `wisdom doctor` says

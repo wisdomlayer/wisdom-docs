@@ -37,7 +37,7 @@ cache folder that can disappear, and recording stops with it.
 Run `wisdom` on its own in a project. It shows which agents are connected, whether recording is
 running, team mode when it's on, and what to run next. It changes nothing.
 
-![wisdom, run on its own in invoice-api: the WISDOM banner, "Your agents can forget. Wisdom remembers. v0.10.0", This project: connected · claude, codex, pi. Recording: running · 45 sessions. Next: wisdom glance (your sessions, newest first), wisdom view usage (the live page in your browser), wisdom handoff codex (carry this work on in another agent).](../../../assets/wisdom-welcome.svg)
+![wisdom, run on its own in invoice-api: the WISDOM banner, "Your agents can forget. Wisdom remembers. v0.12.0", This project: connected · claude, codex, pi. Recording: running · 45 sessions. Next: wisdom glance (your sessions, newest first), wisdom view usage (the live page in your browser), wisdom handoff codex (carry this work on in another agent).](../../../assets/wisdom-welcome.svg)
 
 In a terminal narrower than 52 columns, the banner becomes a one-line `◆ wisdom`. Colour appears
 only at a terminal; piped, or read by an agent, the same text is plain. `NO_COLOR=1` turns it off.
@@ -71,9 +71,25 @@ Wisdom again under the new version, then run `wisdom connect` in each project to
 at the new copy.
 </Aside>
 
+### Upgrading from 0.10.0
+
+Nothing you recorded changes, and there's nothing to convert.
+
+- **Reading a commit** now shows each session's [last point](../../guides/read-a-commit/#where-to-start-reading),
+  where to start reading back from. The plain guide has one entry per session. Guides already kept
+  stay as they are.
+- **In a team**, update together if you can. An older Wisdom doesn't know the new guides, so
+  [Commits](../../guides/commits/) on that machine marks those commits *needs attention*, and so does a
+  team dashboard whose CI file still [pins an older version](../../team/ci/).
+- **Deleting for the team** now asks first. `wisdom team delete` and `wisdom team prune` list what goes
+  and wait for a yes, so a script that runs them needs
+  [`agents: trusted` and `--yes`](../../guides/delete-sessions/#let-your-agents-delete).
+- **New:** [`wisdom delete`](../../guides/delete-sessions/), and deleting several sessions at once in
+  Usage.
+
 ### Upgrading from 0.8.1
 
-Nothing you recorded changes, and there's nothing to convert. What's new is opt-in:
+Nothing you recorded changes, and there's nothing to convert. What 0.10.0 added is opt-in:
 [read filters](../../guides/agents-read-sessions/#filters), which leave the passing lines out of a
 test run an agent reads.
 

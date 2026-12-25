@@ -39,9 +39,9 @@ Pull requests tab: see [Team dashboard](../../team/team-dashboard/).
 	</TabItem>
 	<TabItem label="A commit and its session">
 	A commit from #118, the steps that made it, and that turn opened beside it: the request, the
-	edits, the test that failed and the run that passed.
+	edits, the test that failed and the run that passed. **◆** marks the commit's last point, t3.
 
-	![Commit 9a1b2e8, Round invoice totals once: its piece in src/totals.ts was made by steps t2/c1 and t2/c4 of session 3f9c2a7. Beside it, turn t2 is open: the request fix it and add a test, two edits, a failed test run, a passing one and the reply](/wisdom-docs/screenshots/commits-commit.png)
+	![Commit 9a1b2e8, Round invoice totals once: its piece in src/totals.ts was made by steps t2/c1 and t2/c4 of session 3f9c2a7. Beside it, turn t2 is open: the request fix it and add a test, two edits, a failed test run, a passing one and the reply. Turn t3, commit it, is marked as the commit's last point](/wisdom-docs/screenshots/commits-commit.png)
 	</TabItem>
 </Tabs>
 
@@ -53,12 +53,14 @@ Shown with the invoice-api example from these docs, built by Wisdom's own Commit
 | --- | --- |
 | main | What has landed and how, on a canvas with the oldest change on the left, and the commits that need a closer look. |
 | Active branches | Work not on main yet, from the last 90 days. |
-| A change | A merged or open pull request, or a branch's work: its commits, how it landed, and the sessions behind it. |
-| A commit | Its pieces and the step that made each, its guide, and how its record was found. |
+| A change | A merged or open pull request, or a branch's work: how it landed, its commits, and the sessions behind them. A line runs from each commit to its last point in the session. |
+| A commit | Its pieces and the step that made each, its guide, how its record was found, and its sessions turn by turn, with **◆ last point** on the turn to start reading from. |
 | People | Each person's recent changes and the sessions they recorded. |
 | Sessions | Every session a commit's record names, newest first; one opens in the panel with its turns. |
 
-Choose a commit to see its pieces, then a step to open its turn beside it. The team dashboard
+Choose a commit to see its pieces, then a step to open its turn beside it. A commit's
+[last point](../read-a-commit/#where-to-start-reading) is the last turn begun when it was made:
+everything before it is that commit's history. The team dashboard
 adds a [Pull requests](../../team/team-dashboard/#pull-requests) page.
 
 Sessions and their turns open in the panel on the right. Drag its left edge to make it wider or

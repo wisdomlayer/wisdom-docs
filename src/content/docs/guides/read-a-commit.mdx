@@ -27,9 +27,9 @@ the same way.
 Find the commit the way you always do, then follow it into the session:
 
 ```sh title="Terminal"
-git blame -L 9,10 src/totals.ts        # the commit that wrote these lines: a4c91e2
-wisdom glance --commit a4c91e2         # the steps that made them: t2/c1, t2/c4 in 3f9c2a71
-wisdom open t2 --capture 3f9c2a71      # the request, the failing test, the fix
+git blame -L 9,10 src/totals.ts      # the commit behind these lines: a4c91e2
+wisdom glance --commit a4c91e2       # its steps: t2/c1, t2/c4 in 3f9c2a71
+wisdom open t2 --capture 3f9c2a71    # the request, the failing test, the fix
 ```
 
 Three commands take you from a line in your editor to what was asked, what the agent ran, and
@@ -54,29 +54,44 @@ test/totals.test.ts · create · +8 −0
     @@ -0,0 +1,8 @@  t2/c2 in session 3f9c2a71
 
 sessions
-    3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90  claude-code  t2/c1, t2/c2, t2/c4 · window t1–t3
-    window: from the start of these sessions (no earlier commit of yours on this branch), up to this commit
+    3f9c2a71-8d4e-4b1a-9c55-2e7f0b6d1a90  claude-code  t2/c1, t2/c2, t2/c4 · last point t3
+    Everything before a last point is this commit's history: start there and read back.
 
 To read a step, open its position in its session, such as {"capture":"3f9c2a71","open":"t2/c1"}.
 
 guide · plain, built from the record now, no model · derived, not evidence · not stored; a model guide on request: wisdom guide a4c91e2b7f30 --model
     ## Summary
-    fix: round invoice totals once. Written by Wisdom from the commit's record, without a model: which recorded step made each piece and what was asked in that turn. It does not say why beyond those requests.
+    fix: round invoice totals once. Written by Wisdom from the commit's record, without a model: the sessions behind it, each with its last point, the last turn begun when the commit was made. It does not say why: everything before a last point is the history to read.
 
-    ## Items
-    - README.md (modify) · not recorded
-      No recording explains this change.
-    - src/totals.ts @@ -9,1 +9,2 @@ · t2/c1, t2/c4 in session 3f9c2a71
-      Made by [t2/c1 3f9c2a71] (claude-code). Asked in t2: "fix it and add a test". Made by [t2/c4 3f9c2a71] (claude-code).
-    - test/totals.test.ts @@ -0,0 +1,8 @@ · t2/c2 in session 3f9c2a71
-      Made by [t2/c2 3f9c2a71] (claude-code). Asked in t2: "fix it and add a test".
+    ## Sessions
+    - session 3f9c2a71 · claude-code · last point t3
+      Start at [t3 3f9c2a71] and read back.
+    - not recorded · 1 piece in README.md
+      No recording explains this.
 
-complete · 28 lines
+complete · 26 lines
 ```
 
 A **piece** is one hunk of the commit's diff against its parent, and its `@@` header matches
 `git show`. Each piece names the steps that made it. Open one with `wisdom open` to see the
 call, its input and output, and the turn it ran in.
+
+## Where to start reading
+
+The steps say which call wrote the code. The reasons are usually in the discussion before it: people
+talk a change through for many turns, then only say "go ahead". So each session behind a commit has
+a **last point**, the last turn begun when the commit was made. Everything before it, back to the
+session's start, is that commit's history.
+
+Open the last point and read back as far as your question needs:
+
+```sh title="Terminal"
+wisdom open t3 --capture 3f9c2a71      # the last point
+wisdom open t2 --capture 3f9c2a71      # then back, turn by turn
+```
+
+The last point is the same whether the agent committed, another session did, or you did by hand.
+A long session can also hold turns about other work.
 
 ## How a session is linked
 
@@ -131,59 +146,66 @@ and a normal `git push` doesn't send them.
 
 ## Guides
 
-A **guide** is a short account of a commit for whoever reviews it, citing the steps behind each
-piece. Read it as a summary, not as evidence: Wisdom checks that it covers every piece and
-that each citation exists, but not that it's right. Only commits with agent work get one.
+A **guide** is a short account of a commit for whoever reviews it, with one entry per session behind
+the commit. Read it as a summary, not as evidence: Wisdom checks that it covers every session and
+that each turn it cites exists, but not that it's right. Only commits with agent work get one.
 
 | Guide | How you get it | Model |
 | --- | --- | --- |
 | Plain | The default. In local mode, `glance --commit` builds it from a kept record with agent work each time you read it. In team mode, or with `wisdom guide <commit>`, it's written once and kept in the commit's record. | None |
-| Model, on request | `wisdom guide <commit> --model` writes one now and keeps it in the commit's record. | Claude Haiku 5.5 through your Claude Code, or `guides.model` in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml) (in team mode, [`wisdom-team.yaml`](../../reference/files-and-config/#wisdom-teamyaml)) |
-| Model, after each commit | `wisdom guide model on`, in local or team mode. `wisdom guide model off` goes back to the plain guide. | The same |
+| Model (beta), on request | `wisdom guide <commit> --model` writes one now and keeps it in the commit's record. | Claude Haiku 5.5 through your Claude Code, or `guides.model` in [`wisdom.yaml`](../../reference/files-and-config/#wisdomyaml) (in team mode, [`wisdom-team.yaml`](../../reference/files-and-config/#wisdom-teamyaml)) |
+| Model (beta), after each commit | `wisdom guide model on`, in local or team mode. `wisdom guide model off` goes back to the plain guide. | The same |
 
-The plain guide names each piece's step and quotes what was asked in that turn. It says nothing
-about why beyond those requests.
+The plain guide names each session and its last point, and what no recording explains. It doesn't
+say why.
 
-A model guide reads the commit's sessions from your previous commit on this branch up to this
-one, because the reason for a change often sits in an earlier turn. Besides a paragraph per
-piece, it has a short **Beyond the edits** section: where the agent didn't do what was asked,
-reasons given in other turns, and the tests it ran and what they reported. On a big commit
-the model can run out of room before the end of the list; a piece it left out is filled from
-the plain guide, marked `From the record, no model`, and the guide says how many
-(`for 5 of 95 items; 90 from the record, no model`). Past 30 pieces, those made by the same steps
-share one item. A guide that doesn't pass Wisdom's check is asked for once more.
+### Model guides
+
+A model guide says what each session did for the commit and why. The model starts at each session's
+last point and reads back, because the reason for a change often sits in an earlier turn. A short
+**Beyond the edits** section follows: where the agent didn't do what was asked, reasons given in
+other turns, the tests it ran and what they reported, and how far back the model read.
+
+If the model leaves a session out, Wisdom fills that entry from the record, marked
+`From the record, no model:`, and the guide says how many
+(`for 2 of 3 items; 1 from the record, no model`). A guide that doesn't pass Wisdom's check is asked
+for once more.
+
+Model guides are in **beta**. Open the turns one cites before you rely on it.
 
 After `wisdom guide a4c91e2 --model`, the end of `glance --commit` shows the model's guide instead of
 the plain one. An example, for the commit above:
 
 ```txt title="Output" wrap
-guide · written by claude-haiku-5-5 via Claude Code, reading the sessions' windows, 2026-11-11 09:42Z · derived, not evidence · Wisdom checked that it covers every item and that its citations exist, not that it is right
+guide · written by claude-haiku-5-5 via Claude Code, reading the sessions back from their last points, 2026-11-11 09:42Z · derived, not evidence · Wisdom checked that it covers every item and that its citations exist, not that it is right
     ## Summary
     Invoice totals are now rounded once, after the sum, instead of per line, with a test for a long invoice.
 
-    ## Items
-    - README.md (modify) · not recorded
-      The README gained one line. No recording explains this change.
-    - src/totals.ts @@ -9,1 +9,2 @@ · t2/c1, t2/c4 in session 3f9c2a71
-      The total is summed first and rounded once [t2/c1 3f9c2a71], because rounding each line made cents drift on long invoices [t1 3f9c2a71]. A second edit followed a failing test [t2/c4 3f9c2a71].
-    - test/totals.test.ts @@ -0,0 +1,8 @@ · t2/c2 in session 3f9c2a71
-      A new test checks a 40-line invoice [t2/c2 3f9c2a71].
+    ## Sessions
+    - session 3f9c2a71 · claude-code · last point t3
+      You asked why some totals were off by a cent. The agent found that rounding each line made cents drift on long invoices [t1 3f9c2a71]. It then summed first and rounded once, and added a test with a 40-line invoice [t2 3f9c2a71].
+    - not recorded · 1 piece in README.md
+      The README gained one line. No recording explains it.
 
     ## Beyond the edits
-    Departed from the request: none found in the window.
-    Reasons from other turns: t1 found that each line item was rounded before the sum [t1 3f9c2a71].
-    Tests run: npm test -- totals failed, expected 1204.37 and received 1204.3656 [t2/c3 3f9c2a71], then passed after the second edit [t2/c5 3f9c2a71].
+    Departed from the request: none found in what was read.
+    Reasons from other turns: each line item was rounded before the sum [t1 3f9c2a71].
+    Tests run: npm test -- totals failed, expected 1204.37 and received 1204.3656, then passed after a second edit [t2 3f9c2a71].
+    Read back to: t1 [t1 3f9c2a71].
 ```
 
-The citations are positions you can open, so a reviewer can check each sentence against the
+The citations are turns you can open, so a reviewer can check each sentence against the
 recording.
 
-- **Cost.** In Wisdom's own tests a guide cost $0.0013 to $0.0081 at API prices. On a
-  subscription, it comes from your plan.
+- **Cost.** In Wisdom's first tests, when guides read less of each session, one cost $0.0013 to
+  $0.0081 at API prices. A long session costs more. For guides written after a commit,
+  `.wisdom/jobs.log` shows the cost of each. On a subscription, it comes from your plan.
 - **What it sends.** The session text it reads goes to the model's provider through your
   Claude Code login, as in any Claude Code session.
 - **Its sessions must be here.** If a session the commit names was deleted, `wisdom guide`
   says so and writes nothing.
+- **Older guides stay.** One kept before 0.11.0 has an entry per turn (`## Turns`) or per piece
+  (`## Items`), and is still read and checked as it was.
 
 In local mode, `wisdom guide model on` adds one git hook, `post-commit`, in `.git/hooks`.
 It doesn't change your commit messages and never pushes anything. If your repository tracks
@@ -191,8 +213,9 @@ its hooks folder (Husky's `.husky/`), Wisdom doesn't write there and prints the 
 instead.
 
 <Aside title="For your agents">
-The reading skill teaches your agents `glance --commit` too. It also tells them not to run
-`wisdom guide` unless you ask, since it calls a model on your account.
+The reading skill teaches your agents `glance --commit` too. It also tells them to run
+`wisdom guide` only when you ask, and to add `--model` only when you ask for a model, since that runs
+on your account.
 </Aside>
 
 ## In the browser

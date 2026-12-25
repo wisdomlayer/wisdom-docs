@@ -46,7 +46,7 @@ the turn to see whether it answers your question.
 Search matches words, not meaning, so a question worded differently from the turn it's about can
 miss. Repeat `--search` with other ways of saying the same thing:
 
-```sh title="Terminal"
+```sh title="Terminal" wrap
 wisdom glance --search "session naming" --search "rename session" --search "session title"
 ```
 
@@ -63,7 +63,7 @@ word endings don't matter: `round` also finds `rounded`. Misspelled words aren't
 
 ```sh title="Terminal"
 wisdom glance --search "auth" --file src/auth --since 2026-11-01
-wisdom glance --file src/totals.ts       # every turn that changed it, newest first
+wisdom glance --file src/totals.ts    # the turns that changed it, newest first
 ```
 
 ## What is searched

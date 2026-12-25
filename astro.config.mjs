@@ -3,6 +3,22 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLlmsTxt from 'starlight-llms-txt';
 
+/** Keeps `--flag` on one line in inline code: browsers break after a hyphen. Copied text is unchanged. */
+const flagsStayWhole = {
+	name: 'flags-stay-whole',
+	/** @param {any} options */
+	hooks: { 'astro:config:setup': ({ config }) => config.markdown.processor.options.hastPlugins.push({
+		name: 'flags-stay-whole',
+		element: { filter: ['code'], /** @param {any} node */ visit(node) {
+			const text = node.children.length === 1 && node.children[0].type === 'text' ? node.children[0].value : '';
+			if (text.includes('\n') || !/--[a-z]/.test(text)) return;
+			return { ...node, children: text.split(/(--[a-z][a-z-]*)/).filter(Boolean).map(/** @param {string} value */ value => value.startsWith('--')
+				? { type: 'element', tagName: 'span', properties: { class: 'flag' }, children: [{ type: 'text', value }] }
+				: { type: 'text', value }) };
+		} },
+	}) },
+};
+
 // GitHub Pages: https://wisdomlayer.github.io/wisdom-docs/
 export default defineConfig({
 	site: 'https://wisdomlayer.github.io',
@@ -15,6 +31,7 @@ export default defineConfig({
 		'/guides/team-dashboard': '/wisdom-docs/team/team-dashboard/',
 	},
 	integrations: [
+		flagsStayWhole,
 		starlight({
 			title: 'Wisdom',
 			description: 'The intent behind every change your coding agent makes, readable by you and by any agent.',
