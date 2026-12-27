@@ -45,7 +45,7 @@ with a commit, and can stop it.
 - People sign in with GitHub, so your company's rules there, such as single sign-on and two-factor, apply here too.
 - A browser stays signed in for a week, with a cookie that scripts can't read.
 - A command line has its own token, made when the person types a code in the browser. It ends when they run
-  `wisdom-enterprise logout`, or when an Admin signs them out everywhere.
+  `wisdom server logout`, or when an Admin signs them out everywhere.
 - The server keeps only hashes of tokens, so a copy of its data doesn't let anyone sign in.
 - A CI token reads one repository's team data and adds links. It can do nothing else.
 
@@ -65,7 +65,7 @@ them:
 - decisions proposed, approved, turned down or deleted, without their words
 - which sessions a search showed, without the words searched for
 
-An Admin reads it through the API, one day at a time. The token is the one `wisdom-enterprise login` saved in
+An Admin reads it through the API, one day at a time. The token is the one `wisdom server login` saved in
 `~/.wisdom-enterprise/credentials.json` on their computer:
 
 ```sh title="Terminal"

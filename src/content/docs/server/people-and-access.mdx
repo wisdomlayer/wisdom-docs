@@ -25,7 +25,7 @@ There are two roles. GitHub decides what each person can read, so there is littl
 On the **Team** page, click **Add person** and give their name and GitHub username. Or:
 
 ```sh title="Terminal"
-wisdom-enterprise team add ravi --github ravi-k
+wisdom server team add ravi --github ravi-k
 ```
 
 ```txt title="Output" wrap
@@ -56,7 +56,7 @@ allows, never widen it.
 ## Make someone an Admin
 
 ```sh title="Terminal"
-wisdom-enterprise team change mina --admin
+wisdom server team change mina --admin
 ```
 
 Have at least two. The server never lets the last Admin be removed or made a Member, and nobody can remove themselves.
@@ -66,7 +66,7 @@ Have at least two. The server never lets the last Admin be removed or made a Mem
 Sign the person out everywhere. They can sign in again on the computers they still have:
 
 ```sh title="Terminal"
-wisdom-enterprise team sign-out karan
+wisdom server team sign-out karan
 ```
 
 This closes the server to the lost laptop. The recordings on it are ordinary files, so disk encryption is what protects
@@ -77,13 +77,13 @@ those.
 1. **Give them time to tidy up**, if you can. They keep access and are told they are marked as leaving:
 
    ```sh title="Terminal"
-   wisdom-enterprise team leaving mina
+   wisdom server team leaving mina
    ```
 
 2. **Remove them**, and say who owns their sessions from now on:
 
    ```sh title="Terminal"
-   wisdom-enterprise team remove mina --to arjun
+   wisdom server team remove mina --to arjun
    ```
 
    ```txt title="Output" wrap
@@ -107,7 +107,7 @@ If they made CI tokens, those stop working. Make [new ones](../ci/#set-it-up).
 When someone says "it doesn't work", look here first:
 
 ```sh title="Terminal"
-wisdom-enterprise failures --by arjun
+wisdom server failures --by arjun
 ```
 
 ```txt title="Output" wrap

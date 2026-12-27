@@ -18,7 +18,7 @@ It's opt-in, one repository at a time. A repository is in team mode while it has
 :::caution[Anyone who can read the repository can read these sessions]
 Secrets it recognises are redacted before each push, but the check can miss some. Use team mode in a
 private repository, unless you mean to publish them. For sessions that stay private until you share them,
-see [Wisdom Enterprise](../../enterprise/).
+see [Wisdom Server](../../server/).
 :::
 
 <Diagram name="team-one-repo" label="Mina works with Codex, Karan with Claude Code and Arjun with Pi. Each runs git push to the same git remote, origin. It holds your branches as always, and beside them, as hidden refs, a record for each commit and the sessions behind it. A teammate runs wisdom team fetch and reads any commit with wisdom glance --commit. CI checks every pull request with wisdom team check." />

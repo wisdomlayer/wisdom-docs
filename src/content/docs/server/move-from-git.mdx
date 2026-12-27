@@ -1,11 +1,11 @@
 ---
-title: Move from open source
+title: Move from sharing through git
 description: Keep the sessions your team already recorded, and carry on with the same commands.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
-Wisdom Enterprise adds to open-source Wisdom. It doesn't replace it. Your team keeps the same
+Wisdom Server adds to Wisdom. It doesn't replace it. Your team keeps the same
 recordings, the same `wisdom` commands and the same agents. What changes is where the team's sessions
 live: on your server instead of in your git remote.
 
@@ -40,8 +40,8 @@ your machine, and you can [push any session](../sessions/#push-a-session) you wa
 
    An Admin then [connects the repository](../connect-repositories/#connect-a-repository).
 
-2. **Set up each laptop.** Everyone installs the Enterprise package, signs in and runs
-   `wisdom-enterprise setup`, as in [Set up a laptop](../connect-repositories/#set-up-a-laptop).
+2. **Set up each laptop.** Everyone installs the server's package, signs in and runs
+   `wisdom server setup`, as in [Set up a laptop](../connect-repositories/#set-up-a-laptop).
 
 3. **Send what you already have.** Each person runs this once, on an up-to-date main branch:
 
@@ -74,7 +74,7 @@ So ask everyone to do step 3 before they delete old recordings or change laptops
 from your git remote. What you can't send stays there, where it was.
 
 <Aside type="note" title="While some have moved and some haven't">
-Someone without the Enterprise package can still push code. Their `git push` says what is missing, and
+Someone without the server's package can still push code. Their `git push` says what is missing, and
 their sessions go with the first push after they install it.
 </Aside>
 

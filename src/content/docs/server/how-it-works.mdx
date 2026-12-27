@@ -5,7 +5,7 @@ description: What stays on each laptop, what goes to your server, and who can re
 
 import Diagram from '../../../components/Diagram.astro';
 
-Everyone keeps recording on their own machine, with open-source Wisdom. The Enterprise server adds one
+Everyone keeps recording on their own machine, with Wisdom. The server adds one
 place where the team's part of that lives: the sessions behind your commits, the sessions people choose to
 share, and what the team decided.
 
@@ -29,7 +29,7 @@ This is the part to know well, because each way has its own readers.
 
 | | With a commit | On its own |
 | --- | --- | --- |
-| How it gets there | By itself, with `git push` | You run `wisdom-enterprise push` |
+| How it gets there | By itself, with `git push` | You run `wisdom server push` |
 | Who can read it | Everyone who can read the repository | Only you, until you share it |
 | What it is for | Reviews, and finding out why later | Keeping your work, sharing it, handing it over |
 | In the dashboard | Under the commit, and **In your commits** | **Yours**, and **Shared with you** |
@@ -56,7 +56,7 @@ Everything is plain files in one folder. There is no database to run, and the se
 
 - **The dashboard**, at your server's address. Best for reviewing, sharing and managing the team.
 - **The terminal.** Nearly everything in the dashboard is also a
-  [`wisdom-enterprise` command](../commands/).
+  [`wisdom server` command](../commands/).
 - **Your coding agent.** It runs the same commands for you, as you. Ask it "What did we decide about late
   payments?" or "Hand my billing work to Mina". It asks before it sends or changes anything.
 

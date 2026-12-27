@@ -19,13 +19,13 @@ In the repository where you recorded it:
 
 ```sh title="Terminal"
 # one session, or several
-wisdom-enterprise push e084c001
+wisdom server push e084c001
 
 # every session you pushed before that has more now
-wisdom-enterprise push --changed
+wisdom server push --changed
 
 # what is here, there, or in both
-wisdom-enterprise status
+wisdom server status
 ```
 
 It is private to you. Pushing it again adds a version, and the older ones stay. If a session was continued
@@ -45,13 +45,13 @@ your commits**. You can't change or unshare those.
 Open the session, click **Share** and choose people, or:
 
 ```sh title="Terminal"
-wisdom-enterprise share e084c001 --with mina,priya
-wisdom-enterprise unshare e084c001 --with mina
+wisdom server share e084c001 --with mina,priya
+wisdom server unshare e084c001 --with mina
 ```
 
 - They can read every version, and new ones you push, until you stop sharing.
 - You can share only with people who can read the session's repository, because it contains that
-  repository's code. `wisdom-enterprise teammates` lists them.
+  repository's code. `wisdom server teammates` lists them.
 - If someone loses access to the repository, they lose access to the session too.
 
 To share many at once, click **Select** on the Sessions page, or name a group or a tag in place of the
@@ -63,7 +63,7 @@ A copy is for when someone should have the session for good, or shouldn't see th
 copy** and choose the last turn, or:
 
 ```sh title="Terminal"
-wisdom-enterprise copy e084c001 --to arjun --turn t2
+wisdom server copy e084c001 --to arjun --turn t2
 ```
 
 ```txt title="Output" wrap
@@ -89,13 +89,13 @@ In the terminal:
 
 ```sh title="Terminal"
 # every turn, short
-wisdom-enterprise read karan/e084c001
+wisdom server glance karan/e084c001
 
 # one turn, whole
-wisdom-enterprise read karan/e084c001 t2
+wisdom server open t2 --capture karan/e084c001
 
 # carry on from it here, as your own new session
-wisdom-enterprise clone karan/e084c001
+wisdom server clone karan/e084c001
 ```
 
 `clone` works for any session shared with you or copied to you. The original doesn't change. See
@@ -114,7 +114,7 @@ wisdom-enterprise clone karan/e084c001
 ## Delete one
 
 ```sh title="Terminal"
-wisdom-enterprise delete e084c001
+wisdom server delete e084c001
 ```
 
 It is gone from the server at once, for everyone you shared it with. It isn't gone from:
@@ -129,5 +129,5 @@ It is gone from the server at once, for everyone you shared it with. It isn't go
 | Message | What to do |
 | --- | --- |
 | `arjun cannot read repository acme/billing, which this session's code comes from` | Give Arjun access on GitHub first. |
-| `the server has more of this session than you sent` | You continued it elsewhere. Read that version with `wisdom-enterprise get`, or push with `--replace`. |
+| `the server has more of this session than you sent` | You continued it elsewhere. Read that version with `wisdom server get`, or push with `--replace`. |
 | `no such session` | It isn't on the server, or isn't yours to read. The answer is the same for both. |

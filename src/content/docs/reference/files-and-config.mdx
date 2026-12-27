@@ -129,7 +129,7 @@ keepReferenced: true
 | `guides.command` | Claude Code | Any other writer. It reads the prompt on stdin, prints the guide, and finds the model in `WISDOM_GUIDE_MODEL`. It gets the cited steps already opened and can't read further. Each person allows it with `wisdom team trust`. |
 | `filters.on` | none | [Read filters](../read-filters/) run on every `wisdom open` in this repository, such as `[test-failures]`. `--raw` still shows every item whole. 0.10.0 and newer. |
 | `filters.files` | none | The team's own filter files, as `.mjs` or `.js` paths from the repository's top. One runs when `filters.on` or `--filter` names it, and each person allows it with `wisdom team trust`. 0.10.0 and newer. |
-| `store` | `git` | Where the team's sessions, records and links live. Leave it out for `git`, hidden refs on `remote`, the one store open-source Wisdom has. `wisdom-server` is your company's own server, with [Wisdom Enterprise](../../enterprise/move-from-open-source/). Without the package a store needs, nothing of Wisdom's reaches the team, and `wisdom doctor` says so; `git push` still sends your code. |
+| `store` | `git` | Where the team's sessions, records and links live. Leave it out for `git`, hidden refs on `remote`, the one store Wisdom has on its own. `wisdom-server` is your team's own server, with [Wisdom Server](../../server/). Without the package a store needs, nothing of Wisdom's reaches the team, and `wisdom doctor` says so; `git push` still sends your code. |
 | `server` | none | With `store: wisdom-server`: your server's address. |
 | `commits` | none | Written by `wisdom commits deploy`: the [team dashboard](../../team/team-dashboard/)'s address, its Vercel project and its sign-in app. |
 

@@ -5,7 +5,7 @@ description: The server backs itself up every day. Try a restore, know how to br
 
 import { Steps } from '@astrojs/starlight/components';
 
-Run every command here in the `server` folder, on the server's machine.
+Run every command here in the setup folder, on the server's machine.
 
 ## What a backup is
 
@@ -21,13 +21,13 @@ To keep them for longer or shorter, set `WISDOM_BACKUP_DAYS` in `.env`.
 
 ```sh title="Terminal"
 # make one now
-docker compose exec wisdom node src/admin.ts backup
+docker compose exec wisdom wisdom-admin backup
 
 # list them
-docker compose exec wisdom node src/admin.ts backups
+docker compose exec wisdom wisdom-admin backups
 
 # is everything on the server whole?
-docker compose exec wisdom node src/admin.ts check
+docker compose exec wisdom wisdom-admin check
 ```
 
 ## Try a restore
@@ -35,7 +35,7 @@ docker compose exec wisdom node src/admin.ts check
 Do this on the first day, and again every few months. It changes nothing on the server, and checks every file in the backup:
 
 ```sh title="Terminal" wrap
-docker compose run --rm wisdom node src/admin.ts \
+docker compose run --rm wisdom wisdom-admin \
   restore latest --into /tmp/try
 ```
 
@@ -44,7 +44,8 @@ restore.
 
 ## Restore a backup
 
-On a new machine, first do steps 1 to 3 of [Set up the server](../set-up-the-server/#start-it). Then, there or on the old machine:
+On a new machine, first do steps 1 to 4 of [Set up the server](../set-up-the-server/#start-it), and load the image with
+`docker load -i wisdom-server-*.tar`. Then, there or on the old machine:
 
 <Steps>
 
@@ -63,14 +64,14 @@ On a new machine, first do steps 1 to 3 of [Set up the server](../set-up-the-ser
 3. **Restore into it.** In place of `latest`, you can use any name that `backups` lists:
 
    ```sh title="Terminal" wrap
-   docker compose run --rm wisdom node src/admin.ts \
+   docker compose run --rm wisdom wisdom-admin \
      restore latest --into /data
    ```
 
 4. **Remove again whoever left since that backup,** because they are on the team in it. Do this before the server starts:
 
    ```sh title="Terminal" wrap
-   docker compose run --rm wisdom node src/admin.ts \
+   docker compose run --rm wisdom wisdom-admin \
      remove mina --to arjun
    ```
 
@@ -90,35 +91,38 @@ them:
 - CI tokens that you had ended, and, on a server without GitHub, people's old tokens
 
 Work pushed since the backup isn't in it. Each person can send theirs again from their laptop, with `wisdom team push` for what
-went with commits and `wisdom-enterprise push` for the rest.
+went with commits and `wisdom server push` for the rest.
 
 ## Update
 
-A new version comes as a new `server` folder and a new package file.
+A new version comes as a new setup folder, with [each release](https://github.com/wisdomlayer/wisdom-server/releases). Update the server before the laptops.
 
 <Steps>
 
 1. **Make a backup:**
 
    ```sh title="Terminal"
-   docker compose exec wisdom node src/admin.ts backup
+   docker compose exec wisdom wisdom-admin backup
    ```
 
-2. **Put the new `server` folder in place** of the old one. Keep your `.env`, `secrets/` and `Caddyfile`.
+2. **Put the new folder's files in place** of the old ones. Take the old `.tar` away, and keep your `.env`, `secrets/` and
+   `Caddyfile`. In `.env`, set `WISDOM_IMAGE` to the new version, as in the new `settings.env.example`.
 
 3. **Start the new version:**
 
    ```sh title="Terminal"
-   docker compose up -d --build
+   docker load -i wisdom-server-*.tar
+   docker compose up -d
    ```
 
-4. **Update the laptops and CI.** Everyone installs the new package. In each repository, replace
-   `.github/wisdom-enterprise.tgz`:
+4. **Update the laptops and CI.** Everyone installs the new version. In each repository, change
+   the same address in `.github/workflows/wisdom.yml`:
 
    ```sh title="Terminal" wrap
-   npm install -g @wisdomlayer/wisdom@0.12.0 ./wisdom-enterprise.tgz
+   npm install -g @wisdomlayer/wisdom@0.13.0 \
+     https://github.com/wisdomlayer/wisdom-server/releases/download/v0.1.0/wisdomlayer-enterprise-0.1.0.tgz
    ```
 
 </Steps>
 
-The skills in each clone update by themselves, the next time someone runs a `wisdom-enterprise` command there.
+The skills in each clone update by themselves, the next time someone runs a `wisdom server` command there.
