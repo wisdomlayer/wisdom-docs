@@ -49,8 +49,8 @@ jobs:
 ```
 
 Pin the version your team uses (`wisdom --version`). Plain `@wisdomlayer/wisdom` installs npm's
-`latest`, which may not be the Wisdom your team runs. Before 0.7.0 the package was
-`@oqura/wisdom`, and the check was `wisdom check`, a name that still runs.
+`latest`, which may not be the Wisdom your team runs. Before 0.7.0 the package had
+another name, and the check was `wisdom check`, a name that still runs.
 
 ### Link merges
 
@@ -103,7 +103,7 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.WISDOM_VERCEL_TOKEN }}
 ```
 
-The reusable workflow installs `@wisdomlayer/wisdom` for 0.7.0 and newer, and `@oqura/wisdom` for a
+The reusable workflow installs `@wisdomlayer/wisdom` for 0.7.0 and newer, and the earlier package for a
 pinned 0.6.x, so a file that pins an older version keeps working.
 
 The file's `permissions` grant what the called jobs ask for, and no more: GitHub refuses to start
