@@ -1,12 +1,12 @@
 ---
 title: Command reference
-description: Every wisdom-enterprise command, what it does and who can use it.
+description: Every wisdom server command, what it does and who can use it.
 sidebar:
   label: Commands
 ---
 
-`wisdom-enterprise` talks to your server. The [`wisdom` command](../../reference/cli/) keeps recording and reading sessions on
-your own machine. Every command below starts with `wisdom-enterprise`.
+`wisdom server` talks to your server. The other [`wisdom` commands](../../reference/cli/) record and read sessions on
+your own machine. Every command below starts with `wisdom server`.
 
 - **A session** can be written as its first 8 characters or more, such as `e084c001`. Someone else's is
   `karan/e084c001`.
@@ -15,7 +15,7 @@ your own machine. Every command below starts with `wisdom-enterprise`.
 - **Before it deletes, removes or accepts something,** a command asks. Where nobody can answer, such as in an agent or a script, it
   stops and needs `--yes`.
 
-`wisdom-enterprise --help` prints all of this for the version you have.
+`wisdom server --help` prints all of this for the version you have.
 
 ## Sign in and set up
 
@@ -35,7 +35,8 @@ your own machine. Every command below starts with `wisdom-enterprise`.
 | `push --changed` | Every session you pushed before that has more now. |
 | `status` | This repository's sessions: in step, more here, more on the server, or never pushed. |
 | `sessions` | Yours on the server. `--shared`: shared with you. `--in-commits` and `--in-decisions`: yours that went with those. `--group`, `--ungrouped` and `--tag` narrow it. |
-| `read <owner>/<session> [t2]` | Every turn, short, or one turn whole. |
+| `glance <session>` | What a session is, its intent, its commits, and every turn, short. |
+| `open t2 --capture <session>` | One turn whole. `t2/c1` for one call in it. |
 | `get <owner>/<session>` | Download one, to read it with `wisdom glance`. `--version 1` for an older one. |
 | `clone <owner>/<session>` | Carry it on here, as a new session of yours. |
 | `name <session> "<text>"` | Name it. `--reset` goes back to its first request. |
@@ -70,11 +71,10 @@ To see who you can share with, and keep your own sessions in order:
 | `pull 41` | One pull request: commits, files, turns and sessions. |
 | `pr-intent 41` | Print its intent. `--file` accepts one, `--clear` removes it. For its author and reviewers. |
 | `commits` | Its commits, with the sessions behind each. `--branch` for another branch. |
-| `commit 9c983e2` | One commit: its files, the turns behind each, and its guide. |
+| `glance --commit 9c983e2` | One commit: which turns made each change, its sessions, its guide and its pull request. |
 | `branches`, `branch <name>` | Its branches, or what one has that the main branch doesn't. |
 
-`pull`, `commit` and `branch` take `--session <id>` for the turns of one session, and `--turn 2` for one turn whole. Lists take
-`--page` and `--per`.
+To read a session they name, use `glance` and `open`. Lists take `--page` and `--per`.
 
 ## Search
 

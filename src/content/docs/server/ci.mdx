@@ -24,7 +24,7 @@ You need an Admin who can read the repository, and permission to add repository 
    repository. It is shown once. In the terminal:
 
    ```sh title="Terminal" wrap
-   wisdom-enterprise ci token \
+   wisdom server ci token \
      --repo acme/billing --name "GitHub Actions"
    ```
 
@@ -34,10 +34,7 @@ You need an Admin who can read the repository, and permission to add repository 
    gh secret set WISDOM_SERVER_TOKEN --repo acme/billing
    ```
 
-3. **Add the package** to the repository, as `.github/wisdom-enterprise.tgz`. It isn't on npm, so the job
-   installs it from there.
-
-4. **Add the workflow.** If your team used open-source Wisdom, replace its `wisdom.yml` and delete
+3. **Add the workflow.** If your team shared sessions through git before, replace its `wisdom.yml` and delete
    `wisdom-relink.yml`. Those two don't know your server:
 
    ```yaml title=".github/workflows/wisdom.yml" wrap
@@ -57,19 +54,25 @@ You need an Admin who can read the repository, and permission to add repository 
          github.event_name == 'push' ||
          github.event.pull_request.head.repo.full_name == github.repository
        runs-on: ubuntu-latest
-       env:
-         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-         WISDOM_SERVER_TOKEN: ${{ secrets.WISDOM_SERVER_TOKEN }}
        steps:
          - uses: actions/checkout@v4
            with: { fetch-depth: 0 }
          - uses: actions/setup-node@v4
            with: { node-version: 24 }
-         - run: npm install -g @wisdomlayer/wisdom@0.12.0 ./.github/wisdom-enterprise.tgz
+         - run: >-
+             npm install -g @wisdomlayer/wisdom@0.13.0
+             https://github.com/wisdomlayer/wisdom-server/releases/download/v0.1.0/wisdomlayer-enterprise-0.1.0.tgz
+         # The server's token goes to these two steps only, never to what installs.
          - if: github.event_name == 'pull_request'
            run: wisdom team check --range "origin/${{ github.base_ref }}..HEAD"
+           env:
+             GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+             WISDOM_SERVER_TOKEN: ${{ secrets.WISDOM_SERVER_TOKEN }}
          - if: github.event_name == 'push'
            run: wisdom team relink --range "${{ github.event.before }}..${{ github.sha }}"
+           env:
+             GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+             WISDOM_SERVER_TOKEN: ${{ secrets.WISDOM_SERVER_TOKEN }}
    ```
 
 </Steps>
@@ -108,4 +111,4 @@ the team, and it can't change or remove anything.
 
 It works only while the Admin who made it can read the repository, and it goes when that person is removed
 from the team. The **Team** page lists the tokens and says when one doesn't work. To end one, click **End**, or
-run `wisdom-enterprise ci end <id>`.
+run `wisdom server ci end <id>`.

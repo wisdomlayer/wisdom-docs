@@ -6,7 +6,7 @@ description: Read what a change was for before you read the diff, and open the t
 import { Aside, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
 import Shot from '../../../components/Shot.astro';
 
-A diff shows what changed. In Wisdom Enterprise, the pull request also shows what it was for: its
+A diff shows what changed. In Wisdom Server, the pull request also shows what it was for: its
 intent, the sessions behind it, and the turn that led to each file. A turn is one request and everything
 the agent did for it. You review the work with the
 same context its author had.
@@ -71,7 +71,7 @@ Write the intent for pull request 41
 
 The agent reads every session behind the pull request, drafts the intent and shows it to you. It
 sends the draft only after you say yes. It uses the `pr-intent` skill, which
-`wisdom-enterprise setup` adds to your clone.
+`wisdom server setup` adds to your clone.
 
 	</TabItem>
 	<TabItem label="In the browser">
@@ -83,9 +83,9 @@ for the author and the reviewers.
 	<TabItem label="From the terminal">
 
 ```sh title="Terminal"
-wisdom-enterprise pr-intent 41 --file intent.md   # accept this text
-wisdom-enterprise pr-intent 41                    # print the current one
-wisdom-enterprise pr-intent 41 --clear            # remove it
+wisdom server pr-intent 41 --file intent.md   # accept this text
+wisdom server pr-intent 41                    # print the current one
+wisdom server pr-intent 41 --clear            # remove it
 ```
 
 	</TabItem>
@@ -123,13 +123,13 @@ one you haven't cloned.
 
 ```sh title="Terminal"
 # its intent, checks, commits, files and sessions
-wisdom-enterprise pull 41
+wisdom server pull 41
 
 # one turn, whole
-wisdom-enterprise pull 41 --session e084c001 --turn 2
+wisdom server open t2 --capture karan/e084c001
 
 # commits with changes that no session explains
-wisdom-enterprise search --unexplained --in '#41'
+wisdom server search --unexplained --in '#41'
 ```
 
 Outside the repository, add `--repo acme/billing`. The files come with the turns that changed them:

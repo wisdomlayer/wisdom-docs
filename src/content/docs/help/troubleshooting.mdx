@@ -98,7 +98,7 @@ Your agent keeps working in all of these. Wisdom never blocks it.
 | You see | What to do |
 | --- | --- |
 | `not trusted yet` | Read the team file's commands, then `wisdom team trust`. |
-| `wisdom-team.yaml names store: …` | Nothing of Wisdom's was sent, though a `git push` still sends your code. For `wisdom-server`, your team uses Wisdom Enterprise: [install its package](../../enterprise/connect-repositories/#set-up-a-laptop). For any other name, take the `store` line out of `wisdom-team.yaml` to use your git remote. |
+| `wisdom-team.yaml names store: …` | Nothing of Wisdom's was sent, though a `git push` still sends your code. For `wisdom-server`, your team uses Wisdom Server: [install its package](../../server/connect-repositories/#set-up-a-laptop). For any other name, take the `store` line out of `wisdom-team.yaml` to use your git remote. |
 | `held back …; it is tried again at each push` | The team's `check` refused that session, or couldn't run here. |
 | `agent work without a guide` in CI | The commit has no guide; the reason follows. `wisdom guide <commit>`, then push. |
 | `session … is not on origin` in CI | Whoever made the commit runs `wisdom team push`. |

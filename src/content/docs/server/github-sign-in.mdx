@@ -92,7 +92,7 @@ You can run the server without a code host. Leave the GitHub settings empty, and
 access to every repository:
 
 ```sh title="Terminal" wrap
-docker compose exec wisdom node src/admin.ts \
+docker compose exec wisdom wisdom-admin \
   add priya --admin --repos '*'
 ```
 
@@ -100,7 +100,7 @@ It prints a token once. Priya [sets up a laptop](../connect-repositories/#set-up
 `login --with-token`, and adds each person with the repositories they can read:
 
 ```sh title="Terminal"
-wisdom-enterprise team add karan --repos all
+wisdom server team add karan --repos all
 ```
 
 It saves Karan's token in a file and says where. Give it to Karan privately, then delete the file.
@@ -112,9 +112,9 @@ requests, don't.
 
 | What they see | What to do |
 | --- | --- |
-| GitHub says the redirect address is wrong | The Callback URL has to be exactly the one `admin.ts github` prints. |
+| GitHub says the redirect address is wrong | The Callback URL has to be exactly the one `wisdom-admin github` prints. |
 | `GitHub does not let karan-m read any of this team's repositories, so sessions are closed to you.` | Give them access to a connected repository on GitHub, or check that their account here is the right one. |
-| `GitHub cannot be reached to check what you can read; try again soon` | Check the server's connection to GitHub with `admin.ts github`. |
+| `GitHub cannot be reached to check what you can read; try again soon` | Check the server's connection to GitHub with `wisdom-admin github`. |
 
 Open pages don't update by themselves? On GitHub, the App's page lists each call under
 **Advanced → Recent Deliveries**. An answer of 200 is right.

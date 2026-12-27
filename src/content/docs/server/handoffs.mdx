@@ -16,7 +16,7 @@ with every turn, sorted by the pull request they belong to.
 On the **Handoffs** page, click **Hand off work**, choose who it is for and pick the sessions. Or in the terminal:
 
 ```sh title="Terminal" wrap
-wisdom-enterprise handoff offer e084c001 9f00aa12 --to mina \
+wisdom server handoff offer e084c001 9f00aa12 --to mina \
   --name "Overdue emails" \
   --note "Start with the session on overdue invoice emails."
 ```
@@ -24,13 +24,13 @@ wisdom-enterprise handoff offer e084c001 9f00aa12 --to mina \
 To hand over a whole project, use `--all` in its repository:
 
 ```sh title="Terminal"
-wisdom-enterprise handoff offer --all --to mina
+wisdom server handoff offer --all --to mina
 ```
 
 `--all` leaves out sessions nobody else has seen, and names them. To give those too, add `--private`.
 
 Nothing moves yet. Mina sees the note and the names of the sessions. Until they accept, you can take it back with
-`wisdom-enterprise handoff withdraw`.
+`wisdom server handoff withdraw`.
 
 <Aside type="note" title="Push first">
 A handoff takes sessions from the server. If one is only on your laptop,
@@ -54,13 +54,13 @@ sections, or read it in the order it happened:
 
 ```sh title="Terminal" wrap
 # yours, given and received
-wisdom-enterprise handoff
+wisdom server handoff
 
 # one, oldest first
-wisdom-enterprise handoff show h-f7a258fe --time
+wisdom server handoff show h-f7a258fe --time
 
 # put a session in a section
-wisdom-enterprise handoff sort h-f7a258fe 9f00aa12 --into Wording
+wisdom server handoff sort h-f7a258fe 9f00aa12 --into Wording
 ```
 
 Only the two of you see a handoff.
@@ -83,11 +83,11 @@ gets the work as a handoff they can sort, so nothing is deleted and nothing is l
 
 ## Handoff to a person, or to another agent
 
-Open-source Wisdom also has a `wisdom handoff` command. It is for something else:
+Wisdom also has a `wisdom handoff` command of its own. It is for something else:
 
 | | What it does |
 | --- | --- |
-| `wisdom-enterprise handoff` | Gives a teammate your sessions, on the server |
+| `wisdom server handoff` | Gives a teammate your sessions, on the server |
 | [`wisdom handoff`](../../guides/hand-off-work/) | Continues your work in another agent, on your own machine |
 
 ## If something is refused

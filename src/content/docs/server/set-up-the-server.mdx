@@ -1,6 +1,6 @@
 ---
 title: Set up the server
-description: Run Wisdom Enterprise on one Linux machine with Docker, on your own address.
+description: Run Wisdom Server on one Linux machine with Docker, on your own address.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -16,14 +16,24 @@ front of it for HTTPS. Sessions contain code, and they stay on this machine.
 - **A second disk or a network folder** for backups.
 - **Someone who can manage your organization's GitHub Apps.** They
   [register one](../github-sign-in/), which takes a few minutes.
-- **The Wisdom Enterprise files**, which you get when you join. Run every command here in their
-  `server` folder.
 
 ## Start it
 
 <Steps>
 
-1. **Fill in the settings.** Copy the example file:
+1. **Get the files.** Download the setup folder from [the release](https://github.com/wisdomlayer/wisdom-server/releases), on that machine:
+
+   ```sh title="Terminal" wrap
+   curl -LO https://github.com/wisdomlayer/wisdom-server/releases/download/v0.1.0/wisdom-server-0.1.0-amd64.tar.gz
+   tar -xzf wisdom-server-0.1.0-amd64.tar.gz
+   cd wisdom-0.1.0-amd64
+   sha256sum -c SHA256SUMS
+   ```
+
+   The last command says whether everything arrived whole. Run every command from here on in this folder. It is for
+   Intel and AMD machines. For ARM, [make it from the source](#from-the-source).
+
+2. **Fill in the settings.** Copy the example file:
 
    ```sh title="Terminal"
    cp settings.env.example .env
@@ -36,7 +46,7 @@ front of it for HTTPS. Sessions contain code, and they stay on this machine.
    WISDOM_BACKUPS=/mnt/backups/wisdom
    ```
 
-2. **Make the backup folder.** The server runs as user 1000, which has to be able to write there:
+3. **Make the backup folder.** The server runs as user 1000, which has to be able to write there:
 
    ```sh title="Terminal"
    sudo mkdir -p /mnt/backups/wisdom
@@ -44,18 +54,19 @@ front of it for HTTPS. Sessions contain code, and they stay on this machine.
    sudo chmod 700 /mnt/backups/wisdom
    ```
 
-3. **Connect GitHub.** [Register the GitHub App](../github-sign-in/). Put its owner and Client ID in
+4. **Connect GitHub.** [Register the GitHub App](../github-sign-in/). Put its owner and Client ID in
    `.env`, and its secrets in the `secrets` folder. Then let only the server read them:
 
    ```sh title="Terminal"
    sudo chown -R 1000 secrets && sudo chmod -R go= secrets
    ```
 
-4. **Start the server**, then check that the App is set up right:
+5. **Load the image and start the server**, then check that the App is set up right:
 
    ```sh title="Terminal"
-   docker compose up -d --build
-   docker compose exec wisdom node src/admin.ts github
+   docker load -i wisdom-server-*.tar
+   docker compose up -d
+   docker compose exec wisdom wisdom-admin github
    ```
 
    ```txt title="Output" wrap
@@ -70,10 +81,10 @@ front of it for HTTPS. Sessions contain code, and they stay on this machine.
    A repository that isn't set up for Wisdom yet says `no wisdom-team.yaml`. That comes
    [after this page](../connect-repositories/).
 
-5. **Add the first Admin**, with a name for them here and their GitHub username:
+6. **Add the first Admin**, with a name for them here and their GitHub username:
 
    ```sh title="Terminal" wrap
-   docker compose exec wisdom node src/admin.ts \
+   docker compose exec wisdom wisdom-admin \
      add priya --admin --github priya-acme
    ```
 
@@ -81,6 +92,17 @@ front of it for HTTPS. Sessions contain code, and they stay on this machine.
 
 Priya opens `https://wisdom.acme.com` and signs in with GitHub. Next, they
 [connect the repositories](../connect-repositories/) and [add the team](../people-and-access/).
+
+## From the source
+
+You need Node.js 24 and Docker. This makes the same folder, in `delivery/`. Leave out `-- arm64` for Intel and AMD:
+
+```sh title="Terminal"
+git clone https://github.com/wisdomlayer/wisdom-server.git
+cd wisdom-server
+npm ci && npm ci --prefix server
+npm run deliver -- arm64
+```
 
 ## HTTPS
 
@@ -92,7 +114,7 @@ If only your own network knows the address, use your company's certificate inste
 1. Put it in `secrets/certificate.pem`, and its key in `secrets/certificate-key.pem`.
 2. In `Caddyfile`, take the `#` off the line that starts with `tls`.
 3. On each laptop, set `NODE_EXTRA_CA_CERTS` to your company's root certificate file, so the
-   `wisdom-enterprise` command trusts it too.
+   `wisdom server` command trusts it too.
 
 To use another proxy, let it pass answers on as they come, since pages update live. In nginx, set
 `proxy_buffering off` for `/v1/live`, and `proxy_read_timeout` above 25 seconds.
@@ -103,6 +125,7 @@ All of them are in `.env`. None is a secret: those are files in `secrets`.
 
 | Setting | What it is |
 | --- | --- |
+| `WISDOM_IMAGE` | The server's image and version. Filled in already. |
 | `WISDOM_DOMAIN` | The server's address, without `https://`. Required. |
 | `WISDOM_BACKUPS` | The folder for backups, on another disk than the machine's own. Required. |
 | `WISDOM_BACKUP_DAYS` | How many days a backup is kept. 14 unless you change it. |
@@ -118,11 +141,11 @@ All of them are in `.env`. None is a secret: those are files in `secrets`.
 
 | What you see | What to do |
 | --- | --- |
-| `set WISDOM_DOMAIN in .env` | The setting is empty, or you are in another folder than `server`. |
+| `set WISDOM_DOMAIN in .env` | The setting is empty, or you are in another folder than the setup folder. |
 | The browser warns about the certificate | Check that the address points at this machine and that ports 80 and 443 are open. For an address only your network knows, see [HTTPS](#https). |
 | `The App is installed on 0 repositories.` | [Install the App](../github-sign-in/#install-it) on the repositories that use Wisdom. |
 | `Members: the App may not see the organization's members` | Give the App the **Members** permission, read-only. Then accept the change where it is installed. |
-| `The last backup failed` on the Team page | It says why. Most often, user 1000 can't write to the backup folder (step 2), or its disk is full. |
+| `The last backup failed` on the Team page | It says why. Most often, user 1000 can't write to the backup folder (step 3), or its disk is full. |
 
 <Aside type="tip" title="Try a restore on the first day">
 The server makes a backup every day. [Try one](../backups-and-updates/#try-a-restore) before you need

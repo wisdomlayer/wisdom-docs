@@ -34,11 +34,11 @@ rests on. It also searches decisions before it changes how something works, so i
 ## In the terminal
 
 ```sh title="Terminal"
-wisdom-enterprise search lock account
-wisdom-enterprise search late customers --level decision
+wisdom server search lock account
+wisdom server search late customers --level decision
 
 # exactly these words
-wisdom-enterprise search '"take the lock out"'
+wisdom server search '"take the lock out"'
 ```
 
 ```txt title="Output" wrap
@@ -67,7 +67,7 @@ Put `'#41'` in quotes, or your shell takes it for a comment.
 `links` shows what a result belongs to, what it holds, and what came before and after:
 
 ```sh title="Terminal"
-wisdom-enterprise links e084c001/t2
+wisdom server links e084c001/t2
 ```
 
 For a turn, that is its session and commit, its code changes, and the turns beside it. It works for `'#41'`, a commit, a

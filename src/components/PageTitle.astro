@@ -1,7 +1,7 @@
 ---
 /** The page title, with the sidebar group it belongs to above it and its description below,
  * as product docs commonly lay out a page's head. Replaces Starlight's PageTitle. */
-import { isEnterprise } from '../routeData';
+import { isServer } from '../routeData';
 
 // Starlight links its skip link and table of contents to this ID.
 const PAGE_TITLE_ID = '_top';
@@ -30,7 +30,7 @@ const group = section(sidebar);
 	</div>
 	<h1 id={PAGE_TITLE_ID}>{entry.data.title}</h1>
 	{entry.data.description && <p class="lede">{entry.data.description}</p>}
-	{isEnterprise(id) && id !== 'enterprise' && <p class="plan" title="Part of Wisdom Enterprise">Enterprise</p>}
+	{isServer(id) && id !== 'server' && <p class="plan" title="Part of Wisdom Server">Server</p>}
 </header>
 
 <script>

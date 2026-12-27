@@ -1,5 +1,5 @@
 ---
-title: Wisdom Enterprise
+title: Wisdom Server
 description: The intent behind your team's code, in one place, on a server you run.
 sidebar:
   label: Overview
@@ -8,19 +8,19 @@ sidebar:
 import { LinkButton } from '@astrojs/starlight/components';
 import Shot from '../../../components/Shot.astro';
 
-Wisdom Enterprise keeps your team's agent sessions on your own server, next to the commits and pull
+Wisdom Server keeps your team's agent sessions on your own server, next to the commits and pull
 requests they made. A reviewer reads what a change was for before reading the diff. Months later, a
 teammate or their agent can still find out why the code is the way it is.
 
-It is built on [open-source Wisdom](../getting-started/introduction/). Everyone keeps recording on
+It is open source, and built on [Wisdom](../getting-started/introduction/). Everyone keeps recording on
 their own machine, with the agents they use today.
 
-<LinkButton href="https://cal.com/swaraj-biswal-tqg9a2/talk-to-us">Talk to us</LinkButton>
-<LinkButton href="./how-it-works/" variant="secondary">See how it works</LinkButton>
+<LinkButton href="./set-up-the-server/">Set up the server</LinkButton>
+<LinkButton href="https://github.com/wisdomlayer/wisdom-server" variant="secondary">Source on GitHub</LinkButton>
 
-A 30-minute call with the founders. We show you Enterprise and answer your questions.
+It is free to run and yours to keep.
 
-<Shot name="enterprise/pull-window" alt="Pull request #41, Email customers about overdue invoices, in Wisdom Enterprise. Its intent comes first: the goal, three steps, one decision and the outcome, each step linked to the session turn behind it. Beside it are the two sessions behind the pull request and its passed checks." />
+<Shot name="enterprise/pull-window" alt="Pull request #41, Email customers about overdue invoices, in Wisdom Server. Its intent comes first: the goal, three steps, one decision and the outcome, each step linked to the session turn behind it. Beside it are the two sessions behind the pull request and its passed checks." />
 
 ## What your team can do
 
@@ -48,12 +48,12 @@ minutes. Nobody can open someone else's private session in Wisdom, Admins includ
 [How it works](./how-it-works/) shows what goes where, and [Security and privacy](./security/) has the details for whoever
 approves it.
 
-## Open source or Enterprise
+## Wisdom or Wisdom Server
 
-Open-source Wisdom is complete for one person, and lets a team share sessions through git.
-Enterprise adds the server, and what a team needs around it.
+Both are open source. Wisdom is complete for one person, and lets a team share sessions through git.
+Wisdom Server adds a place of the team's own, and what a team needs around it.
 
-| | Open source | Enterprise |
+| | Wisdom | Wisdom Server |
 | --- | --- | --- |
 | Record Claude Code, Codex and Pi | ✓ | ✓ |
 | See which step made each change in a commit | ✓ | ✓ |
@@ -69,11 +69,25 @@ Enterprise adds the server, and what a team needs around it.
 | Hand work to a teammate, or take over when someone leaves | — | ✓ |
 | Audit log and daily backups | — | ✓ |
 
+## Help, and what we ask of you
+
+You can set it up yourself with these pages. If you would rather have help, we look at how your team works and set it up
+with you, for a one-time fee. [Talk to us](https://cal.com/swaraj-biswal-tqg9a2/talk-to-us).
+
+We are two developers who study how teams work with coding agents. What helps us most is hearing what your team
+needs, what slows it down and what is still not solved: tell us in [an issue](https://github.com/wisdomlayer/wisdom-server/issues), or on a call. We aren't
+taking code from others for now, but you can fork it and change it as you like.
+
+## Licence
+
+The server and its dashboard are under the [GNU AGPL 3](https://github.com/wisdomlayer/wisdom-server/blob/main/server/LICENSE). Your company can run it and change it
+freely. Whoever you give it to, and whoever uses a version you changed, must be able to get that version's source. What laptops install is under the [Apache License 2.0](https://github.com/wisdomlayer/wisdom-server/blob/main/LICENSE).
+
 ## Where to go next
 
 | You are… | Start with |
 | --- | --- |
-| New to Wisdom | [Record your first session](../getting-started/quick-start/) with the open-source version. It takes about five minutes, and everything you learn carries over. |
-| Using open-source Wisdom already | [Move from open source](./move-from-open-source/). Your team keeps its recordings and commands. |
+| New to Wisdom | [Record your first session](../getting-started/quick-start/) on your own machine. It takes about five minutes, and everything you learn carries over. |
+| Sharing sessions through git already | [Move from sharing through git](./move-from-git/). Your team keeps its recordings and commands. |
 | Deciding for your company | [Security and privacy](./security/): where your data is, who can read it, and a checklist to approve it by. |
-| Ready to install | [Set up the server](./set-up-the-server/), with the files you get when you join. |
+| Ready to install | [Set up the server](./set-up-the-server/). |

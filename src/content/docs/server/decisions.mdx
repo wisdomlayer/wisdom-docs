@@ -48,10 +48,10 @@ By hand:
 
    ```sh title="Terminal"
    # a new one
-   wisdom-enterprise decision draft late-payers.md
+   wisdom server decision draft late-payers.md
 
    # a change to D-1
-   wisdom-enterprise decision draft D-1 late-payers.md
+   wisdom server decision draft D-1 late-payers.md
    ```
 
 2. **Write it.** One question, and points that make sense on their own. Give the reason in the words it
@@ -73,13 +73,13 @@ By hand:
 3. **Check it.** This sends nothing. It lists decisions close to yours, and sessions that would open:
 
    ```sh title="Terminal"
-   wisdom-enterprise decision propose late-payers.md --check
+   wisdom server decision propose late-payers.md --check
    ```
 
 4. **Send it.**
 
    ```sh title="Terminal"
-   wisdom-enterprise decision propose late-payers.md
+   wisdom server decision propose late-payers.md
    ```
 
 </Steps>
@@ -112,7 +112,7 @@ Read it, then say so when you propose, with the version you read:
 
 ## Approve one
 
-Proposals that wait for you are under **Decisions → For you**, or in `wisdom-enterprise decisions --waiting`.
+Proposals that wait for you are under **Decisions → For you**, or in `wisdom server decisions --waiting`.
 
 <Shot name="enterprise/proposal" alt="The proposal How are invoice files named?, marked only proposed. Its one point is: After the invoice number, such as invoice-1042.pdf, because support keeps asking which invoice a file is. Priya asked whether this includes credit notes, with no answer yet. The buttons are Turn down and Approve." />
 
@@ -122,12 +122,12 @@ Proposals that wait for you are under **Decisions → For you**, or in `wisdom-e
 
 ```sh title="Terminal" wrap
 # read it, and ask about it
-wisdom-enterprise decision P-2
-wisdom-enterprise decision ask P-2 "Does this include credit notes?"
+wisdom server decision P-2
+wisdom server decision ask P-2 "Does this include credit notes?"
 
 # approve its first draft, or turn it down
-wisdom-enterprise decision approve P-2@1
-wisdom-enterprise decision turn-down P-2 "Support uses the date"
+wisdom server decision approve P-2@1
+wisdom server decision turn-down P-2 "Support uses the date"
 ```
 
 ### Approve it with the code
@@ -150,13 +150,13 @@ Folders say who decides what. An Admin makes them and names the owners:
 
 ```sh title="Terminal"
 # a folder, and who owns it
-wisdom-enterprise decision folder customers --owners priya
+wisdom server decision folder customers --owners priya
 
 # decisions in no folder
-wisdom-enterprise decision folder top --owners priya,karan
+wisdom server decision folder top --owners priya,karan
 
 # the folders, and who approves in each
-wisdom-enterprise decision folders
+wisdom server decision folders
 ```
 
 One owner's approval is enough. Until a folder has an owner, nothing in it can be approved.
@@ -164,14 +164,14 @@ One owner's approval is enough. Until a folder has an owner, nothing in it can b
 ## Put them where your agents look
 
 Agents search decisions before they change how something works, through the skill that
-`wisdom-enterprise setup` adds. To have them as files in each clone too, name a folder in the team file:
+`wisdom server setup` adds. To have them as files in each clone too, name a folder in the team file:
 
 ```yaml title="wisdom-team.yaml"
 decisions: docs/decisions
 ```
 
 Each pull then brings the current decisions there, one Markdown file each. Add the folder to `.gitignore`: if git
-keeps the files, a pull leaves them alone and `wisdom-enterprise decisions sync` updates them. The server's version is the one that
+keeps the files, a pull leaves them alone and `wisdom server decisions sync` updates them. The server's version is the one that
 counts: editing a file changes nothing until you propose it and an owner approves. `decisions status` lists what you
 edited, and `decisions restore D-1` drops your edit.
 

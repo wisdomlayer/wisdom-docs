@@ -32,6 +32,23 @@ export default defineConfig({
 		'/guides/team-dashboard': '/wisdom-docs/team/team-dashboard/',
 		// Its limits now stand on the pages they belong to.
 		'/help/limitations': '/wisdom-docs/concepts/what-gets-recorded/',
+		// Wisdom Server's pages, from when it was Wisdom Enterprise.
+		'/enterprise': '/wisdom-docs/server/',
+		'/enterprise/how-it-works': '/wisdom-docs/server/how-it-works/',
+		'/enterprise/set-up-the-server': '/wisdom-docs/server/set-up-the-server/',
+		'/enterprise/github-sign-in': '/wisdom-docs/server/github-sign-in/',
+		'/enterprise/connect-repositories': '/wisdom-docs/server/connect-repositories/',
+		'/enterprise/ci': '/wisdom-docs/server/ci/',
+		'/enterprise/review-a-pull-request': '/wisdom-docs/server/review-a-pull-request/',
+		'/enterprise/decisions': '/wisdom-docs/server/decisions/',
+		'/enterprise/sessions': '/wisdom-docs/server/sessions/',
+		'/enterprise/handoffs': '/wisdom-docs/server/handoffs/',
+		'/enterprise/search': '/wisdom-docs/server/search/',
+		'/enterprise/people-and-access': '/wisdom-docs/server/people-and-access/',
+		'/enterprise/security': '/wisdom-docs/server/security/',
+		'/enterprise/backups-and-updates': '/wisdom-docs/server/backups-and-updates/',
+		'/enterprise/commands': '/wisdom-docs/server/commands/',
+		'/enterprise/move-from-open-source': '/wisdom-docs/server/move-from-git/',
 	},
 	integrations: [
 		flagsStayWhole,
@@ -95,9 +112,9 @@ export default defineConfig({
 					frames: { terminalBackground: 'var(--wisdom-code)', terminalTitlebarBackground: 'var(--wisdom-code)' },
 				},
 			},
-			// Two parts, each a tab in the header (src/routeData.ts): Open source first, then Enterprise.
+			// Two parts, each a tab in the header (src/routeData.ts): Wisdom first, then Wisdom Server.
 			sidebar: [
-				{ label: 'Open source', items: [
+				{ label: 'Wisdom', items: [
 					{ label: 'Getting started', items: [{ autogenerate: { directory: 'getting-started' } }] },
 					{ label: 'Record and read', items: [
 						'guides/record-sessions',
@@ -135,31 +152,31 @@ export default defineConfig({
 						'help/upgrade-notes',
 					] },
 				] },
-				{ label: 'Enterprise', items: [
+				{ label: 'Wisdom Server', items: [
 					{ label: 'Start here', items: [
-						'enterprise',
-						'enterprise/how-it-works',
-						'enterprise/move-from-open-source',
+						'server',
+						'server/how-it-works',
+						'server/move-from-git',
 					] },
 					{ label: 'Set up', items: [
-						'enterprise/set-up-the-server',
-						'enterprise/github-sign-in',
-						'enterprise/connect-repositories',
-						'enterprise/ci',
+						'server/set-up-the-server',
+						'server/github-sign-in',
+						'server/connect-repositories',
+						'server/ci',
 					] },
 					{ label: 'Work together', items: [
-						'enterprise/review-a-pull-request',
-						'enterprise/decisions',
-						'enterprise/sessions',
-						'enterprise/handoffs',
-						'enterprise/search',
+						'server/review-a-pull-request',
+						'server/decisions',
+						'server/sessions',
+						'server/handoffs',
+						'server/search',
 					] },
 					{ label: 'Run it', items: [
-						'enterprise/people-and-access',
-						'enterprise/security',
-						'enterprise/backups-and-updates',
+						'server/people-and-access',
+						'server/security',
+						'server/backups-and-updates',
 					] },
-					{ label: 'Reference', items: ['enterprise/commands'] },
+					{ label: 'Reference', items: ['server/commands'] },
 				] },
 			],
 		}),
