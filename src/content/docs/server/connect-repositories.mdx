@@ -1,17 +1,16 @@
 ---
-title: Connect repositories and laptops
-description: Point a repository at your Wisdom server, then set up each person's machine once.
+title: Connect repositories
+description: Point each repository at your Wisdom server, once.
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
-import Shot from '../../../components/Shot.astro';
+import { Steps } from '@astrojs/starlight/components';
 
-An Admin connects each repository once. After that, everyone installs one package, signs in, and
-carries on using git and their agents as before.
+An Admin connects each repository once. After that, the sessions behind its commits go to your server.
 
 ## Connect a repository
 
-You need an Admin account, and the [GitHub App](../github-sign-in/#install-it) installed on the repository.
+You need an Admin account, [the CLI](../install-the-cli/) on your own laptop, and the
+[GitHub App](../github-sign-in/#install-it) installed on the repository.
 
 <Steps>
 
@@ -30,8 +29,7 @@ You need an Admin account, and the [GitHub App](../github-sign-in/#install-it) i
 
    Keep the `repoId` it already has. It ties the repository to its sessions.
 
-3. **Connect it** on the **Team** page with **Connect a repository**. Or in the terminal, once
-   [your own laptop is set up](#set-up-a-laptop):
+3. **Connect it** on the **Team** page with **Connect a repository**. Or in the terminal:
 
    ```sh title="Terminal"
    wisdom server repo connect acme/billing
@@ -48,69 +46,8 @@ Did the team already share sessions through git? See
 
 ## Set up a laptop
 
-Each person does this once. They need Node.js 24 or newer, and an account an Admin
-[added](../people-and-access/#add-someone).
-
-<Steps>
-
-1. **Install Wisdom and the server's package.** The package isn't on npm, so it comes from
-   [the release](https://github.com/wisdomlayer/wisdom-server/releases):
-
-   ```sh title="Terminal" wrap
-   npm install -g @wisdomlayer/wisdom@0.13.0 \
-     https://github.com/wisdomlayer/wisdom-server/releases/download/v0.1.0/wisdomlayer-enterprise-0.1.0.tgz
-   ```
-
-2. **Sign in.** Your browser opens. Type the code from the terminal there:
-
-   ```sh title="Terminal"
-   wisdom server login https://wisdom.acme.com
-   ```
-
-   ```txt title="Output" wrap
-   Open https://wisdom.acme.com/#laptop and type this code: KWTR-HQZP
-   Waiting for you there (10 minutes at most)…
-   Signed in to https://wisdom.acme.com as karan.
-   ```
-
-3. **Set up each repository.** In your clone:
-
-   ```sh title="Terminal"
-   wisdom connect
-   wisdom server setup
-   ```
-
-</Steps>
-
-`wisdom connect` starts recording your agents. `wisdom server setup` then does two things:
-
-- **It brings the team's work after each pull.** When git fetches, the matching sessions and records
-  come from the server in the background. To turn this off, run `wisdom server sync off`.
-- **It teaches your agents to use the server.** You can then ask Claude Code or Codex to search the
-  team's work or draft a decision. It adds eight skills to `.claude/skills` and `.agents/skills` in your
-  clone. They stay out of git, and later versions update them.
-
-<Aside type="caution" title="Only type a code you asked for">
-A code signs a computer in as you. If someone sends you one, don't type it.
-</Aside>
-
-## Check that it works
-
-```sh title="Terminal"
-wisdom server whoami   # who you are, and on which server
-wisdom doctor              # is everything set up here?
-```
-
-`wisdom doctor` should have this line:
-
-```txt title="Output" wrap
-ok       Team         the team's data goes to store: wisdom-server, from @wisdomlayer/enterprise
-```
-
-Then work as usual: ask your agent for a change, commit and `git push`. The code goes to GitHub, and
-the sessions behind it go to your server. Open **Home** to see them beside the commit.
-
-<Shot name="enterprise/home" alt="Home in Wisdom Server for acme/billing. A diagram shows each commit on main with the session behind it. The list below shows the same commits: one with a last point in session c5d20e71, and an older one marked no record." />
+Everyone who works in the repository then [installs the CLI](../install-the-cli/) and
+[sets up their clone](../install-the-cli/#set-up-each-repository). Their sessions reach the server from their next push.
 
 ## If something is wrong
 
@@ -118,7 +55,3 @@ the sessions behind it go to your server. Open **Home** to see them beside the c
 | --- | --- |
 | `has no wisdom-team.yaml with a repoId on its main branch` | Merge the file to the main branch, then connect again. |
 | `is not among the repositories the GitHub App is installed on` | [Install the App](../github-sign-in/#install-it) on it. |
-| `wisdom-team.yaml names store: wisdom-server, which needs the add-on package @wisdomlayer/enterprise.` | Install the package from step 1. Your code was pushed. The sessions go with your next push. |
-| `Not signed in to https://wisdom.acme.com` | Run the command it names. |
-| `Nobody typed the code in time. Run it again for a new one.` | A code works once and lasts 10 minutes. |
-| `The Wisdom server cannot be reached` | Check your network or VPN. With your company's own certificate, set `NODE_EXTRA_CA_CERTS` too. |
