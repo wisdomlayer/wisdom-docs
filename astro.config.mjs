@@ -77,7 +77,7 @@ export default defineConfig({
 					customSelectors: { all: ['.light\\:sl-hidden', '.sl-anchor-link', '.drawing'] },
 					description: 'Wisdom records Claude Code, Codex and Pi sessions on your own machine, links each commit to the steps that made it, and lets people and agents read them: in the terminal, in the browser, through a skill, and in team mode through your own git remote.',
 					details: [
-						'- Install: `npm install -g @wisdomlayer/wisdom` (Node.js 24 or newer; before 0.7.0 the package was `@oqura/wisdom`). Then run `wisdom connect` in a project and start the agent as usual.',
+						'- Install: `npm install -g @wisdomlayer/wisdom` (Node.js 24 or newer). Then run `wisdom connect` in a project and start the agent as usual.',
 						"- Recordings stay in the project's `.wisdom/` folder, unredacted. Nothing is uploaded and no model summarizes them.",
 						'- To read a recorded session, run `wisdom glance` to list sessions and `wisdom open <position> --capture <session>` to read one turn in full.',
 						'- To find the turns where something was done or said, across sessions, run `wisdom glance --search "words"` (0.7.0 and newer).',

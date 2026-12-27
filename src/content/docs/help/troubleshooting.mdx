@@ -66,7 +66,7 @@ Your agent keeps working in all of these. Wisdom never blocks it.
 | `Cannot run Claude Code (…)` | Wisdom couldn't find the agent. Put it on your `PATH`, or pass `--claude-bin` (`--codex-bin`, `--pi-entry`). |
 | `--… is not valid for …` | The option belongs to another command. See [CLI](../../reference/cli/#options). |
 | `Unknown command: start. Did you mean: wisdom daemon start?` | Service commands start with `daemon`. |
-| `wisdom … is gone` or `wisdom … is now: …` | The command was removed or renamed in 0.7.0. The message names what to use; the whole list is under [Upgrading](../upgrade-notes/#upgrading-from-oqurawisdom). |
+| `wisdom … is gone` or `wisdom … is now: …` | The command was removed or renamed in 0.7.0. The message names what to use; the whole list is under [Upgrading](../upgrade-notes/#upgrading-from-062-or-older). |
 | `--from is now --source for handoff` | Use `--source <session-id>`. `--from` is still the paging option of `glance` and `open`. |
 | Every agent shows hook errors in every project | Wisdom was removed with `npm uninstall` before `wisdom uninstall`, so the hooks point to nothing. Install it again, run `wisdom uninstall`, then remove the package. |
 | PowerShell refuses to run `wisdom` | Scripts are blocked: use `wisdom.cmd` and `npm.cmd`. |

@@ -62,14 +62,15 @@ Nothing you recorded changes. Two things are new:
   - **The sign-in app.** The same deploy, keeping the app, says where to give it read access to
     pull requests, checks and issues, and the repository's owner approves that on GitHub.
 
-## Upgrading from `@oqura/wisdom`
+## Upgrading from 0.6.2 or older
 
-Until 0.6.2, Wisdom was published as `@oqura/wisdom`; from 0.7.0 it's `@wisdomlayer/wisdom`.
-Both install the command `wisdom`, so remove the old package first:
+Until 0.6.2, Wisdom was published under another name; from 0.7.0 it's `@wisdomlayer/wisdom`.
+Both install the command `wisdom`, so remove the old package first. `npm ls -g --depth=0` shows its name,
+which also ends in `/wisdom`:
 
 ```sh title="Terminal"
 wisdom daemon stop                    # in each project
-npm uninstall -g @oqura/wisdom
+npm uninstall -g <the old package>
 npm install -g @wisdomlayer/wisdom
 wisdom connect                        # in each project
 ```
@@ -106,4 +107,4 @@ A `.github/workflows/wisdom.yml` written by an earlier Wisdom keeps working as i
 | --- | --- |
 | 0.8.1 or 0.10.0 | `wisdom-version`, when your team updates. From 0.11.0 a commit's guide has a new form, which a dashboard built by an older version marks *needs attention*. The check on pull requests still passes them. |
 | 0.7.0 | It names `@v1` and lacks `issues: read`, so there's no Pull requests tab. Run `wisdom commits deploy` again, or change `@v1` to `@v2` and add `issues: read` under `permissions`. |
-| 0.6.0 or earlier | Wisdom's repository moved. Change `uses: Oqura-ai/wisdom/…` to `wisdomlayer/wisdom/…`. |
+| 0.6.0 or earlier | Wisdom's repository moved. Change the start of the `uses:` line to `wisdomlayer/wisdom/…`. |
