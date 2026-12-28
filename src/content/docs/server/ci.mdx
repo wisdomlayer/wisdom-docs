@@ -60,8 +60,8 @@ You need an Admin who can read the repository, and permission to add repository 
          - uses: actions/setup-node@v4
            with: { node-version: 24 }
          - run: >-
-             npm install -g @wisdomlayer/wisdom@0.13.0
-             https://github.com/wisdomlayer/wisdom-server/releases/download/v0.1.0/wisdomlayer-enterprise-0.1.0.tgz
+             npm install -g @wisdomlayer/wisdom@0.14.2
+             @wisdomlayer/server@0.2.0
          # The server's token goes to these two steps only, never to what installs.
          - if: github.event_name == 'pull_request'
            run: wisdom team check --range "origin/${{ github.base_ref }}..HEAD"

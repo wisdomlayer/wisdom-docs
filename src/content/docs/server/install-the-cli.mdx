@@ -18,11 +18,10 @@ You need Node.js 24 or newer, and an account an Admin [added](../people-and-acce
 
 <Steps>
 
-1. **Install Wisdom and the server's package.** The second isn't on npm, so it comes from
-   [the release](https://github.com/wisdomlayer/wisdom-server/releases):
+1. **Install Wisdom and the server's package**, from npm:
 
    ```sh title="Terminal" wrap
-   npm install -g @wisdomlayer/wisdom@0.13.0 https://github.com/wisdomlayer/wisdom-server/releases/download/v0.1.0/wisdomlayer-enterprise-0.1.0.tgz
+   npm install -g @wisdomlayer/wisdom@0.14.2 @wisdomlayer/server@0.2.0
    ```
 
 2. **Sign in** to your company's server. Your browser opens. Type the code from the terminal there:
@@ -71,7 +70,7 @@ wisdom doctor          # is everything set up here?
 `wisdom doctor` should have this line:
 
 ```txt title="Output" wrap
-ok       Team         the team's data goes to store: wisdom-server, from @wisdomlayer/enterprise
+ok       Team         the team's data goes to store: wisdom-server, from @wisdomlayer/server
 ```
 
 Then work as usual: ask your agent for a change, commit and `git push`. The code goes to GitHub, and
@@ -82,13 +81,15 @@ the sessions behind it go to your server. Open **Home** to see them beside the c
 ## Update it
 
 Once your server [runs a new version](../backups-and-updates/#update), run the install command again with the new version numbers.
+On Windows, run `wisdom daemon stop` in each project first. Until 0.1.0 the package was `@wisdomlayer/enterprise`: if you have
+that one, take it off first with `npm uninstall -g @wisdomlayer/enterprise`.
 The skills in your clones update by themselves, the next time you run a `wisdom server` command there.
 
 ## If something is wrong
 
 | What you see | What to do |
 | --- | --- |
-| `wisdom-team.yaml names store: wisdom-server, which needs the add-on package @wisdomlayer/enterprise.` | Run the install command above. Your code was pushed. The sessions go with your next push. |
+| `wisdom-team.yaml names store: wisdom-server, which needs the add-on package @wisdomlayer/server.` | Run the install command above. Your code was pushed. The sessions go with your next push. |
 | `Not signed in to https://wisdom.acme.com` | Run the command it names. |
 | `Nobody typed the code in time. Run it again for a new one.` | A code works once and lasts 10 minutes. |
 | `The Wisdom server cannot be reached` | Check your network or VPN. With your company's own certificate, set `NODE_EXTRA_CA_CERTS` too. |
