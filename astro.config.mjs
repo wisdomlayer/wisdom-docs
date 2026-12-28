@@ -161,6 +161,7 @@ export default defineConfig({
 					{ label: 'Set up', items: [
 						'server/set-up-the-server',
 						'server/github-sign-in',
+						'server/install-the-cli',
 						'server/connect-repositories',
 						'server/ci',
 					] },
