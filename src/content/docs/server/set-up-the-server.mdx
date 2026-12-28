@@ -153,6 +153,7 @@ All of them are in `.env`. None is a secret: those are files in `secrets`.
 | `The App is installed on 0 repositories.` | [Install the App](../github-sign-in/#install-it) on the repositories that use Wisdom. |
 | `Members: the App may not see the organization's members` | Give the App the **Members** permission, read-only. Then accept the change where it is installed. |
 | `The last backup failed` on the Team page | It says why. Most often, user 1000 can't write to the backup folder (step 3), or its disk is full. |
+| The dashboard doesn't load, and people's `git push` hangs | The server is running but doesn't answer. Restart it with `docker compose restart wisdom`. Docker does this by itself after a crash, but not when the server is only stuck. |
 
 <Aside type="tip" title="Try a restore on the first day">
 The server makes a backup every day. [Try one](../backups-and-updates/#try-a-restore) before you need

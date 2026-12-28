@@ -92,4 +92,5 @@ The skills in your clones update by themselves, the next time you run a `wisdom 
 | `wisdom-team.yaml names store: wisdom-server, which needs the add-on package @wisdomlayer/server.` | Run the install command above. Your code was pushed. The sessions go with your next push. |
 | `Not signed in to https://wisdom.acme.com` | Run the command it names. |
 | `Nobody typed the code in time. Run it again for a new one.` | A code works once and lasts 10 minutes. |
-| `The Wisdom server cannot be reached` | Check your network or VPN. With your company's own certificate, set `NODE_EXTRA_CA_CERTS` too. |
+| `The Wisdom server cannot be reached` | Check your network or VPN. With your company's own certificate, set `NODE_EXTRA_CA_CERTS` too. If it came up during a `git push`, your code was pushed: run `wisdom team push` on that branch once the server is back. |
+| `git push` hangs | The server is running but doesn't answer. Press `Ctrl+C`, then see [If `git push` hangs](../how-it-works/#if-git-push-hangs). |

@@ -59,13 +59,33 @@ Recording and committing never need the server, so your team keeps working:
 | You | What happens |
 | --- | --- |
 | Work with an agent, or commit | Nothing changes. Both are recorded on your laptop. |
-| Run `git push` | Your code is pushed. Wisdom says what it could not send, and sends it with a later push. |
+| Run `git push` | Your code is pushed. Wisdom says that it could not reach the server. Once it is back, run `wisdom team push` on the same branch, or push that branch again. |
 | Read your own sessions | Works, from your laptop. |
 | Read a teammate's | Works for those already on your laptop. The rest wait for the server. |
 
-A server that can be reached but never answers is different: it can hold a push up for minutes.
-`git push --no-verify` skips Wisdom, and any other push hook. And if you make the [CI check](../ci/) required on GitHub,
-a pull request waits for the server too.
+Send them before the branch is squash-merged or deleted. Until then, those sessions are only on your laptop.
+
+If you make the [CI check](../ci/) required on GitHub, a pull request waits for the server too.
+
+### If `git push` hangs
+
+A server that is running but doesn't answer is different from one that is down: Wisdom keeps waiting for it, and your
+push can hang for minutes. Your commits are safe. To get past it:
+
+1. Press `Ctrl+C`.
+2. Push without Wisdom. This skips any other push hook you have, too:
+
+   ```sh title="Terminal"
+   git push --no-verify
+   ```
+
+3. Once the server answers again, send what was skipped, on the same branch:
+
+   ```sh title="Terminal"
+   wisdom team push
+   ```
+
+Whoever runs the server [restarts it](../set-up-the-server/#if-something-is-wrong).
 
 ## In a project that already exists
 
