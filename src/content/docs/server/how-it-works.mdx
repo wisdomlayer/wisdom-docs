@@ -52,6 +52,37 @@ them. Sessions do contain code, though: whatever an agent read or wrote is part 
 
 Everything is plain files in one folder. There is no database to run, and the server uses no AI model.
 
+## If the server is down
+
+Recording and committing never need the server, so your team keeps working:
+
+| You | What happens |
+| --- | --- |
+| Work with an agent, or commit | Nothing changes. Both are recorded on your laptop. |
+| Run `git push` | Your code is pushed. Wisdom says what it could not send, and sends it with a later push. |
+| Read your own sessions | Works, from your laptop. |
+| Read a teammate's | Works for those already on your laptop. The rest wait for the server. |
+
+A server that can be reached but never answers is different: it can hold a push up for minutes.
+`git push --no-verify` skips Wisdom, and any other push hook. And if you make the [CI check](../ci/) required on GitHub,
+a pull request waits for the server too.
+
+## In a project that already exists
+
+You can add Wisdom Server to a project of any age. Your code and its history stay as they are, and
+**recording starts when each person runs `wisdom connect`**. Nothing is filled in for the time before that:
+
+- **Commits from before** show on the server, from GitHub, with no record and no sessions behind them.
+- **Agent sessions from before** are not brought in. An older session is picked up only if you resume it.
+- **Decisions** start empty. Wisdom doesn't work them out from your code or its history.
+
+You can still bring in what the team has decided. Nothing does it for you, but your coding agent can do most of it:
+ask it to read your `AGENTS.md`, wiki or design notes and write the decisions down. You check them, an Admin sends them,
+and whoever owns their folders approves them. See [Bring in what you already have](../decisions/#bring-in-what-you-already-have).
+
+Did you use open-source Wisdom before? Then what it recorded isn't lost. See
+[Move from sharing through git](../move-from-git/).
+
 ## Three ways to use it
 
 - **The dashboard**, at your server's address. Best for reviewing, sharing and managing the team.
