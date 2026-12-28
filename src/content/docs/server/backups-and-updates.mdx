@@ -116,10 +116,11 @@ A new version comes as a new setup folder, with [each release](https://github.co
    ```
 
 4. **Update the laptops and CI.** Everyone installs the new version. In each repository, change
-   the same address in `.github/workflows/wisdom.yml`:
+   the same line in `.github/workflows/wisdom.yml`. Coming from 0.1.0, each person first runs
+   `npm uninstall -g @wisdomlayer/enterprise`, the package's earlier name:
 
    ```sh title="Terminal" wrap
-   npm install -g @wisdomlayer/wisdom@0.13.0 https://github.com/wisdomlayer/wisdom-server/releases/download/v0.1.0/wisdomlayer-enterprise-0.1.0.tgz
+   npm install -g @wisdomlayer/wisdom@0.14.2 @wisdomlayer/server@0.2.0
    ```
 
 </Steps>
